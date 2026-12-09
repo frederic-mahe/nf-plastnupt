@@ -1,0 +1,18 @@
+*~
+.nextflow.log*
+.nextflow/
+work/
+
+# python byte-compile and test-runner artefacts
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# nf-test runtime artefacts
+.nf-test/
+.nf-test.log
+tests/.nf-test/
+
+# default and demo output directories
+results/
+demo_results/
