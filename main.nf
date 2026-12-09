@@ -21,6 +21,11 @@ include { parse_samplesheet      } from './modules/local/functions'
 include { suitable_errors        } from './modules/local/functions'
 include { unsuitable_overrides   } from './modules/local/functions'
 include { no_value               } from './modules/local/functions'
+include { implemented_paths      } from './modules/local/functions'
+include { implemented_filters    } from './modules/local/functions'
+include { positive_int           } from './modules/local/functions'
+include { non_negative_int       } from './modules/local/functions'
+include { non_negative_number    } from './modules/local/functions'
 
 
 // Hand-written help (WF-01). Kept in sync with the params block in
@@ -64,6 +69,35 @@ def helpMessage() {
     Plastome:
       --plastome_size      Expected plastome length in bp
                            (default: ${params.plastome_size}).
+      --plastome_min_length, --plastome_max_length
+                           Length bounds of a candidate plastome
+                           (default: ${params.plastome_min_length}, ${params.plastome_max_length}).
+      --ir_min_length      Shortest inverted repeat; below it, a plastome
+                           is IR-less (default: ${params.ir_min_length}).
+
+    Long-read path:
+      --min_read_quality   chopper's mean-quality cut-off, ONT
+                           (default: ${params.min_read_quality}).
+      --min_read_length    Shortest read kept, ONT and PacBio CLR
+                           (default: ${params.min_read_length}).
+      --bait_nucleotides   FASTA of related plastomes that recruit the
+                           plastid reads (default: the shipped bait).
+      --bait_min_identity, --bait_min_aligned_fraction
+                           Cut-offs of a recruiting hit
+                           (default: ${params.bait_min_identity}, ${params.bait_min_aligned_fraction}).
+      --target_coverage    Coverage the reads are subsampled to, before
+                           assembly and polishing (default: ${params.target_coverage}).
+      --plastid_min_aligned_fraction
+                           Share of a plastid read covered by the plastome
+                           (default: ${params.plastid_min_aligned_fraction}).
+      --nupt_min_flank, --nupt_min_plastid
+                           A NUPT-like read: an uncovered end this long, and
+                           this many plastid bases (default: ${params.nupt_min_flank}, ${params.nupt_min_plastid}).
+      --nupt_cluster_distance
+                           Junctions this close form one candidate
+                           insertion end (default: ${params.nupt_cluster_distance}).
+      --iso_min_anchor     Bases a read needs on each side of an IR copy to
+                           support an isomer (default: ${params.iso_min_anchor}).
 
     Per-platform settings (conf/platforms.config). Each override applies to
     every sample of the run, and must suit every platform in the samplesheet
@@ -115,6 +149,20 @@ def paramsJson(Map platforms) {
             seed                : "${params.seed}".toBigInteger(),
             flye_deterministic  : coerce_bool(params.flye_deterministic),
             plastome_size       : "${params.plastome_size}".toBigInteger(),
+            min_read_quality    : "${params.min_read_quality}".toBigDecimal(),
+            min_read_length     : "${params.min_read_length}".toBigInteger(),
+            bait_nucleotides    : params.bait_nucleotides != null ? "${params.bait_nucleotides}" : null,
+            bait_min_identity   : "${params.bait_min_identity}".toBigDecimal(),
+            bait_min_aligned_fraction: "${params.bait_min_aligned_fraction}".toBigDecimal(),
+            target_coverage     : "${params.target_coverage}".toBigInteger(),
+            plastome_min_length : "${params.plastome_min_length}".toBigInteger(),
+            plastome_max_length : "${params.plastome_max_length}".toBigInteger(),
+            ir_min_length       : "${params.ir_min_length}".toBigInteger(),
+            plastid_min_aligned_fraction: "${params.plastid_min_aligned_fraction}".toBigDecimal(),
+            nupt_min_flank      : "${params.nupt_min_flank}".toBigInteger(),
+            nupt_min_plastid    : "${params.nupt_min_plastid}".toBigInteger(),
+            nupt_cluster_distance: "${params.nupt_cluster_distance}".toBigInteger(),
+            iso_min_anchor      : "${params.iso_min_anchor}".toBigInteger(),
             mapping_preset      : params.mapping_preset != null ? "${params.mapping_preset}" : null,
             plastid_min_identity: params.plastid_min_identity != null ? "${params.plastid_min_identity}".toBigDecimal() : null,
             assemblers          : params.assemblers != null ? split_list(params.assemblers) : null,
@@ -191,6 +239,30 @@ def validateParams() {
     if (!("${params.plastome_size}" ==~ /[1-9]\d*/))
         errors << "  - 'plastome_size' must be a positive integer (got: '${params.plastome_size}')."
 
+    // M1 parameters (QC-04, RCR-04, SUB-02, LAY-07, CLS-05, NPT-05, ISO-03)
+    ['min_read_length', 'target_coverage', 'plastome_min_length',
+     'plastome_max_length', 'ir_min_length', 'nupt_min_flank',
+     'nupt_min_plastid', 'iso_min_anchor'].each { name ->
+        if (!positive_int(params[name]))
+            errors << "  - '${name}' must be a positive integer (got: '${params[name]}')."
+    }
+    if (!non_negative_number(params.min_read_quality))
+        errors << "  - 'min_read_quality' must be a non-negative number (got: '${params.min_read_quality}')."
+    if (!non_negative_int(params.nupt_cluster_distance))
+        errors << "  - 'nupt_cluster_distance' must be a non-negative integer (got: '${params.nupt_cluster_distance}')."
+    ['bait_min_identity', 'bait_min_aligned_fraction',
+     'plastid_min_aligned_fraction'].each { name ->
+        if (!valid_identity(params[name]))
+            errors << "  - '${name}' must be a number in (0, 1] (got: '${params[name]}')."
+    }
+    if (positive_int(params.plastome_min_length) && positive_int(params.plastome_max_length)
+            && "${params.plastome_min_length}".toBigInteger() > "${params.plastome_max_length}".toBigInteger())
+        errors << "  - 'plastome_min_length' (${params.plastome_min_length}) must not exceed 'plastome_max_length' (${params.plastome_max_length})."
+    if (params.bait_nucleotides != null) {
+        if (no_value(params.bait_nucleotides) || !file("${params.bait_nucleotides}").exists())
+            errors << "  - 'bait_nucleotides' file not found: '${params.bait_nucleotides}'."
+    }
+
     // OUT-03
     def modes = ['copy', 'link', 'symlink', 'rellink']
     if (!("${params.publish_mode}".toString() in modes))
@@ -231,6 +303,10 @@ def validateParams() {
                 errors << "  - platform '${name}' in conf/platforms.config names unknown polisher '${entry.polisher}'."
             if (entry.consensus != null && !(entry.consensus in implemented_consensus()))
                 errors << "  - platform '${name}' in conf/platforms.config names unknown consensus '${entry.consensus}'."
+            if (entry.path != null && !(entry.path in implemented_paths()))
+                errors << "  - platform '${name}' in conf/platforms.config names unknown path '${entry.path}' (valid: ${implemented_paths().join(', ')})."
+            if (entry.filter != null && !(entry.filter in implemented_filters()))
+                errors << "  - platform '${name}' in conf/platforms.config names unknown filter '${entry.filter}' (valid: ${implemented_filters().join(', ')})."
         }
     }
 

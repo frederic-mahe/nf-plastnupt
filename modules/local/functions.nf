@@ -39,6 +39,13 @@ def known_params() {
         'seed', 'flye_deterministic',
         // plastome
         'plastome_size',
+        // long-read path (M1)
+        'min_read_quality', 'min_read_length',
+        'bait_nucleotides', 'bait_min_identity', 'bait_min_aligned_fraction',
+        'target_coverage',
+        'plastome_min_length', 'plastome_max_length', 'ir_min_length',
+        'plastid_min_aligned_fraction', 'nupt_min_flank', 'nupt_min_plastid',
+        'nupt_cluster_distance', 'iso_min_anchor',
         // per-platform table (conf/platforms.config) and its overrides
         'platforms',
         'mapping_preset', 'plastid_min_identity', 'assemblers', 'polisher',
@@ -90,10 +97,19 @@ def valid_memory(v) {
 
 // ---- platform dispatch (PLT-*) -------------------------------------------------
 
-// Keys every entry of params.platforms must carry (PLT-01).
+// Keys every entry of params.platforms must carry (PLT-01, PLT-05).
 def platform_keys() {
     ['mapping_preset', 'plastid_min_identity', 'assemblers', 'consensus',
-     'polisher', 'read_type_args']
+     'polisher', 'read_type_args', 'path', 'filter']
+}
+
+// Values of the `path` and `filter` keys (PLT-05).
+def implemented_paths() {
+    ['long', 'short']
+}
+
+def implemented_filters() {
+    ['chopper', 'length', 'none']
 }
 
 // Assemblers with a module (modules/<name>_assemble.nf). PLT-04 rejects any
@@ -108,7 +124,7 @@ def implemented_polishers() {
 }
 
 def implemented_consensus() {
-    ['first']
+    ['first', 'select']
 }
 
 // minimap2 presets accepted by --mapping_preset.
@@ -135,6 +151,21 @@ def valid_identity(v) {
         return false
     def x = text.toBigDecimal()
     x > 0 && x <= 1
+}
+
+// True when v reads as a positive integer (a config Integer or a CLI String).
+def positive_int(v) {
+    "${v}" ==~ /[1-9]\d*/
+}
+
+// True when v reads as a non-negative integer.
+def non_negative_int(v) {
+    "${v}" ==~ /\d+/
+}
+
+// True when v reads as a non-negative number (integer or decimal).
+def non_negative_number(v) {
+    "${v}" ==~ /(\d+(\.\d*)?|\.\d+)/
 }
 
 // The `suitable` lists of a platform entry (PLT-02): the values an override
