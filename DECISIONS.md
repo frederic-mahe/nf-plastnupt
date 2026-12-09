@@ -244,7 +244,7 @@ ONT 0.95, CLR 0.85, HiFi 0.99.
 ## D15 — Assemblers of M1
 
 **Affects:** `ASM-01`, `ASM-02`
-**Status:** `proposed` (Claude, 2026-12-09)
+**Status:** `resolved` (developer, 2026-12-09) — (a) Flye only in M1.
 
 - (a) **Flye only in M1**, for ONT and HiFi; the selection (D06) is
   written and tested for any number of assemblers, so a second one is
@@ -258,7 +258,7 @@ ONT 0.95, CLR 0.85, HiFi 0.99.
 ## D16 — Which IR copy wins
 
 **Affects:** `POL-03`, `LAY-06`
-**Status:** `proposed` (Claude, 2026-12-09)
+**Status:** `resolved` (developer, 2026-12-09) — IRb kept, differences published.
 
 After polishing, the two IR copies can differ at a few bases (each copy
 gets about half the IR reads). Proposed: IRb is kept and IRa replaced
@@ -270,7 +270,7 @@ published differences show it matters).
 ## D17 — Strand of the plastome
 
 **Affects:** `ORI-02`, `ORI-03`
-**Status:** `proposed` (Claude, 2026-12-09)
+**Status:** `resolved` (developer, 2026-12-09) — *psbA* in the first half of the LSC.
 
 D07 fixes the start (LSC start, after IRa) and the SSC orientation, not
 the strand. Proposed: the strand puts *psbA* in the first half of the
@@ -281,7 +281,7 @@ a warning. For an IR-less plastome, the start is the 3′ end of *psbA*.
 ## D18 — PacBio CLR in M1
 
 **Affects:** `PLT-05`, `QC-02`
-**Status:** `proposed` (Claude, 2026-12-09)
+**Status:** `resolved` (developer, 2026-12-09) — CLR takes the long-read path (length filter, two Racon rounds).
 
 D02 left CLR's M1 handling open. Proposed: CLR takes the long-read path
 with a length-only filter (`seqkit seq -m`, as nf-mitonumt QC-04: SRA
