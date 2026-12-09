@@ -67,3 +67,5 @@ modules/getorganelle_assemble.nf	modules/getorganelle_assemble.nf	689fcbfd2a4589
 modules/finalize_plastome.nf	modules/finalize_mitogenome.nf	689fcbfd2a45897ad54bf73e515fde919a10c9b4	adapted
 modules/envs/finalize_plastome.yml	modules/envs/finalize_mitogenome.yml	689fcbfd2a45897ad54bf73e515fde919a10c9b4	adapted
 tests/bin/README.md	tests/bin/README.md	689fcbfd2a45897ad54bf73e515fde919a10c9b4	copy
+bin/double_sequence.py	bin/double_sequence.py	71358921075f1361983099dd8853fccdb8229650	copy
+tests/python/test_double_sequence.py	tests/python/test_double_sequence.py	71358921075f1361983099dd8853fccdb8229650	adapted
