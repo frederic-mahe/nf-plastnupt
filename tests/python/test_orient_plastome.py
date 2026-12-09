@@ -261,10 +261,11 @@ def test_ori04a_length_and_circle_are_kept(tmp_path: Path) -> None:
     for moves, k in ([], 2999), (["reverse"], 3001), (["isomer"], 1):
         _, _, out, _ = case(tmp_path, moves, k, genes=("ycf1",))
         assert len(out) == N
+        # every input is a transform of P: the output, as a circle, is
+        # P or its other isomer, on either strand
         doubled = out + out
-        assert (apply(P, moves, 0) in doubled
-                or rc(apply(P, moves, 0)) in doubled
-                or ISOMER_B in doubled or rc(ISOMER_B) in doubled)
+        assert any(circle in doubled
+                   for circle in (P, rc(P), ISOMER_B, rc(ISOMER_B)))
 
 
 # ------------------------------------------------------------------ ORI-05
