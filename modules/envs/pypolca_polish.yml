@@ -1,0 +1,6 @@
+name: pypolca_polish
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - pypolca=0.5.0

@@ -1,0 +1,4 @@
+sample,biosample,platform,reads_1,reads_2
+ont_s,BS_ONT,ont,../reads/ont.fastq,
+clr_s,BS_CLR,pacbio_clr,../reads/clr.fastq,
+hifi_s,BS_HIFI,pacbio_hifi,../reads/hifi.fastq,

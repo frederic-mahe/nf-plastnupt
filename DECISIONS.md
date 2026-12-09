@@ -1,0 +1,215 @@
+# Open questions / blocked spec items
+
+Each entry is a decision the workflow cannot make for itself. While a
+question is `open`, the spec IDs it lists cannot have a green test —
+they show as `blocked` in [`tests/COVERAGE.md`](tests/COVERAGE.md).
+
+When a decision lands, record the resolution **inline** (do not delete
+the entry) and update the matching IDs in
+[`SPECIFICATIONS.md`](SPECIFICATIONS.md) in the same commit.
+
+| Status | |
+|--------|---|
+| `open` | nobody has answered yet |
+| `proposed` | a draft answer exists, awaiting confirmation |
+| `resolved` | answer is final; spec and tests reflect it |
+
+---
+
+## Resolved at kick-off (developer, 2026-12-09)
+
+| Topic | Resolution |
+|---|---|
+| Scope | plant plastomes and NUPTs; plant mitochondria out of scope |
+| Name | `nf-plastnupt` |
+| Repository | a repository of its own, separate from nf-mitonumt (one pipeline per repository: own `nextflow.config`, versions, DOI, README) |
+| Sharing with nf-mitonumt | files copied, each listed in `shared/manifest.tsv` with its source commit and mode (`copy`, `adapted`); `tests/check-shared.sh` reports drift on either side. A shared components repository (git subtree) only if the shared part grows |
+| Conventions | nf-mitonumt's, copied and adapted: `CLAUDE.md`, test layers, `FAM-NN` IDs, coverage gate, `tests/run_all.sh`, stub run, demo apart from fixtures |
+
+---
+
+## D01 — Conventions inherited from nf-mitonumt
+
+**Affects:** `WF-02`, `WF-04`, `WF-05`, `PRM-01`..`PRM-04`, `ENV-*`,
+`CLU-*`
+**Status:** `resolved` (developer, 2026-12-09) — accepted as proposed:
+the table below holds. The GitHub repository was created by the
+developer (public); `main` and `dev` hold the initial commit only.
+
+Proposed: take over nf-mitonumt's resolved decisions as they stand at its
+commit 689fcbf:
+
+| Topic | nf-mitonumt | Proposed here |
+|---|---|---|
+| Licence, owner | GPL-3, `github.com/frederic-mahe` | GPL-3 (`LICENSE` copied); `github.com/frederic-mahe/nf-plastnupt` |
+| Parameter validation | by hand, no nf-schema (its D02) | same |
+| Containers | prebuilt pinned images per module, conda files for `-profile conda` (its D04) | same |
+| Oldest Nextflow | 25.10.x; 26.10 recommended because of the 25.10/26.04 local-executor stall (its D05, D36) | same |
+| Per-sample isolation | `errorStrategy 'ignore'` + `workflow.failOnIgnore = true` (its D08) | same |
+| Python tests | pytest | same |
+
+## D02 — Platforms of milestone M1
+
+**Affects:** every M1 family (`QC`, `RCR`, `SUB`, `ASM`, `LAY`, `CLS`,
+`POL`, `ORI`, `NPT`, `ISO`), `DEM-02`
+**Status:** `resolved` (developer, 2026-12-09) — (a): M1 covers ONT and
+PacBio HiFi; Illumina waits for M3. PacBio CLR keeps its M0 dispatch
+entry; its M1 handling is decided when M1 reaches it.
+
+- (a) **Long reads first (ONT + PacBio HiFi), Illumina in M3.**
+  Recommended: the NUPT report needs reads longer than the insertion
+  junctions, and the ONT tooling (chopper, Flye, Medaka, badread for the
+  demo) exists in nf-mitonumt.
+- (b) Illumina first: most public plant data are genome skims, and
+  GetOrganelle is the reference tool for them; no NUPT junctions from
+  short reads.
+- (c) Both at once.
+
+## D03 — Demo dataset
+
+**Affects:** `DEM-01`..`DEM-05`, `RPR-05`
+**Status:** `open`
+
+Proposed: simulated ONT reads (badread, seeded) from the *Arabidopsis
+thaliana* plastome (RefSeq NC_000932.1, about 154 kb, a well-curated
+reference), about 50× plastid coverage, a nuclear-like random
+background, and NUPT-like reads: plastid segments of a few kb joined to
+background sequence at both ends or one end. To confirm: the accession,
+the platform (follows D02), and that the demo fits DEM-04 (10 minutes,
+4 CPUs).
+
+## D04 — No `genetic_code` column
+
+**Affects:** `SS-*`, `ANN` (M2), `CUR` (M3)
+**Status:** `resolved` (developer, 2026-12-09) — accepted as proposed.
+
+Plastids use NCBI translation table 11 throughout land plants and green
+algae. Proposed: no per-sample column and no `--genetic_code` parameter;
+annotation and the frame check use 11. A column can be added later if a
+user brings a lineage that needs another table.
+
+## D05 — Annotator
+
+**Affects:** `ANN` (M2), `ENV-02`, `RPR-05`
+**Status:** `open`
+
+Candidates with a command line: Chloë (Julia; plastid-specific), PGA
+(Perl; transfers annotation from a reference GenBank file). GeSeq,
+CPGAVAS2 and PMGA are web services: out, the pipeline must run offline.
+Before choosing: check that the candidate is packaged (bioconda or a
+container), can be pinned, runs offline, and gives a deterministic
+output. tRNAscan-SE `-O` stays as second opinion on tRNAs in any case.
+
+## D06 — Consensus of several assemblers
+
+**Affects:** `ASM` (M1)
+**Status:** `open`
+
+The inverted repeat is collapsed in most assembly graphs, and the two
+isomers can lead assemblers to different but equally right paths.
+Autocycler may treat them as a conflict.
+
+- (a) **Selection** (as nf-mitonumt's consensus `select`): each
+  assembler runs once on the subsampled reads, the drafts are pooled and
+  one is chosen (complete layout first, then the expected gene content,
+  then length closest to `--plastome_size`). Recommended for M1.
+- (b) Autocycler, after testing it on plastid data with an IR.
+
+## D07 — Standard orientation
+
+**Affects:** `ORI` (M1), `RPR-05`
+**Status:** `open`
+
+Convention to adopt: the sequence starts at the LSC start (right after
+IRa), runs LSC → IRb → SSC → IRa. The SSC orientation needs a marker gene
+on a fixed strand: *ndhF* (near the IRb/SSC junction in most
+angiosperms) is lost in orchids, parasitic plants and some conifers;
+*ycf1* (spans the SSC/IRa junction) is more widespread. To decide: the
+marker(s), and the fallback when none is found (publish as assembled,
+with a warning, as nf-mitonumt FIN-03 does).
+
+## D08 — Atypical layouts
+
+**Affects:** `LAY` (M1)
+**Status:** `open`
+
+Plastomes without an IR (part of the legumes, IR-lacking clade; some
+conifers), with very short or expanded IRs, or with large inversions.
+Proposed: a plastome without an IR is accepted, flagged in the layout
+table, and oriented on the LSC start alone; any other layout the script
+cannot read fails the sample with a partial result (the draft's
+contigs, published), as nf-mitonumt ASM-12.
+
+## D09 — NUPT scope
+
+**Affects:** `NPT` (M1)
+**Status:** `open`
+
+- (a) **Reads only**: junction reads and clustered breakpoints on the
+  plastome, with read support. Recommended for M1.
+- (b) Also placement on a nuclear assembly (`--nuclear_assembly`): the
+  flanks are mapped and each insertion gets chromosome coordinates. Can
+  be added after (a) without changing it.
+
+## D10 — Plastid DNA in the mitochondrion (MTPTs)
+
+**Affects:** `NPT` (M1)
+**Status:** `proposed` (Claude, 2026-12-09)
+
+A read joining plastid sequence to mitochondrial sequence looks like a
+NUPT junction read, and without a mitochondrial reference the two cannot
+be told apart by sequence. Mitochondrial flanks are usually 10–100×
+deeper than nuclear ones. Proposed: the report gives each flank's depth
+in the read set and calls the reads `NUPT_like`, never `nuclear`; the
+README explains the MTPT case.
+
+## D11 — Recruitment bait
+
+**Affects:** `RCR` (M1)
+**Status:** `open`
+
+- (a) **Nucleotide bait by default**: minimap2 against a shipped set of
+  RefSeq plastomes covering the main land-plant lineages (built by a
+  helper script from a committed accession list, as nf-mitonumt's
+  baits), overridable with `--bait_nucleotides`. Recommended: plastomes
+  are conserved enough for long reads to map across a family.
+- (b) Protein bait (DIAMOND on plastid proteins) by default, as
+  nf-mitonumt.
+- (c) Both, union of the hits.
+
+Open in all cases: the identity and aligned-fraction cut-offs (more
+permissive than nf-mitonumt's, the reference being only related), and
+the accession list.
+
+## D12 — Subsampling to a target coverage
+
+**Affects:** `SUB` (M1), `PRM-07`
+**Status:** `resolved` (developer, 2026-12-09) — accepted as proposed
+(`--target_coverage 100`, `--plastome_size 160000`); whether polishing
+reads are subsampled is settled with POL.
+
+Plastid coverage in a plant WGS run is often several thousand-fold.
+Proposed: the recruited reads go through `rasusa reads --coverage
+<target_coverage> --genome-size <plastome_size> --seed <seed>` before
+assembly; defaults `--target_coverage 100`, `--plastome_size 160000`;
+classification and polishing still use all filtered reads (polishers
+subsample themselves, or a second rasusa step: to settle with POL).
+
+## D13 — M0 placeholder steps
+
+**Affects:** `PLT-01`, `PLT-03`, `STB-05`, `OUT-02`, `WF-05`
+**Status:** `proposed` (Claude, 2026-12-09)
+
+M0 needs a pipeline graph to test dispatch, seeds, provenance and the
+stub run before any M1 family has IDs. Proposed, as nf-mitonumt's M0:
+per sample, the platform's assemblers run on all the reads (Flye for the
+long-read platforms, GetOrganelle `embplant_pt` for Illumina); the first
+assembler's output is the draft (`consensus: 'first'`); the platform's
+polisher runs on it with all the reads (Medaka for ONT, two Racon rounds
+for PacBio CLR, none for HiFi, Polypolish + pypolca for Illumina); a
+long+short sample is then polished with its short reads (Polypolish +
+pypolca); the result is published as `<sample>.plastome.fa`. No
+recruitment, layout, classification or orientation yet: M1 replaces
+these steps. `plastid_min_identity` is in every platform entry (PLT-01)
+and recorded in `params.json`, but no M0 step reads it. No demo profile
+until D03 is settled: `STB-02` and `PRV-03` stay blocked.
