@@ -20,6 +20,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import sync_ir
+
 SCRIPT = Path(__file__).resolve().parents[2] / "bin" / "sync_ir.py"
 COMP = {"A": "T", "C": "G", "G": "C", "T": "A"}
 
@@ -134,3 +136,23 @@ def test_pol03e_no_ir_found_again_goes_on_unchanged_with_a_warning(
     assert "IR not found" in result.stderr
     assert coords[1][-1] == "none"
     assert len(diffs) == 1
+
+
+def test_pol03f_the_mirror_alignment_alone_gives_the_same_differences(
+        tmp_path: Path) -> None:
+    """minimap2 may report only the alignment whose target is IRa: its cs
+    runs along IRa and is read backwards."""
+    base = IR[100]
+    other = "A" if base != "A" else "C"
+    seq = polished(IR[:100] + other + IR[101:])
+    comp = {"a": "t", "c": "g", "g": "c", "t": "a"}
+    mirror = f":899*{comp[other.lower()]}{comp[base.lower()]}:100"
+    paf = (hit(6000, 0, 6000, 0, 6000, ":6000", "+")
+           + hit(6000, 1500, 2500, 3500, 4500, mirror))
+    _, out, _, diffs = run(tmp_path, seq, paf)
+    assert out == polished(IR)
+    assert diffs[1:] == [["1601", "sub", base, other]]
+
+
+def test_pol03g_invert_cs_swaps_insertions_and_deletions() -> None:
+    assert sync_ir.invert_cs(":10+ac:5-g:3*ag") == "*ct:3+c:5-gt:10"
