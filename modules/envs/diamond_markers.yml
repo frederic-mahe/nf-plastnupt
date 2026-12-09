@@ -1,0 +1,6 @@
+name: diamond_markers
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - diamond=2.2.9

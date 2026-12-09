@@ -1,0 +1,6 @@
+name: rasusa_subsample
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - rasusa=5.1.0

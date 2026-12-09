@@ -69,3 +69,16 @@ modules/envs/finalize_plastome.yml	modules/envs/finalize_mitogenome.yml	689fcbfd
 tests/bin/README.md	tests/bin/README.md	689fcbfd2a45897ad54bf73e515fde919a10c9b4	copy
 bin/double_sequence.py	bin/double_sequence.py	71358921075f1361983099dd8853fccdb8229650	copy
 tests/python/test_double_sequence.py	tests/python/test_double_sequence.py	71358921075f1361983099dd8853fccdb8229650	adapted
+modules/chopper_filter.nf	modules/chopper_filter.nf	71358921075f1361983099dd8853fccdb8229650	copy
+modules/envs/chopper_filter.yml	modules/envs/chopper_filter.yml	71358921075f1361983099dd8853fccdb8229650	copy
+modules/seqkit_length_filter.nf	modules/seqkit_length_filter.nf	71358921075f1361983099dd8853fccdb8229650	copy
+modules/envs/seqkit_length_filter.yml	modules/envs/seqkit_length_filter.yml	71358921075f1361983099dd8853fccdb8229650	copy
+modules/nanoq_stats.nf	modules/nanoq_stats.nf	71358921075f1361983099dd8853fccdb8229650	adapted
+modules/envs/nanoq_stats.yml	modules/envs/nanoq_stats.yml	71358921075f1361983099dd8853fccdb8229650	copy
+modules/seqkit_grep.nf	modules/seqkit_grep.nf	71358921075f1361983099dd8853fccdb8229650	adapted
+modules/envs/seqkit_grep.yml	modules/envs/seqkit_grep.yml	71358921075f1361983099dd8853fccdb8229650	copy
+modules/double_sequence.nf	modules/double_sequence.nf	71358921075f1361983099dd8853fccdb8229650	copy
+modules/envs/double_sequence.yml	modules/envs/double_sequence.yml	71358921075f1361983099dd8853fccdb8229650	copy
+modules/envs/rasusa_subsample.yml	modules/envs/rasusa_subsample.yml	71358921075f1361983099dd8853fccdb8229650	copy
+modules/rasusa_subsample.nf	modules/rasusa_subsample.nf	71358921075f1361983099dd8853fccdb8229650	adapted
+modules/diamond_markers.nf	modules/diamond_blastx.nf	71358921075f1361983099dd8853fccdb8229650	adapted
