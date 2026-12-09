@@ -39,13 +39,13 @@ the planned files (none exists yet). A `blocked` row names its decision.
 
 | Spec | Behaviour | Test(s) | Status |
 |------|-----------|---------|--------|
-| `SS-01` | CSV and TSV are accepted (detected from the header); a header with missing required column... | `python/test_parse_samplesheet.py` | TODO |
-| `SS-02` | `platform` is one of `ont`, `pacbio_clr`, `pacbio_hifi`, `illumina`; any other value is re... | `python/test_parse_samplesheet.py` | TODO |
-| `SS-03` | `sample` matches `^[A-Za-z0-9][A-Za-z0-9_.-]*$` (it becomes a file name prefix); duplicate... | `python/test_parse_samplesheet.py` | TODO |
-| `SS-04` | `reads_1` must exist; `reads_2` is optional for `illumina` (single-end allowed) and must e... | `python/test_parse_samplesheet.py` | TODO |
-| `SS-05` | A sample has at most one long-read row and at most one short-read row. Two rows with the s... | `python/test_parse_samplesheet.py` | TODO |
-| `SS-06` | **Biosample guard.** Two rows combined under one `sample` must carry the same non-empty `b`... | `python/test_parse_samplesheet.py`, `config/params.bats` | TODO |
-| `SS-07` | The parser's normalised output (one row per sample, platform-resolved) is byte-identical f... | `python/test_parse_samplesheet.py` | TODO |
+| `SS-01` | CSV and TSV are accepted (detected from the header); a header with missing required column... | `python/test_parse_samplesheet.py` | done |
+| `SS-02` | `platform` is one of `ont`, `pacbio_clr`, `pacbio_hifi`, `illumina`; any other value is re... | `python/test_parse_samplesheet.py` | done |
+| `SS-03` | `sample` matches `^[A-Za-z0-9][A-Za-z0-9_.-]*$` (it becomes a file name prefix); duplicate... | `python/test_parse_samplesheet.py` | done |
+| `SS-04` | `reads_1` must exist; `reads_2` is optional for `illumina` (single-end allowed) and must e... | `python/test_parse_samplesheet.py` | done |
+| `SS-05` | A sample has at most one long-read row and at most one short-read row. Two rows with the s... | `python/test_parse_samplesheet.py` | done |
+| `SS-06` | **Biosample guard.** Two rows combined under one `sample` must carry the same non-empty `b`... | `python/test_parse_samplesheet.py` | done |
+| `SS-07` | The parser's normalised output (one row per sample, platform-resolved) is byte-identical f... | `python/test_parse_samplesheet.py` | done |
 
 
 ## 3. Parameter surface

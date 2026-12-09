@@ -6,3 +6,6 @@ tests/lib/guards.bash	tests/lib/guards.bash	689fcbfd2a45897ad54bf73e515fde919a10
 tests/run_all.sh	tests/run_all.sh	689fcbfd2a45897ad54bf73e515fde919a10c9b4	copy
 CONTRIBUTING.md	CONTRIBUTING.md	689fcbfd2a45897ad54bf73e515fde919a10c9b4	adapted
 tests/README.md	tests/README.md	689fcbfd2a45897ad54bf73e515fde919a10c9b4	adapted
+tests/python/conftest.py	tests/python/conftest.py	689fcbfd2a45897ad54bf73e515fde919a10c9b4	copy
+bin/parse_samplesheet.py	bin/parse_samplesheet.py	689fcbfd2a45897ad54bf73e515fde919a10c9b4	adapted
+tests/python/test_parse_samplesheet.py	tests/python/test_parse_samplesheet.py	689fcbfd2a45897ad54bf73e515fde919a10c9b4	adapted
