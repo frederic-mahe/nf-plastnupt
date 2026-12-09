@@ -197,12 +197,12 @@ translation table 11 (D04).
   never in CI.
 
 
-## 12. M1 — long-read path (draft, 2026-12-09, awaiting review)
+## 12. M1 — long-read path (accepted 2026-12-09)
 
-> **Draft by Claude for the developer's review.** Built on D02 (ONT
+> **Reviewed by the developer on 2026-12-09.** Built on D02 (ONT
 > and HiFi), D06 (selection), D07 (*ycf1*, then *ndhF*), D08, D09
 > (reads only), D10, D11 (nucleotide bait) and D12. Choices the
-> resolved decisions leave open are `proposed` entries D14–D20 in
+> resolved decisions leave open are settled in D14–D20 in
 > [`DECISIONS.md`](DECISIONS.md). No test or code exists for these IDs
 > yet.
 

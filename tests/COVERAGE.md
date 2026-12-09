@@ -136,7 +136,7 @@ row names the planned file, a `blocked` row its decision.
 | `DEM-05` | On the demo, the NUPT-like reads are excluded from polishing and listed in the NUPT report... | `config/demo_run.bats` | TODO |
 
 
-## 12. M1 — long-read path (draft, awaiting review)
+## 12. M1 — long-read path
 
 The `(Dxx)` notes name the proposed decision each default or rule
 comes from; the row stays `TODO` until the decision is accepted and the

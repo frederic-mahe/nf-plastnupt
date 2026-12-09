@@ -221,7 +221,7 @@ until D03 is settled: `STB-02` and `PRV-03` stay blocked.
 
 **Affects:** `QC-01`, `RCR-02`, `LAY-02`, `LAY-03`, `CLS-02`, `NPT-02`,
 `ISO-01`
-**Status:** `proposed` (Claude, 2026-12-09)
+**Status:** `resolved` (developer, 2026-12-09) — accepted as proposed.
 
 Every value is a parameter, checked at startup; these are the defaults.
 
@@ -292,7 +292,7 @@ which means two graphs for long reads.
 ## D19 — Bait accession list
 
 **Affects:** `RCR-03`
-**Status:** `proposed` (Claude, 2026-12-09)
+**Status:** `resolved` (developer, 2026-12-09) — accepted, with the lab's study plants added (*Citrus*, carob, sugarcane; the lab studies others too, which can be added the same way). Every accession was checked on NCBI on 2026-12-09.
 
 One RefSeq plastome per main land-plant lineage. *A. thaliana* is left
 out on purpose, so the demo (D03) tests recruitment across species
@@ -301,23 +301,26 @@ the bait is built (the GenBank record's organism must match the list).
 
 | Accession | Species | Lineage | IR |
 |---|---|---|---|
-| NC_001319.1 | *Marchantia polymorpha* | liverworts | yes |
+| NC_001319.1 | *Marchantia paleacea* (NCBI's current name for this record) | liverworts | yes |
 | NC_005087.2 | *Physcomitrium patens* | mosses | yes |
 | NC_016986.1 | *Ginkgo biloba* | gymnosperms | yes |
 | NC_001631.1 | *Pinus thunbergii* | conifers | reduced |
 | NC_005086.1 | *Amborella trichopoda* | basal angiosperms | yes |
 | NC_001320.1 | *Oryza sativa* | monocots, Poaceae (no *ycf1*) | yes |
 | NC_001666.2 | *Zea mays* | monocots, Poaceae | yes |
+| NC_035224.1 | *Saccharum officinarum* (sugarcane) | monocots, Poaceae | yes |
 | NC_007957.1 | *Vitis vinifera* | rosids | yes |
 | NC_003119.8 | *Medicago truncatula* | rosids, IR-lacking clade | no |
+| NC_026678.1 | *Ceratonia siliqua* (carob) | rosids, Fabaceae, Caesalpinioideae | yes |
 | NC_016734.1 | *Brassica napus* | rosids, Brassicaceae | yes |
+| NC_008334.1 | *Citrus sinensis* | rosids, Sapindales | yes |
 | NC_002202.1 | *Spinacia oleracea* | Caryophyllales | yes |
 | NC_001879.2 | *Nicotiana tabacum* | asterids | yes |
 
 ## D20 — Demo dataset
 
 **Affects:** `DEM-02`, `DEM-04`, `DEM-06`
-**Status:** `proposed` (Claude, 2026-12-09)
+**Status:** `resolved` (developer, 2026-12-09) — accepted as proposed.
 
 Following D03: `assets/demo/make_demo.sh` (seeded) simulates ONT reads
 with badread from NC_000932.1 (154,478 bp), at 60× (a committed file
