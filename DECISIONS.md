@@ -216,3 +216,118 @@ recruitment, layout, classification or orientation yet: M1 replaces
 these steps. `plastid_min_identity` is in every platform entry (PLT-01)
 and recorded in `params.json`, but no M0 step reads it. No demo profile
 until D03 is settled: `STB-02` and `PRV-03` stay blocked.
+
+## D14 — M1 default thresholds
+
+**Affects:** `QC-01`, `RCR-02`, `LAY-02`, `LAY-03`, `CLS-02`, `NPT-02`,
+`ISO-01`
+**Status:** `resolved` (developer, 2026-12-09) — accepted as proposed.
+
+Every value is a parameter, checked at startup; these are the defaults.
+
+| Parameter | Default | Why |
+|---|---|---|
+| `--min_read_quality` (ONT) | 10 | as nf-mitonumt |
+| `--min_read_length` | 1,000 | nf-mitonumt uses 300; a read shorter than 1 kb cannot carry a 500 bp NUPT flank plus 500 bp of plastid, and adds nothing to the layout |
+| `--bait_min_identity` | 0.7 | the bait is a related plastome, not the sample's own: ONT error plus divergence within an order |
+| `--bait_min_aligned_fraction` | 0.5 | inclusive: a few NUPT or MTPT reads in the assembly input do no harm at 100× plastid depth |
+| `--plastome_min_length`, `--plastome_max_length` | 100,000; 250,000 | most land plants; parasitic plants (< 100 kb) and *Pelargonium*-like expansions need an override |
+| `--ir_min_length` | 1,000 | below that, an IR-less plastome (D08) |
+| `--plastid_min_aligned_fraction` | 0.9 | a plastid read aligns almost whole |
+| `--nupt_min_flank`, `--nupt_min_plastid` | 500; 500 | past ONT end noise (tens of bases), short enough to keep young insertions' junction reads |
+| `--nupt_cluster_distance` | 100 | spread of alignment ends at one junction in ONT reads |
+| `--iso_min_anchor` | 1,000 | a read is placed on both sides of the IR unambiguously |
+
+The platform's `plastid_min_identity` (PLT-01) stays per platform:
+ONT 0.95, CLR 0.85, HiFi 0.99.
+
+## D15 — Assemblers of M1
+
+**Affects:** `ASM-01`, `ASM-02`
+**Status:** `resolved` (developer, 2026-12-09) — (a) Flye only in M1.
+
+- (a) **Flye only in M1**, for ONT and HiFi; the selection (D06) is
+  written and tested for any number of assemblers, so a second one is
+  a new module, a list entry and its tests. Recommended: one assembler
+  is enough to finish the path end to end.
+- (b) Add Oatk for HiFi in M1 (needs the OatkDB plastid HMM database,
+  a new `--oatk_db` parameter).
+- (c) Add ptGAUL for ONT in M1 (needs a reference plastome: the best
+  bait hit could serve).
+
+## D16 — Which IR copy wins
+
+**Affects:** `POL-03`, `LAY-06`
+**Status:** `resolved` (developer, 2026-12-09) — IRb kept, differences published.
+
+After polishing, the two IR copies can differ at a few bases (each copy
+gets about half the IR reads). Proposed: IRb is kept and IRa replaced
+by its reverse complement; each difference is published, so a user can
+see when the choice mattered. Alternative: per difference, keep the
+base with more read support (needs a pileup step: later, if the
+published differences show it matters).
+
+## D17 — Strand of the plastome
+
+**Affects:** `ORI-02`, `ORI-03`
+**Status:** `resolved` (developer, 2026-12-09) — *psbA* in the first half of the LSC.
+
+D07 fixes the start (LSC start, after IRa) and the SSC orientation, not
+the strand. Proposed: the strand puts *psbA* in the first half of the
+LSC (it sits next to JLA in nearly all land plants: GenBank's usual
+orientation). Without a *psbA* hit, the strand stays as assembled, with
+a warning. For an IR-less plastome, the start is the 3′ end of *psbA*.
+
+## D18 — PacBio CLR in M1
+
+**Affects:** `PLT-05`, `QC-02`
+**Status:** `resolved` (developer, 2026-12-09) — CLR takes the long-read path (length filter, two Racon rounds).
+
+D02 left CLR's M1 handling open. Proposed: CLR takes the long-read path
+with a length-only filter (`seqkit seq -m`, as nf-mitonumt QC-04: SRA
+CLR reads often have no base qualities) and its M0 polisher (two Racon
+rounds). Alternative: CLR keeps the M0 steps until a later milestone,
+which means two graphs for long reads.
+
+## D19 — Bait accession list
+
+**Affects:** `RCR-03`
+**Status:** `resolved` (developer, 2026-12-09) — accepted, with the lab's study plants added (*Citrus*, carob, sugarcane; the lab studies others too, which can be added the same way). Every accession was checked on NCBI on 2026-12-09.
+
+One RefSeq plastome per main land-plant lineage. *A. thaliana* is left
+out on purpose, so the demo (D03) tests recruitment across species
+(*Brassica* is in). Each accession is checked by `build_baits.py` when
+the bait is built (the GenBank record's organism must match the list).
+
+| Accession | Species | Lineage | IR |
+|---|---|---|---|
+| NC_001319.1 | *Marchantia paleacea* (NCBI's current name for this record) | liverworts | yes |
+| NC_005087.2 | *Physcomitrium patens* | mosses | yes |
+| NC_016986.1 | *Ginkgo biloba* | gymnosperms | yes |
+| NC_001631.1 | *Pinus thunbergii* | conifers | reduced |
+| NC_005086.1 | *Amborella trichopoda* | basal angiosperms | yes |
+| NC_001320.1 | *Oryza sativa* | monocots, Poaceae (no *ycf1*) | yes |
+| NC_001666.2 | *Zea mays* | monocots, Poaceae | yes |
+| NC_035224.1 | *Saccharum officinarum* (sugarcane) | monocots, Poaceae | yes |
+| NC_007957.1 | *Vitis vinifera* | rosids | yes |
+| NC_003119.8 | *Medicago truncatula* | rosids, IR-lacking clade | no |
+| NC_026678.1 | *Ceratonia siliqua* (carob) | rosids, Fabaceae, Caesalpinioideae | yes |
+| NC_016734.1 | *Brassica napus* | rosids, Brassicaceae | yes |
+| NC_008334.1 | *Citrus sinensis* | rosids, Sapindales | yes |
+| NC_002202.1 | *Spinacia oleracea* | Caryophyllales | yes |
+| NC_001879.2 | *Nicotiana tabacum* | asterids | yes |
+
+## D20 — Demo dataset
+
+**Affects:** `DEM-02`, `DEM-04`, `DEM-06`
+**Status:** `resolved` (developer, 2026-12-09) — accepted as proposed.
+
+Following D03: `assets/demo/make_demo.sh` (seeded) simulates ONT reads
+with badread from NC_000932.1 (154,478 bp), at 60× (a committed file
+of a few MB; 60× is below `--target_coverage`, so subsampling keeps
+everything), half from each isomer; a nuclear-like background of 1 Mb
+of seeded random sequence at 5×; three insertions of plastid DNA (3, 5
+and 8 kb, from the LSC, the SSC and across an IR junction) placed in
+the background, so their junction reads come at nuclear depth. Read
+lengths: badread's default distribution, mean about 15 kb, so that
+some reads span the 26 kb IR with anchors.

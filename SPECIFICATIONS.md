@@ -160,7 +160,7 @@ translation table 11 (D04).
 | ID     | Specification |
 | ------ | ------------- |
 | OUT-01 | All results land under `--outdir`; nothing is written beside the input reads. |
-| OUT-02 | Per-sample results sit in `<outdir>/<sample>/` with fixed sub-directories (listed when M1 lands); the final plastome is `<outdir>/<sample>/<sample>.plastome.fa`. |
+| OUT-02 | Per-sample results sit in `<outdir>/<sample>/` with fixed sub-directories (OUT-04); the final plastome is `<outdir>/<sample>/<sample>.plastome.fa`. |
 | OUT-03 | `--publish_mode` accepts `copy`, `link`, `symlink`, `rellink`; default `copy`. |
 
 
@@ -182,7 +182,7 @@ translation table 11 (D04).
 | STB-04 | The declared outputs are published under the stub run (structure only). |
 | STB-05 | A four-row samplesheet (one per platform) plus one long+short pair runs under `-stub-run`, exercising every platform branch. |
 | DEM-01 | `nextflow run main.nf -profile demo,<engine>` runs from a fresh clone with no other flag and publishes into `demo_results/`. |
-| DEM-02 | The demo dataset is committed, synthetic and built by `assets/demo/make_demo.sh` with a fixed seed: simulated long reads from a public plastome, a nuclear-like background, and NUPT-like reads (a plastid segment joined to nuclear-like sequence). Seed plastome and read platform: D03. |
+| DEM-02 | The demo dataset is committed, synthetic and built by `assets/demo/make_demo.sh` with a fixed seed: simulated long reads from a public plastome, a nuclear-like background, and NUPT-like reads (a plastid segment joined to nuclear-like sequence). Seed plastome and read platform: D03; read numbers, isomers and insertions: D20. |
 | DEM-03 | Re-running `make_demo.sh` reproduces the committed files byte for byte. |
 | DEM-04 | The demo completes in under 10 minutes on 4 CPUs / 8 GB RAM. |
 | DEM-05 | On the demo, the NUPT-like reads are excluded from polishing and listed in the NUPT report (structural check on the read tables, not on the consensus). |
@@ -197,56 +197,136 @@ translation table 11 (D04).
   never in CI.
 
 
-## 12. Planned families (design sketch, no IDs yet)
+## 12. M1 — long-read path (accepted 2026-12-09)
+
+> **Reviewed by the developer on 2026-12-09.** Built on D02 (ONT
+> and HiFi), D06 (selection), D07 (*ycf1*, then *ndhF*), D08, D09
+> (reads only), D10, D11 (nucleotide bait) and D12. Choices the
+> resolved decisions leave open are settled in D14–D20 in
+> [`DECISIONS.md`](DECISIONS.md). No test or code exists for these IDs
+> yet.
+
+Per sample on the long-read path: filter the reads (QC) → recruit
+plastid reads with the bait (RCR) → subsample them (SUB) → assemble
+(ASM) → lay the plastome out from each assembly graph and select one
+candidate (LAY, ASM) → classify every filtered read against the draft
+(CLS) → polish with the plastid reads (POL) → make the IR copies
+identical (POL) → orient (ORI) → classify again against the final
+plastome (CLS) → NUPT report (NPT) and isomer support (ISO).
+
+### 12.1 Platform paths
+
+| ID     | Specification |
+| ------ | ------------- |
+| PLT-05 | Each platform entry gains `path` (`long` or `short`) and `filter` (`chopper`, `length` or `none`); an unknown value fails a config test (PLT-01) and startup. ONT: `long`, `chopper`; PacBio HiFi: `long`, `none`; PacBio CLR: `long`, `length` (D18); Illumina: `short`, `none`. A `short` sample keeps the M0 steps (D13) until M3. |
+
+### 12.2 Read QC and filtering
+
+| ID    | Specification |
+| ----- | ------------- |
+| QC-01 | Reads of a platform whose `filter` is `chopper` are filtered with `chopper -q <min_read_quality> -l <min_read_length>`; defaults 10 and 1,000 (D14). No maximum length. |
+| QC-02 | Reads of a platform whose `filter` is `length` are filtered with `seqkit seq -j 1 -m <min_read_length>`, length only (D18). With `none`, the reads go on as given. |
+| QC-03 | `nanoq` statistics (reads, bases, N50, mean quality) of the reads before and after filtering are published in `<outdir>/<sample>/qc/` (`<sample>.raw.nanoq.txt`, `<sample>.filtered.nanoq.txt`); with `filter: none`, only the first. |
+| QC-04 | `--min_read_quality` is a non-negative number and `--min_read_length` a positive integer; anything else fails at startup. |
+
+### 12.3 Recruitment
+
+| ID     | Specification |
+| ------ | ------------- |
+| RCR-01 | The filtered reads are mapped with `minimap2 -c -x <mapping_preset> --secondary=no` to the bait plastomes: `assets/baits/plastomes.fasta.gz` by default, `--bait_nucleotides <fasta>` to override (D11). The PAF is sorted before use (RPR-04). |
+| RCR-02 | `bin/filter_bait_hits.py` keeps a read when one of its hits covers at least `--bait_min_aligned_fraction` of the read ((qend − qstart) / qlen) at `--bait_min_identity` or more (matches / block length); defaults 0.5 and 0.7 (D14). Its output, the recruited read IDs, is sorted and unique, byte-identical whatever the order of the PAF lines; `<sample>.recruitment.tsv` (reads in, reads hit, reads kept) is published in `qc/`. |
+| RCR-03 | The shipped bait is built by `assets/baits/build_baits.py` from the committed `assets/baits/accessions.tsv` (accession, species, lineage, IR present), in list order, one record per accession, headers `>ACCESSION species`; the same GenBank records give the marker proteins `assets/baits/markers.faa` (psbA, ycf1, ndhF where annotated; headers `>ACCESSION\|gene`). A test checks both files against the list. Accession list: D19. |
+| RCR-04 | `--bait_nucleotides` must exist when given; the two cut-offs are numbers in (0, 1]; anything else fails at startup. |
+| RCR-05 | A sample with no recruited read fails (`ERROR: <sample>: no read recruited by the bait`); the other samples go on and the run exits non-zero (WF-04, WF-05). |
+
+### 12.4 Subsampling
+
+| ID     | Specification |
+| ------ | ------------- |
+| SUB-01 | The recruited reads are subsampled with `rasusa reads --coverage <target_coverage> --genome-size <plastome_size> --seed <seed>` before assembly (D12). When they hold less than the target, all of them go on, with a warning naming the sample and the coverage reached. |
+| SUB-02 | `--target_coverage` is a positive integer (default 100); anything else fails at startup. |
+| SUB-03 | The polishing reads (POL-01) are subsampled the same way, with the same seed. |
+
+### 12.5 Assembly and selection
+
+| ID     | Specification |
+| ------ | ------------- |
+| ASM-01 | On the long-read path the platform's assemblers run on the subsampled reads. M1: Flye only, for ONT and HiFi (D15). Flye's `assembly_graph.gfa` is an output of the module beside its FASTA. |
+| ASM-02 | **Selection** (D06). Each assembler's graph is laid out (LAY-01..LAY-03); the candidate circles are pooled, mapped with `minimap2 -x asm20` to the bait plastomes (PAF sorted) and `bin/select_plastome.py` keeps one: a tripartite layout (LSC, IR, SSC) first, then an IR-less one (LAY-05), then the higher bait coverage (the largest fraction of one bait plastome covered by the candidate's alignments), then the length closer to `--plastome_size`, then assembler order, then name. `<outdir>/<sample>/assembly/<sample>.candidates.tsv` lists every candidate (assembler, component, layout, length, bait accession, bait coverage, selected). |
+| ASM-03 | **Partial result** (D08). With no candidate, the sample fails (WF-04, WF-05) and `<outdir>/<sample>/partial/` holds the graph segments of every assembler (`<sample>.partial.fasta`, named `ASSEMBLER:SEGMENT`) and a table per segment (length, depth, links). |
+| ASM-04 | When one of several assemblers fails, it is left out with a warning naming the sample; when all fail, the sample fails (WF-05). |
+
+### 12.6 Layout
+
+| ID     | Specification |
+| ------ | ------------- |
+| LAY-01 | `bin/plastome_layout.py` reads an assembly graph (GFA: segments with a depth tag, links) one connected component at a time. A component is **tripartite** when it has one segment R linked at both ends to two segments A and B, each linked only to R, and depth(R) / mean depth(A, B) lies in [1.5, 2.5]: R is the IR, the longer of A and B the LSC, the other the SSC. |
+| LAY-02 | A component made of one circular segment (a link from the segment to itself, or Flye's circular mark) is laid out from its sequence (LAY-03). Any other component is not a candidate. A component is a candidate only when its plastome length (IR counted twice) lies in [`--plastome_min_length`, `--plastome_max_length`] (defaults 100,000 and 250,000, D14). |
+| LAY-03 | **IR from the sequence.** The sequence is mapped to itself with `minimap2 -c -x asm5 -X`; `bin/find_inverted_repeat.py` takes the longest reverse-strand alignment at least `--ir_min_length` long (default 1,000, D14) as the IR pair, and the two regions between them as LSC (the longer) and SSC. |
+| LAY-04 | The candidate is written as the circle LSC–IRb–SSC–IRa (IRa the reverse complement of IRb), starting at the middle of the LSC, so that no junction or IR lies at a sequence end during polishing; ORI moves the start (ORI-02). |
+| LAY-05 | A sequence with no IR of `--ir_min_length` is accepted as **IR-less** (D08): the whole circle is the LSC, the layout table says `ir: none`, and the sample goes on. |
+| LAY-06 | `<outdir>/<sample>/layout/<sample>.layout.tsv` gives the final plastome's layout: length, LSC, IR and SSC lengths, the four junctions (JLB, JSB, JSA, JLA; 1-based positions on the published sequence), the IR source (`graph`, `sequence`, `none`) and the IR differences before synchronisation (POL-03). |
+| LAY-07 | `--plastome_min_length` ≤ `--plastome_max_length`, both positive integers; `--ir_min_length` a positive integer; anything else fails at startup. |
+
+### 12.7 Read classification
+
+| ID     | Specification |
+| ------ | ------------- |
+| CLS-01 | Every filtered read (QC, not only the recruited ones) is mapped with `minimap2 -c -x <mapping_preset> --secondary=no` to the plastome written twice end to end (`bin/double_sequence.py`), so reads across the sequence ends align whole; the PAF is sorted (RPR-04). |
+| CLS-02 | `bin/classify_reads.py`: per read, identity = matches / block length of the primary hit with the most matches; covered = the read bases covered by any of its hits (primary or supplementary). In this order: **`NUPT_like`** when an end of the read of at least `--nupt_min_flank` (default 500, D14) is not covered and at least `--nupt_min_plastid` bases are (default 500); **`plastid`** when identity ≥ the platform's `plastid_min_identity` and covered / length ≥ `--plastid_min_aligned_fraction` (default 0.9, D14); **`low_identity`** when the fraction passes and the identity fails; **`partial`** otherwise. A read absent from the PAF is not classified (it is counted as unmapped). |
+| CLS-03 | The table `<sample>.read_classes.tsv` (read, length, covered_bp, covered_fraction, matches, identity, left_uncovered, right_uncovered, class) is sorted by read; the same PAF lines in any order give byte-identical output. |
+| CLS-04 | Classification runs twice: against the draft (it chooses the polishing reads, POL-01; table in `polish/`) and against the final plastome (published in `<outdir>/<sample>/reads/`, the input of NPT and ISO), with a count per class and unmapped in `<sample>.read_class_counts.tsv`. |
+| CLS-05 | `--plastid_min_aligned_fraction` is a number in (0, 1]; `--nupt_min_flank` and `--nupt_min_plastid` positive integers; anything else fails at startup. |
+
+### 12.8 Polishing
+
+| ID     | Specification |
+| ------ | ------------- |
+| POL-01 | The polisher of the sample's platform entry (Medaka for ONT, none for HiFi, two Racon rounds for CLR) receives only the `plastid` reads of the draft classification (CLS-04), subsampled (SUB-03) and extracted with `seqkit grep`. |
+| POL-02 | With polisher `none`, the draft goes on to POL-03 as is. |
+| POL-03 | **IR copies made identical.** On the polished sequence the IR is found again (LAY-03); IRa is replaced by the reverse complement of IRb (D16), and the differences between the copies before the replacement (count, positions on IRb, bases) go to the layout table (LAY-06) and `polish/<sample>.ir_sync.tsv`. When the IR is not found again, the polished sequence goes on unchanged, with a warning. IR-less plastomes skip this step. |
+
+### 12.9 Orientation
+
+| ID     | Specification |
+| ------ | ------------- |
+| ORI-01 | The plastome from POL-03 is searched with `diamond blastx` against the marker proteins (`assets/baits/markers.faa`, RCR-03); the table is sorted before use (RPR-04). |
+| ORI-02 | `bin/orient_plastome.py` writes the circle LSC–IRb–SSC–IRa starting at JLA (the first LSC base after IRa). Strand: the best *psbA* hit lies in the first half of the LSC (D17). SSC orientation (D07): the best *ycf1* hit lies in the half of the SSC next to IRa; without a *ycf1* hit, the best *ndhF* hit lies in the half next to IRb; with neither, the SSC stays as assembled and a warning names the sample. |
+| ORI-03 | Without a *psbA* hit, the strand stays as assembled, with a warning. An IR-less plastome starts at the first base of the best *psbA* hit on the reverse strand (its 3′ end), or stays as assembled without one. |
+| ORI-04 | Orientation only rotates, reverse-complements and reverses the SSC: the output has the input's length, and as a circle equals the input or its other isomer. |
+| ORI-05 | The published header is `>SAMPLE length=N layout=LSC:a,IRb:b,SSC:c,IRa:d topology=circular strand=psbA\|none ssc=ycf1\|ndhF\|none`; `layout=none` for an IR-less plastome. |
+
+### 12.10 NUPT report
+
+| ID     | Specification |
+| ------ | ------------- |
+| NPT-01 | From the final classification (CLS-04), each uncovered end of a `NUPT_like` read gives a junction row in `<outdir>/<sample>/nupt/<sample>.nupt_junctions.tsv`: read, read side (`left`, `right`), breakpoint on the plastome (1-based, folded from the doubled sequence), plastome strand, flank length, identity, `in_ir` (a breakpoint in IRa is also given on IRb), flank depth (NPT-03). Rows sorted by breakpoint, then read. |
+| NPT-02 | Junctions on the same strand and side whose breakpoints lie within `--nupt_cluster_distance` (default 100, D14) of each other (single linkage) form a candidate insertion end: `<sample>.nupt_candidates.tsv` (id, breakpoint median, strand, side, reads, median flank length, median flank depth, in_ir), sorted by breakpoint. |
+| NPT-03 | **Flank depth** (D10). The flanks are extracted (`bin/extract_flanks.py`), the filtered reads not classified `plastid` are mapped to them (platform preset, PAF sorted), and each flank's depth is the bases aligned to it by reads other than its own, divided by its length. Reads are called `NUPT_like`, never nuclear; the README explains why (mitochondrial flanks, MTPT). |
+| NPT-04 | With no `NUPT_like` read, both tables are written with their header only. |
+| NPT-05 | `--nupt_cluster_distance` is a non-negative integer; anything else fails at startup. |
+
+### 12.11 Isomers
+
+| ID     | Specification |
+| ------ | ------------- |
+| ISO-01 | `bin/make_isomers.py` writes the final plastome (isomer A) and the same circle with the SSC reversed (isomer B), each doubled; the `plastid` reads longer than the IR plus twice `--iso_min_anchor` (default 1,000, D14) are mapped to both (platform preset, PAF sorted). A read supports an isomer when one alignment covers an IR copy whole and at least `--iso_min_anchor` bases on each side. |
+| ISO-02 | `<outdir>/<sample>/isomers/<sample>.isomers.tsv` has one row per isomer (A, B) with the reads spanning IRb and IRa; `<sample>.isomer_reads.tsv` names each supporting read. An IR-less plastome or no spanning read gives zero counts, not an error. |
+| ISO-03 | `--iso_min_anchor` is a positive integer; anything else fails at startup. |
+
+### 12.12 Outputs and demo
+
+| ID     | Specification |
+| ------ | ------------- |
+| OUT-04 | A long-path sample publishes `qc/`, `assembly/`, `layout/`, `polish/`, `reads/`, `nupt/`, `isomers/` and `<sample>.plastome.fa` under `<outdir>/<sample>/`; a failed sample, what it reached, plus `partial/` (ASM-03). |
+| DEM-06 | On the demo, the layout table's LSC, IR and SSC lengths are each within 1 % of NC_000932.1's, both isomers have spanning reads, and each simulated insertion has a candidate within 100 bp of its two breakpoints (D20). |
+
+
+## 13. Planned families, M2 and M3 (design sketch, no IDs yet)
 
 Written 2026-12-09 from the design discussion; each family gets its IDs
-when its milestone starts, after the decisions it depends on.
+when its milestone starts.
 
-**Per sample:**
-QC → RCR → SUB → ASM → LAY → CLS → POL → ORI → ANN → RPT, with CLS
-also feeding NPT and ISO.
-
-- **QC.** As nf-mitonumt: chopper (ONT), length filter (PacBio CLR),
-  nanoq statistics before and after.
-- **RCR.** Plastid reads are 10–50 % of a plant WGS run, so recruitment
-  is cheap and precise. Default bait: related plastomes mapped with
-  minimap2 (plastomes are conserved within a family); fallback: DIAMOND
-  on plastid proteins for distant taxa (D11).
-- **SUB.** The recruited reads are subsampled to `--target_coverage`
-  (e.g. 100×) of `--plastome_size` with `rasusa` (seeded), so a deep
-  sample does not slow the assemblers down (D12).
-- **ASM.** Per-platform assemblers (`conf/platforms.config`):
-  GetOrganelle `embplant_pt` (Illumina), Flye and/or Oatk (HiFi), Flye
-  and/or ptGAUL (ONT). Consensus by selection among the assemblers'
-  drafts rather than Autocycler, at first (D06).
-- **LAY.** `bin/plastome_layout.py` finds the inverted repeat (the
-  double-depth graph node, or the longest inverted repeat of the
-  sequence), the LSC and the SSC, and writes the circle
-  LSC–IRb–SSC–IRa; publishes the four junctions (JLB, JSB, JSA, JLA)
-  and the lengths; accepts a plastome without an IR, flagged (D08);
-  fails the sample with a partial result on anything else.
-- **CLS.** Every filtered read is mapped to the doubled plastome (PAF
-  sorted) and classified: `plastid` (identity and aligned fraction
-  pass), `NUPT_like` (one part aligns to the plastome, at least N bp at
-  an end does not), `low_identity`, `partial`. From nf-mitonumt POL-01,
-  adapted. At plastid:nuclear depth ratios of 100–1000× this protects
-  the consensus little; its main product is the NUPT read set.
-- **POL.** Medaka / Racon / Polypolish / pypolca on the `plastid`
-  reads; afterwards the two IR copies are made identical again and the
-  check `IRa == revcomp(IRb)` is published.
-- **ORI.** Standard orientation (D07): start at the LSC start (IRa/LSC
-  junction), LSC → IRb → SSC → IRa, SSC orientation fixed by a marker
-  gene. Only rotates and reverse-complements (length and circular
-  sequence unchanged).
-- **NPT.** Per `NUPT_like` read: plastid breakpoint, aligned span,
-  identity, flank length, flank depth; breakpoints within X bp
-  clustered into candidate insertions with read support. Plastid DNA in
-  the mitochondrion (MTPT) gives the same pattern: the report gives the
-  flank's depth and does not call the flank nuclear (D10). Placement on
-  a nuclear assembly is optional and later (D09).
-- **ISO.** Reads spanning a whole IR and both flanks, counted per
-  isomer (SSC orientation). Long enough reads are rare (IR ≈ 20–30 kb):
-  a report, empty columns when no read spans.
 - **ANN.** Annotator to choose (D05); tRNAscan-SE `-O` as second
   opinion; GenBank output.
 - **RPT.** Per-sample summary row (lengths, junctions, IR identity,
