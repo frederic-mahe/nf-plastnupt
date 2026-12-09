@@ -1,7 +1,7 @@
 """Tests for bin/parse_samplesheet.py (SS-01..SS-07).
 
 Adapted from nf-mitonumt's tests (its commit 689fcbf): no genetic_code
-column (D04), and its SS-08 is SS-07 here.
+column (D04), and its output-order ID becomes SS-07 here.
 
 Each test builds its samplesheet and read files in pytest's tmp_path, so
 nothing touches tests/fixtures/. Read files only need to exist: the parser

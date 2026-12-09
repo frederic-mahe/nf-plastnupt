@@ -1,0 +1,2 @@
+sample,biosample,platform,reads_1,reads_2
+clr_s,BS_CLR,pacbio_clr,../reads/clr.fastq,

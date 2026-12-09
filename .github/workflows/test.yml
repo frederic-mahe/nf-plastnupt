@@ -1,0 +1,184 @@
+# Adapted from nf-mitonumt's CI (its commit 689fcbf); the demo job comes
+# with the demo dataset (D03).
+name: tests
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+
+# Superseded runs of the same ref are cancelled: GitHub minutes are limited,
+# and only the newest push on a branch matters.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Standard-library Python: the bin/ helpers and their pytest suite.
+  python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Install flake8 and pytest
+        run: python -m pip install --upgrade pip flake8 pytest
+
+      # Stock settings, no config file (same standard as nf-pore2taxa).
+      - name: Lint python sources
+        run: |
+          mapfile -t py_files < <(git ls-files '*.py')
+          if [ "${#py_files[@]}" -gt 0 ]; then
+            flake8 "${py_files[@]}"
+          fi
+
+      - name: Run pytest
+        run: python -m pytest -q tests/python/
+
+  # SPECIFICATIONS <-> COVERAGE <-> tests. Needs nothing but grep.
+  coverage-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - name: Audit the spec/coverage/test triangle
+        run: bash tests/coverage-gate.sh
+
+  shellcheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install shellcheck
+        run: sudo apt-get update && sudo apt-get install -y shellcheck
+
+      - name: Run shellcheck on tracked shell scripts
+        run: |
+          mapfile -t scripts < <(git ls-files '*.sh' '*.bash' '*.bats')
+          if [ "${#scripts[@]}" -gt 0 ]; then
+            shellcheck -x "${scripts[@]}"
+          fi
+
+  # Config resolution, startup validation and the stub run, on the oldest
+  # supported Nextflow (D01) and on the latest stable (WF-02, CLU-02).
+  # None of it needs a bioinformatics tool: every process is stubbed.
+  config-and-stub:
+    strategy:
+      fail-fast: false
+      matrix:
+        nxf_ver: ['25.10.2', 'latest-stable']
+    runs-on: ubuntu-latest
+    # A hang fails fast and names its test (2026-12-01: Nextflow 25.10.2
+    # stalled at a different test in two runs, killed at GitHub's 6 h job
+    # limit). A full run takes ~55 min; the slowest test ~2 min. A hang in
+    # a setup_file is caught by the job limit only.
+    timeout-minutes: 120
+    env:
+      BATS_TEST_TIMEOUT: 600
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Set up Nextflow
+        uses: nf-core/setup-nextflow@v3
+        with:
+          version: ${{ matrix.nxf_ver }}
+
+      # Every `nextflow` call from here on goes through
+      # .github/ci/nextflow-timeout.sh: past NFM_NEXTFLOW_TIMEOUT the JVM
+      # prints a thread dump and is killed, so a hung run fails its own test
+      # (setup_file included) well before the job limit.
+      - name: Put a time limit on every Nextflow run
+        run: |
+          real="$(command -v nextflow)"
+          shim_dir="${RUNNER_TEMP}/nextflow-shim"
+          mkdir -p "${shim_dir}"
+          ln -s "${GITHUB_WORKSPACE}/.github/ci/nextflow-timeout.sh" "${shim_dir}/nextflow"
+          {
+            echo "NFM_REAL_NEXTFLOW=${real}"
+            echo "NFM_NEXTFLOW_TIMEOUT=420"
+            echo "NFM_HANG_DIR=${RUNNER_TEMP}/nextflow-hangs"
+          } >> "${GITHUB_ENV}"
+          echo "${shim_dir}" >> "${GITHUB_PATH}"
+
+      - name: Install bats
+        run: sudo apt-get update && sudo apt-get install -y bats
+
+      - name: bats (bin + config)
+        run: bats tests/bin/ tests/config/
+
+      - name: Run the pipeline under -stub-run with no tools installed
+        timeout-minutes: 15
+        run: bash tests/check-stub-run.sh
+
+      - name: Assert the run did not modify tests/fixtures/
+        run: |
+          dirty="$(git status --porcelain -- tests/fixtures/)"
+          if [ -n "${dirty}" ]; then
+            echo "FAIL: the test run modified tests/fixtures/:"
+            echo "${dirty}"
+            exit 1
+          fi
+          echo "OK: tests/fixtures/ untouched"
+
+      - name: Keep the logs of Nextflow runs killed by the time limit
+        if: failure() || cancelled()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nextflow-hangs-${{ matrix.nxf_ver }}
+          path: ${{ runner.temp }}/nextflow-hangs/
+          if-no-files-found: ignore
+
+  nf-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Set up Nextflow
+        uses: nf-core/setup-nextflow@v3
+
+      - name: Install nf-test
+        uses: nf-core/setup-nf-test@v2
+        with:
+          version: 0.9.5
+
+      - name: Run nf-test
+        run: nf-test test tests/
+
+      - name: Assert the run did not modify tests/fixtures/
+        run: |
+          dirty="$(git status --porcelain -- tests/fixtures/)"
+          if [ -n "${dirty}" ]; then
+            echo "FAIL: the test run modified tests/fixtures/:"
+            echo "${dirty}"
+            exit 1
+          fi
+          echo "OK: tests/fixtures/ untouched"

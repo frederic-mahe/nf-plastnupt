@@ -1,0 +1,2 @@
+sample,biosample,platform,reads_1,reads_2
+ill_s,BS_ILL,illumina,../reads/ill_R1.fastq,../reads/ill_R2.fastq

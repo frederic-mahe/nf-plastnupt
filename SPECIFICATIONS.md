@@ -118,7 +118,7 @@ translation table 11 (D04).
 | ID     | Specification |
 | ------ | ------------- |
 | PLT-01 | Every platform in SS-02 has a complete entry in `conf/platforms.config`: read-mapping preset, classification identity cut-off, assembler list, polisher. A missing key fails a config test, not a run. |
-| PLT-02 | The per-platform values are overridable from the command line (`--assemblers`, `--plastid_min_identity`, …); the override applies to all samples of that run and is recorded in `params.json`. |
+| PLT-02 | The per-platform values are overridable from the command line (`--assemblers`, `--plastid_min_identity`, …); the override applies to all samples of that run and is recorded in `params.json`. An `--assemblers`, `--polisher` or `--mapping_preset` override must be in the `suitable` lists of every platform present in the samplesheet; otherwise startup fails, naming the platform, its samples and the suitable values (nf-mitonumt's D12). |
 | PLT-03 | Under `-stub-run`, each platform drives exactly the processes its entry names (checked per platform with a one-row samplesheet). |
 | PLT-04 | An assembler name not implemented by a module is rejected at startup, listing the valid names. |
 

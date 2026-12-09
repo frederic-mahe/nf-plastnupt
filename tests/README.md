@@ -6,9 +6,9 @@ Every test cites the specification ID(s) it asserts (`SS-03`, `PLT-02b`,
 [`../SPECIFICATIONS.md`](../SPECIFICATIONS.md) to its tests, and
 `bash tests/coverage-gate.sh` fails when the two disagree.
 
-> **Draft (2026-12-09).** Only the coverage gate, the runner, the tool
-> guards and the shared-file check exist; the layout below is the
-> planned one, taken from nf-mitonumt.
+> **M0 (2026-12-09).** The python, bats, nf-test, stub-run and coverage
+> layers exist; `subworkflows/`, `workflow/`, `bin/` (bats) and
+> `acceptance/` come with M1, the demo checks with D03.
 
 ## Layout
 
