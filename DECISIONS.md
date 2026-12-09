@@ -32,14 +32,16 @@ the entry) and update the matching IDs in
 
 **Affects:** `WF-02`, `WF-04`, `WF-05`, `PRM-01`..`PRM-04`, `ENV-*`,
 `CLU-*`
-**Status:** `proposed` (Claude, 2026-12-09)
+**Status:** `resolved` (developer, 2026-12-09) — accepted as proposed:
+the table below holds. The GitHub repository was created by the
+developer (public); `main` and `dev` hold the initial commit only.
 
 Proposed: take over nf-mitonumt's resolved decisions as they stand at its
 commit 689fcbf:
 
 | Topic | nf-mitonumt | Proposed here |
 |---|---|---|
-| Licence, owner | GPL-3, `github.com/frederic-mahe` | GPL-3 (`LICENSE` copied); `github.com/frederic-mahe/nf-plastnupt`, created when the first commits are reviewed |
+| Licence, owner | GPL-3, `github.com/frederic-mahe` | GPL-3 (`LICENSE` copied); `github.com/frederic-mahe/nf-plastnupt` |
 | Parameter validation | by hand, no nf-schema (its D02) | same |
 | Containers | prebuilt pinned images per module, conda files for `-profile conda` (its D04) | same |
 | Oldest Nextflow | 25.10.x; 26.10 recommended because of the 25.10/26.04 local-executor stall (its D05, D36) | same |
