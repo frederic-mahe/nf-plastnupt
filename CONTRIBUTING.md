@@ -20,11 +20,11 @@ write a failing test citing the ID, implement, flip the row to `done`, run
 Branches: work on a branch from `dev`; `dev` is merged into `main` for
 releases.
 
-## Layout (planned)
+## Layout
 
 ```
 main.nf                  parameters, samplesheet, run summary, entry workflow
-workflows/plastnupt.nf   recruit -> assemble -> lay out -> polish -> orient -> annotate
+workflows/plastnupt.nf   assemble -> polish -> plastome (M0; M1 adds recruit, lay out, classify, orient)
 subworkflows/            one file per stage
 modules/<tool>_<action>.nf   one process = one tool invocation
 modules/envs/<module>.yml    one pinned conda environment per module
@@ -32,7 +32,7 @@ modules/local/functions.nf   shared Groovy helpers (validation, dispatch)
 conf/platforms.config    per-platform settings (presets, cut-offs, tools)
 conf/slurm.config, conf/clusters/   cluster profiles
 bin/                     our scripts (standard-library Python)
-assets/demo/             demo dataset and its generator
+assets/demo/             demo dataset and its generator (D03)
 shared/manifest.tsv      files copied from nf-mitonumt
 tests/                   see tests/README.md
 ```
