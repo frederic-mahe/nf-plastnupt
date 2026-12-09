@@ -21,6 +21,8 @@ bats_require_minimum_version 1.5.0
 # RPR-02c fails when a module reads params.seed without a line here.
 readonly -a SEEDED=(
     "GETORGANELLE_ASSEMBLE --random-seed"
+    "RASUSA_ASSEMBLY --seed"
+    "RASUSA_POLISH --seed"
 )
 
 setup_file() {
@@ -83,8 +85,19 @@ command_files() {
     local file process
     while read -r file ; do
         process="$(sed -nE 's/^process ([A-Z0-9_]+).*/\1/p' "${file}")"
-        printf '%s\n' "${SEEDED[@]}" | grep -q "^${process} " || {
-            echo "${process} (${file}) reads params.seed but is not in SEEDED"
+        # The names it runs under: its aliases (include { X as Y }), or
+        # its own name when it has none.
+        local names
+        names="$(sed -nE "s/^include \{ *${process} +as +([A-Z0-9_]+) *\}.*/\1/p" \
+                     "${REPO_ROOT}"/subworkflows/*.nf "${REPO_ROOT}"/workflows/*.nf)"
+        [ -n "${names}" ] || names="${process}"
+        local name
+        local missing=""
+        while read -r name ; do
+            printf '%s\n' "${SEEDED[@]}" | grep -q "^${name} " || missing="${missing} ${name}"
+        done <<< "${names}"
+        [ -z "${missing}" ] || {
+            echo "${process} (${file}) reads params.seed; not in SEEDED:${missing}"
             return 1
         }
     done < <(grep -l 'params\.seed' "${REPO_ROOT}"/modules/*.nf)
