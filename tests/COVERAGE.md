@@ -79,7 +79,7 @@ row names the planned file, a `blocked` row its decision.
 | `RPR-02` | **Seed propagation.** Under `-stub-run --seed 42`, the `.command.sh` of every process wrap... | `config/reproducibility.bats` | done |
 | `RPR-03` | Flye runs with `--deterministic` by default; `--flye_deterministic false` removes it. | `config/reproducibility.bats` | done |
 | `RPR-04` | Outputs whose record order depends on the thread count (minimap2 PAF/SAM, DIAMOND tabular)... | `config/reproducibility.bats` | done |
-| `RPR-05` | Two runs of `-profile demo` with the same seed produce byte-identical final plastome FASTA... | `config/demo_run.bats` (D03, D05, D07) | blocked |
+| `RPR-05` | Two runs of `-profile demo` with the same seed produce byte-identical final plastome FASTA... | `config/demo_run.bats` (D05, D07) | blocked |
 | `RPR-06` | Tools that remain non-deterministic at fixed seed and threads are listed in `OBS` with the... | `config/thread_pinning.bats` | TODO |
 | `RPR-07` | The seed used is written to `pipeline_info/params.json` and to the run summary printed at... | `config/reproducibility.bats` | done |
 | `RPR-08` | `-resume` reruns a task whose command line changed: each module builds its command in an ``... | `config/resume_cache.bats` | done |
@@ -100,7 +100,7 @@ row names the planned file, a `blocked` row its decision.
 |------|-----------|---------|--------|
 | `PRV-01` | `pipeline_info/software_versions.yml` lists every tool that ran, with its version, grouped... | `python/test_collect_versions.py`, `modules/collect_versions.nf.test`, `config/provenance.bats` | done |
 | `PRV-02` | `pipeline_info/params.json` holds the resolved parameters, including per-platform values a... | `config/provenance.bats` | done |
-| `PRV-03` | Execution report, timeline, trace and DAG are written under `pipeline_info/`, also under ``... | `config/provenance.bats` (D03) | blocked |
+| `PRV-03` | Execution report, timeline, trace and DAG are written under `pipeline_info/`, also under ``... | `config/provenance.bats` | TODO |
 
 
 ## 8. Output layout
@@ -125,12 +125,12 @@ row names the planned file, a `blocked` row its decision.
 | Spec | Behaviour | Test(s) | Status |
 |------|-----------|---------|--------|
 | `STB-01` | Every process that invokes an external tool declares a `stub:`. Exempt: pure standard-libr... | `check-stub-run.sh` | done |
-| `STB-02` | `nextflow run main.nf -profile demo -stub-run` completes with every external tool shadowed... | `check-stub-run.sh` (D03) | blocked |
+| `STB-02` | `nextflow run main.nf -profile demo -stub-run` completes with every external tool shadowed... | `check-stub-run.sh` | TODO |
 | `STB-03` | No process reaches a real tool, checked independently of the exit status. | `check-stub-run.sh` | done |
 | `STB-04` | The declared outputs are published under the stub run (structure only). | `check-stub-run.sh` | done |
 | `STB-05` | A four-row samplesheet (one per platform) plus one long+short pair runs under `-stub-run`,... | `check-stub-run.sh` | done |
-| `DEM-01` | `nextflow run main.nf -profile demo,<engine>` runs from a fresh clone with no other flag a... | `config/demo_run.bats` (D03) | blocked |
-| `DEM-02` | The demo dataset is committed, synthetic and built by `assets/demo/make_demo.sh` with a fi... | `config/demo.bats` (D03) | blocked |
-| `DEM-03` | Re-running `make_demo.sh` reproduces the committed files byte for byte. | `config/demo.bats` (D03) | blocked |
-| `DEM-04` | The demo completes in under 10 minutes on 4 CPUs / 8 GB RAM. | `config/demo_run.bats` (D03) | blocked |
-| `DEM-05` | On the demo, the NUPT-like reads are excluded from polishing and listed in the NUPT report... | `config/demo_run.bats` (D03) | blocked |
+| `DEM-01` | `nextflow run main.nf -profile demo,<engine>` runs from a fresh clone with no other flag a... | `config/demo_run.bats` | TODO |
+| `DEM-02` | The demo dataset is committed, synthetic and built by `assets/demo/make_demo.sh` with a fi... | `config/demo.bats` | TODO |
+| `DEM-03` | Re-running `make_demo.sh` reproduces the committed files byte for byte. | `config/demo.bats` | TODO |
+| `DEM-04` | The demo completes in under 10 minutes on 4 CPUs / 8 GB RAM. | `config/demo_run.bats` | TODO |
+| `DEM-05` | On the demo, the NUPT-like reads are excluded from polishing and listed in the NUPT report... | `config/demo_run.bats` | TODO |

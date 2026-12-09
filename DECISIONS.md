@@ -68,7 +68,10 @@ entry; its M1 handling is decided when M1 reaches it.
 ## D03 — Demo dataset
 
 **Affects:** `DEM-01`..`DEM-05`, `RPR-05`
-**Status:** `open`
+**Status:** `resolved` (developer, 2026-12-10) — accepted as proposed:
+simulated ONT reads from *A. thaliana* NC_000932.1, with a nuclear-like
+background and NUPT-like reads; the accession and the 10-minute budget
+are checked when the demo is built.
 
 Proposed: simulated ONT reads (badread, seeded) from the *Arabidopsis
 thaliana* plastome (RefSeq NC_000932.1, about 154 kb, a well-curated
@@ -198,7 +201,7 @@ subsample themselves, or a second rasusa step: to settle with POL).
 ## D13 — M0 placeholder steps
 
 **Affects:** `PLT-01`, `PLT-03`, `STB-05`, `OUT-02`, `WF-05`
-**Status:** `proposed` (Claude, 2026-12-09)
+**Status:** `resolved` (developer, 2026-12-10) — accepted as proposed.
 
 M0 needs a pipeline graph to test dispatch, seeds, provenance and the
 stub run before any M1 family has IDs. Proposed, as nf-mitonumt's M0:
