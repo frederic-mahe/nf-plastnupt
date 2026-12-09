@@ -46,7 +46,7 @@ trace_status() {
     require_tools nextflow
     local -r copy="${BATS_TEST_TMPDIR}/pipeline"
     mkdir -p "${copy}"
-    (cd "${REPO_ROOT}" && cp -r main.nf nextflow.config bin conf modules \
+    (cd "${REPO_ROOT}" && cp -r main.nf nextflow.config assets bin conf modules \
         subworkflows workflows "${copy}/")
     local -a args=(-stub-run -ansi-log false -work-dir "${BATS_TEST_TMPDIR}/work"
                    --input "${SHEETS}/ont.csv" --outdir "${BATS_TEST_TMPDIR}/out")
