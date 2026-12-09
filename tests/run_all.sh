@@ -91,8 +91,11 @@ echo
 echo "===== 6/7  stub run (tool-free topology) ====="
 if command -v nextflow > /dev/null 2>&1 ; then
     # Quiet when it passes (it is verbose), full output when it does not.
+    # The OK line names the layers the check reported running (its
+    # "===== layer ..." headings), not a fixed list.
     if stub_out="$(bash tests/check-stub-run.sh 2>&1)" ; then
-        echo "OK: -profile demo -stub-run completed with no tool installed"
+        echo "OK: tests/check-stub-run.sh passed, with no tool installed:"
+        sed -nE 's/^===== (.*) =====$/  \1/p' <<< "${stub_out}"
     else
         echo "${stub_out}"
         fail=1

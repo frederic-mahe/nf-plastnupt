@@ -134,7 +134,7 @@ with a warning, as nf-mitonumt FIN-03 does).
 ## D08 — Atypical layouts
 
 **Affects:** `LAY` (M1)
-**Status:** `open`
+**Status:** `resolved` (developer, 2026-12-09) — accepted as proposed.
 
 Plastomes without an IR (part of the legumes, IR-lacking clade; some
 conifers), with very short or expanded IRs, or with large inversions.
@@ -157,7 +157,7 @@ contigs, published), as nf-mitonumt ASM-12.
 ## D10 — Plastid DNA in the mitochondrion (MTPTs)
 
 **Affects:** `NPT` (M1)
-**Status:** `proposed` (Claude, 2026-12-09)
+**Status:** `resolved` (developer, 2026-12-09) — accepted as proposed.
 
 A read joining plastid sequence to mitochondrial sequence looks like a
 NUPT junction read, and without a mitochondrial reference the two cannot
