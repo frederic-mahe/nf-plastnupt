@@ -106,7 +106,7 @@ output. tRNAscan-SE `-O` stays as second opinion on tRNAs in any case.
 ## D06 — Consensus of several assemblers
 
 **Affects:** `ASM` (M1)
-**Status:** `open`
+**Status:** `resolved` (developer, 2026-12-09) — (a) selection.
 
 The inverted repeat is collapsed in most assembly graphs, and the two
 isomers can lead assemblers to different but equally right paths.
@@ -121,7 +121,7 @@ Autocycler may treat them as a conflict.
 ## D07 — Standard orientation
 
 **Affects:** `ORI` (M1), `RPR-05`
-**Status:** `open`
+**Status:** `resolved` (developer, 2026-12-09) — marker *ycf1*, then *ndhF*; neither found: published as assembled, with a warning.
 
 Convention to adopt: the sequence starts at the LSC start (right after
 IRa), runs LSC → IRb → SSC → IRa. The SSC orientation needs a marker gene
@@ -146,7 +146,7 @@ contigs, published), as nf-mitonumt ASM-12.
 ## D09 — NUPT scope
 
 **Affects:** `NPT` (M1)
-**Status:** `open`
+**Status:** `resolved` (developer, 2026-12-09) — (a) reads only; (b) may follow.
 
 - (a) **Reads only**: junction reads and clustered breakpoints on the
   plastome, with read support. Recommended for M1.
@@ -169,7 +169,7 @@ README explains the MTPT case.
 ## D11 — Recruitment bait
 
 **Affects:** `RCR` (M1)
-**Status:** `open`
+**Status:** `resolved` (developer, 2026-12-09) — (a) nucleotide bait by default; cut-offs and accession list still to set with the RCR specs.
 
 - (a) **Nucleotide bait by default**: minimap2 against a shipped set of
   RefSeq plastomes covering the main land-plant lineages (built by a
