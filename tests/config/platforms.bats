@@ -70,6 +70,31 @@ polisher_processes() {
     esac
 }
 
+# The processes the filter of an entry implies (QC-01, QC-02), with the
+# nanoq runs: raw reads, plus filtered reads when there is a filter.
+filter_processes() {
+    case "${1}" in
+        chopper) echo "CHOPPER_FILTER 1" ; echo "NANOQ_STATS 2" ;;
+        length)  echo "SEQKIT_LENGTH_FILTER 1" ; echo "NANOQ_STATS 2" ;;
+        none)    echo "NANOQ_STATS 1" ;;
+    esac
+}
+
+# The long-read path's own steps (subworkflows/long_*.nf), one task each
+# for a sample with one assembler: the stubs give one candidate, NUPT
+# flanks and isomers. Per assembler: layout; per candidate: self
+# alignment and IR.
+readonly -a LONG_STEPS=(
+    MINIMAP2_BAIT FILTER_BAIT_HITS SEQKIT_GREP_RECRUITED RASUSA_ASSEMBLY
+    PLASTOME_LAYOUT MINIMAP2_SELF FIND_INVERTED_REPEAT MINIMAP2_CANDIDATES
+    SELECT_PLASTOME DOUBLE_DRAFT MINIMAP2_CLASSIFY_DRAFT CLASSIFY_DRAFT
+    SEQKIT_GREP_PLASTID RASUSA_POLISH MINIMAP2_SELF_POLISHED SYNC_IR
+    DIAMOND_MARKERS ORIENT_PLASTOME DOUBLE_FINAL MINIMAP2_CLASSIFY_FINAL
+    CLASSIFY_FINAL EXTRACT_FLANKS SEQKIT_EXCLUDE MINIMAP2_FLANKS
+    FLANK_DEPTH NUPT_JUNCTIONS MAKE_ISOMERS SEQKIT_ISOMER_READS
+    MINIMAP2_ISOMERS COUNT_ISOMERS
+)
+
 # Expected "NAME COUNT" lines for a one-row samplesheet of platform $1.
 expected_for() {
     local -r platform="${1}"
@@ -77,6 +102,10 @@ expected_for() {
     assemblers="$(config_list "${platform}" assemblers)"
     local polisher
     polisher="$(config_value "${platform}" polisher | tr -d "'")"
+    local path
+    path="$(config_value "${platform}" path | tr -d "'")"
+    local filter
+    filter="$(config_value "${platform}" filter | tr -d "'")"
     {
         local a
         for a in ${assemblers} ; do
@@ -86,6 +115,10 @@ expected_for() {
         for p in $(polisher_processes "${polisher}") ; do
             echo "${p} 1"
         done
+        if [ "${path}" = long ] ; then
+            filter_processes "${filter}"
+            printf '%s 1\n' "${LONG_STEPS[@]}"
+        fi
         echo "FINALIZE_PLASTOME 1"
         echo "COLLECT_VERSIONS 1"
     } | LC_ALL=C sort
@@ -344,12 +377,13 @@ PYTHON
 }
 
 @test "PLT-03c the first assembler's output is the draft (consensus 'first')" {
-    nf_run -stub-run --input "${SHEETS}/pacbio_hifi.csv" \
-           --outdir "${BATS_TEST_TMPDIR}/out"
+    # consensus 'first' is the short path's (M0 steps); with polisher
+    # none the published plastome is GetOrganelle's draft.
+    nf_run -stub-run --input "${SHEETS}/illumina.csv" \
+           --outdir "${BATS_TEST_TMPDIR}/out" --polisher none
     [ "${status}" -eq 0 ] || { echo "${output}"; return 1; }
-    # HiFi: no polisher, so the published plastome is Flye's draft.
-    run head -n 1 "${BATS_TEST_TMPDIR}/out/hifi_s/hifi_s.plastome.fa"
-    [ "${output}" = ">contig_1 circular=true" ] || { echo "${output}"; return 1; }
+    run head -n 1 "${BATS_TEST_TMPDIR}/out/ill_s/ill_s.plastome.fa"
+    [ "${output}" = ">ill_s.getorganelle" ] || { echo "${output}"; return 1; }
 }
 
 # ------------------------------------------------------------------ PLT-04
