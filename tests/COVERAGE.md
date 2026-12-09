@@ -39,7 +39,7 @@ the planned files (none exists yet). A `blocked` row names its decision.
 
 | Spec | Behaviour | Test(s) | Status |
 |------|-----------|---------|--------|
-| `SS-01` | CSV and TSV are accepted (detected from the header); a header with missing required column... | `python/test_parse_samplesheet.py` (D04) | blocked |
+| `SS-01` | CSV and TSV are accepted (detected from the header); a header with missing required column... | `python/test_parse_samplesheet.py` | TODO |
 | `SS-02` | `platform` is one of `ont`, `pacbio_clr`, `pacbio_hifi`, `illumina`; any other value is re... | `python/test_parse_samplesheet.py` | TODO |
 | `SS-03` | `sample` matches `^[A-Za-z0-9][A-Za-z0-9_.-]*$` (it becomes a file name prefix); duplicate... | `python/test_parse_samplesheet.py` | TODO |
 | `SS-04` | `reads_1` must exist; `reads_2` is optional for `illumina` (single-end allowed) and must e... | `python/test_parse_samplesheet.py` | TODO |
@@ -58,7 +58,7 @@ the planned files (none exists yet). A `blocked` row names its decision.
 | `PRM-04` | Booleans given on the command line as strings (`'true'`/`'false'`) are coerced; any other... | `config/params.bats` | TODO |
 | `PRM-05` | `--outdir` is required. | `config/params.bats` | TODO |
 | `PRM-06` | A path option given without a value (`--input`, `--outdir`, and every later path option) i... | `config/empty_options.bats` | TODO |
-| `PRM-07` | `--plastome_size` (expected plastome length in bp, used for subsampling, SUB) is a positiv... | `config/params.bats` (D12) | blocked |
+| `PRM-07` | `--plastome_size` (expected plastome length in bp, used for subsampling, SUB) is a positiv... | `config/params.bats` | TODO |
 
 
 ## 4. Platform dispatch (`conf/platforms.config`)

@@ -52,7 +52,9 @@ commit 689fcbf:
 
 **Affects:** every M1 family (`QC`, `RCR`, `SUB`, `ASM`, `LAY`, `CLS`,
 `POL`, `ORI`, `NPT`, `ISO`), `DEM-02`
-**Status:** `open`
+**Status:** `resolved` (developer, 2026-12-09) — (a): M1 covers ONT and
+PacBio HiFi; Illumina waits for M3. PacBio CLR keeps its M0 dispatch
+entry; its M1 handling is decided when M1 reaches it.
 
 - (a) **Long reads first (ONT + PacBio HiFi), Illumina in M3.**
   Recommended: the NUPT report needs reads longer than the insertion
@@ -79,7 +81,7 @@ the platform (follows D02), and that the demo fits DEM-04 (10 minutes,
 ## D04 — No `genetic_code` column
 
 **Affects:** `SS-*`, `ANN` (M2), `CUR` (M3)
-**Status:** `proposed` (Claude, 2026-12-09)
+**Status:** `resolved` (developer, 2026-12-09) — accepted as proposed.
 
 Plastids use NCBI translation table 11 throughout land plants and green
 algae. Proposed: no per-sample column and no `--genetic_code` parameter;
@@ -182,7 +184,9 @@ the accession list.
 ## D12 — Subsampling to a target coverage
 
 **Affects:** `SUB` (M1), `PRM-07`
-**Status:** `proposed` (Claude, 2026-12-09)
+**Status:** `resolved` (developer, 2026-12-09) — accepted as proposed
+(`--target_coverage 100`, `--plastome_size 160000`); whether polishing
+reads are subsampled is settled with POL.
 
 Plastid coverage in a plant WGS run is often several thousand-fold.
 Proposed: the recruited reads go through `rasusa reads --coverage
