@@ -21,7 +21,7 @@ sys.path.insert(0, str(BAITS))
 import build_baits  # noqa: E402
 
 TOY = """\
-LOCUS       NC_000001               60 bp    DNA     circular PLN 01-JAN-2020
+LOCUS       NC_000001               60 bp    DNA     circular PLN 01-Jan-2020
 DEFINITION  Toyplant one chloroplast, complete genome.
 ACCESSION   NC_000001
 VERSION     NC_000001.1

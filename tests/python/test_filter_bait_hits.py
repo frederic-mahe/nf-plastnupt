@@ -5,7 +5,7 @@ enough of the read ((qend - qstart) / qlen) at enough identity (matches /
 block length). The output is the sorted, unique list of recruited read
 IDs, plus a count table (reads in, reads hit, reads kept).
 
-Written for nf-plastnupt; the rule is nf-mitonumt's RCR-08, with other
+Written for nf-plastnupt; the rule is nf-mitonumt's bait-hit filter, with other
 defaults (D14: 0.5 aligned, 0.7 identity) and IDs as output.
 """
 
