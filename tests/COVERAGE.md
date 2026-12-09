@@ -100,7 +100,7 @@ the planned files (none exists yet). A `blocked` row names its decision.
 |------|-----------|---------|--------|
 | `PRV-01` | `pipeline_info/software_versions.yml` lists every tool that ran, with its version, grouped... | `python/test_collect_versions.py`, `config/provenance.bats` | TODO |
 | `PRV-02` | `pipeline_info/params.json` holds the resolved parameters, including per-platform values a... | `config/provenance.bats` | TODO |
-| `PRV-03` | Execution report, timeline, trace and DAG are written under `pipeline_info/`, also under ``... | `config/provenance.bats` | TODO |
+| `PRV-03` | Execution report, timeline, trace and DAG are written under `pipeline_info/`, also under ``... | `config/provenance.bats` (D03) | blocked |
 
 
 ## 8. Output layout
@@ -125,7 +125,7 @@ the planned files (none exists yet). A `blocked` row names its decision.
 | Spec | Behaviour | Test(s) | Status |
 |------|-----------|---------|--------|
 | `STB-01` | Every process that invokes an external tool declares a `stub:`. Exempt: pure standard-libr... | `check-stub-run.sh` | TODO |
-| `STB-02` | `nextflow run main.nf -profile demo -stub-run` completes with every external tool shadowed... | `check-stub-run.sh` | TODO |
+| `STB-02` | `nextflow run main.nf -profile demo -stub-run` completes with every external tool shadowed... | `check-stub-run.sh` (D03) | blocked |
 | `STB-03` | No process reaches a real tool, checked independently of the exit status. | `check-stub-run.sh` | TODO |
 | `STB-04` | The declared outputs are published under the stub run (structure only). | `check-stub-run.sh` | TODO |
 | `STB-05` | A four-row samplesheet (one per platform) plus one long+short pair runs under `-stub-run`,... | `check-stub-run.sh` | TODO |

@@ -194,3 +194,22 @@ Proposed: the recruited reads go through `rasusa reads --coverage
 assembly; defaults `--target_coverage 100`, `--plastome_size 160000`;
 classification and polishing still use all filtered reads (polishers
 subsample themselves, or a second rasusa step: to settle with POL).
+
+## D13 — M0 placeholder steps
+
+**Affects:** `PLT-01`, `PLT-03`, `STB-05`, `OUT-02`, `WF-05`
+**Status:** `proposed` (Claude, 2026-12-09)
+
+M0 needs a pipeline graph to test dispatch, seeds, provenance and the
+stub run before any M1 family has IDs. Proposed, as nf-mitonumt's M0:
+per sample, the platform's assemblers run on all the reads (Flye for the
+long-read platforms, GetOrganelle `embplant_pt` for Illumina); the first
+assembler's output is the draft (`consensus: 'first'`); the platform's
+polisher runs on it with all the reads (Medaka for ONT, two Racon rounds
+for PacBio CLR, none for HiFi, Polypolish + pypolca for Illumina); a
+long+short sample is then polished with its short reads (Polypolish +
+pypolca); the result is published as `<sample>.plastome.fa`. No
+recruitment, layout, classification or orientation yet: M1 replaces
+these steps. `plastid_min_identity` is in every platform entry (PLT-01)
+and recorded in `params.json`, but no M0 step reads it. No demo profile
+until D03 is settled: `STB-02` and `PRV-03` stay blocked.
