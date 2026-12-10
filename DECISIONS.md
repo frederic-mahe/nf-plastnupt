@@ -451,10 +451,15 @@ use (network at run time, slow first run).
 Chloë's own GenBank (`--gbk`) reports `0 bp` on the LOCUS line, uses
 UUIDs as locus tags and carries no organelle or genetic-code
 information. Implemented: `bin/gff_to_genbank.py` writes the GenBank
-file from the final plastome and Chloë's GFF3, with no date on the LOCUS
-line (a date would break byte-identical reruns, RPR-05), no locus tags
-and no `/translation` (submission tools add them). Open points: an
-`/organism` (the samplesheet has no species column), and translations.
+file from the final plastome and Chloë's GFF3, with no locus tags and no
+`/translation` (submission tools add them). The LOCUS date is the run's
+start date (UTC): GenBank requires one (Biopython rejects a LOCUS line
+without it), so two runs on different days differ on that line only
+(RPR-05 compares runs of the same day), and the GenBank task reruns under
+`-resume` on another day. Checked on NC_000932.1: Biopython reads the
+file and the 84 CDS translate with code 11 (start, single final stop),
+both trans-spliced *rps12* copies included. Open points: an `/organism`
+(the samplesheet has no species column), and translations.
 
 ## D24 — Summary columns
 
