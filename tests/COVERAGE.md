@@ -153,14 +153,14 @@ test exists.
 | `RCR-02` | `bin/filter_bait_hits.py` keeps a read when one of its hits covers at least `--bait_min_al... | `python/test_filter_bait_hits.py` (D14) | done |
 | `RCR-03` | The shipped bait is built by `assets/baits/build_baits.py` from the committed `assets/bait... | `python/test_baits.py` (D19) | done |
 | `RCR-04` | `--bait_nucleotides` must exist when given; the two cut-offs are numbers in (0, 1]; anythi... | `config/params_m1.bats` | done |
-| `RCR-05` | A sample with no recruited read fails (`ERROR: <sample>: no read recruited by the bait`); ... | `config/sample_isolation.bats` | TODO |
+| `RCR-05` | A sample with no recruited read fails (`ERROR: <sample>: no read recruited by the bait`); ... | `config/sample_failures.bats` | done |
 | `SUB-01` | The recruited reads are subsampled with `rasusa reads --coverage <target_coverage> --genom... | `config/long_path.bats`, `config/coverage_warning.bats` | done |
 | `SUB-02` | `--target_coverage` is a positive integer (default 100); anything else fails at startup. | `config/params_m1.bats` | done |
 | `SUB-03` | The polishing reads (POL-01) are subsampled the same way, with the same seed. | `config/long_path.bats` | done |
 | `ASM-01` | On the long-read path the platform's assemblers run on the subsampled reads. M1: Flye only... | `config/long_path.bats` (D15) | done |
 | `ASM-02` | **Selection** (D06). Each assembler's graph is laid out (LAY-01..LAY-03); the candidate ci... | `python/test_select_plastome.py`, `config/long_path.bats` | done |
-| `ASM-03` | **Partial result** (D08). With no candidate, the sample fails (WF-04, WF-05) and `<outdir>... | `subworkflows/assemble.nf.test` | TODO |
-| `ASM-04` | When one of several assemblers fails, it is left out with a warning naming the sample; whe... | `subworkflows/assemble.nf.test` | TODO |
+| `ASM-03` | **Partial result** (D08). With no candidate, the sample fails (WF-04, WF-05) and `<outdir>... | `python/test_partial_segments.py`, `config/sample_failures.bats` | done |
+| `ASM-04` | When one of several assemblers fails, it is left out with a warning naming the sample; whe... | `config/sample_failures.bats` (D15: Flye alone on the long path, so only "all fail" can occur) | done |
 | `LAY-01` | `bin/plastome_layout.py` reads an assembly graph (GFA: segments with a depth tag, links) o... | `python/test_plastome_layout.py` | done |
 | `LAY-02` | A component made of one circular segment (a link from the segment to itself, or Flye's cir... | `python/test_plastome_layout.py` (D14) | done |
 | `LAY-03` | **IR from the sequence.** The sequence is mapped to itself with `minimap2 -c --cs -x asm5` (no `-X`, ...) | `python/test_find_inverted_repeat.py`, `config/long_path.bats` (D14) | done |
