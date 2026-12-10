@@ -141,7 +141,7 @@ translation table 11 (D04).
 
 | ID     | Specification |
 | ------ | ------------- |
-| ENV-01 | Every module that runs an external tool declares its own environment file with exact version pins (`name=X.Y.Z`); no unpinned or range dependency. |
+| ENV-01 | Every module that runs an external tool declares its own environment file with exact version pins (`name=X.Y.Z`); no unpinned or range dependency. A tool with no conda package (Chloë, D05, D22) is the exception: its module has no environment file and declares an image pinned by digest. |
 | ENV-02 | medaka and the annotator (D05) each live in an environment that contains no other assembler/aligner. |
 | ENV-03 | The tool versions installed by CI equal the module pins (drift guard). |
 
