@@ -158,7 +158,7 @@ test exists.
 | `SUB-02` | `--target_coverage` is a positive integer (default 100); anything else fails at startup. | `config/params_m1.bats` | done |
 | `SUB-03` | The polishing reads (POL-01) are subsampled the same way, with the same seed. | `config/long_path.bats` | done |
 | `ASM-01` | On the long-read path the platform's assemblers run on the subsampled reads. M1: Flye only... | `config/long_path.bats` (D15) | done |
-| `ASM-02` | **Selection** (D06). Each assembler's graph is laid out (LAY-01..LAY-03); the candidate ci... | `python/test_select_plastome.py`, `config/long_path.bats` | done |
+| `ASM-02` | **Selection** (D06). Each assembler's graph is laid out (LAY-01..LAY-03); the candidate ci... | `python/test_select_plastome.py`, `config/long_path.bats`, `config/draft_name.bats` | done |
 | `ASM-03` | **Partial result** (D08). With no candidate, the sample fails (WF-04, WF-05) and `<outdir>... | `python/test_partial_segments.py`, `config/sample_failures.bats` | done |
 | `ASM-04` | When one of several assemblers fails, it is left out with a warning naming the sample; whe... | `config/sample_failures.bats` (D15: Flye alone on the long path, so only "all fail" can occur) | done |
 | `LAY-01` | `bin/plastome_layout.py` reads an assembly graph (GFA: segments with a depth tag, links) o... | `python/test_plastome_layout.py` | done |
