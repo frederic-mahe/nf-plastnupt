@@ -338,3 +338,12 @@ when its milestone starts.
 - **CUR.** Homopolymer table and resolution (ONT) as nf-mitonumt; frame
   check with code 11 and a whitelist of known ACG start codons created
   by RNA editing (e.g. *ndhD*, *psbL*).
+
+## 14. Observations (`OBS`)
+
+Facts about third-party tools that the pipeline works around but cannot
+assert (status `n/a` in the coverage table).
+
+| ID     | Observation |
+| ------ | ----------- |
+| OBS-01 | **No tool of the long-read path is non-deterministic at a fixed seed** (`RPR-06`; 2026-12-10, the demo with the module pins). Three demo runs on 4 CPUs and one on 1 CPU gave byte-identical published files, and identical chopper, rasusa, Flye (`--deterministic`), medaka 2.2.2, minimap2 (sorted PAF) and DIAMOND (sorted table) outputs. Racon 1.5.0, run directly on the demo's draft and polishing reads, gave the same consensus on 4, 4 and 1 threads. Not yet checked: bwa-mem2, Polypolish, pypolca and GetOrganelle (no short-read demo data; `SRP`, M3). |

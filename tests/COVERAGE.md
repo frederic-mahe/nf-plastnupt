@@ -80,7 +80,7 @@ row names the planned file, a `blocked` row its decision.
 | `RPR-03` | Flye runs with `--deterministic` by default; `--flye_deterministic false` removes it. | `config/reproducibility.bats` | done |
 | `RPR-04` | Outputs whose record order depends on the thread count (minimap2 PAF/SAM, DIAMOND tabular)... | `config/reproducibility.bats` | done |
 | `RPR-05` | Two runs of `-profile demo` with the same seed produce byte-identical final plastome FASTA... | `config/demo_run.bats` (D05, D07) | blocked |
-| `RPR-06` | Tools that remain non-deterministic at fixed seed and threads are listed in `OBS` with the... | `config/thread_pinning.bats` | TODO |
+| `RPR-06` | Tools that remain non-deterministic at fixed seed and threads are listed in `OBS` with the... | `config/thread_pinning.bats` (OBS-01; short-read tools: M3) | done |
 | `RPR-07` | The seed used is written to `pipeline_info/params.json` and to the run summary printed at... | `config/reproducibility.bats` | done |
 | `RPR-08` | `-resume` reruns a task whose command line changed: each module builds its command in an ``... | `config/resume_cache.bats` | done |
 
@@ -192,3 +192,9 @@ test exists.
 | `ISO-03` | `--iso_min_anchor` is a positive integer; anything else fails at startup. | `config/params_m1.bats` | done |
 | `OUT-04` | A long-path sample publishes `qc/`, `assembly/`, `layout/`, `polish/`, `reads/`, `nupt/`, ... | `config/long_path.bats` | done |
 | `DEM-06` | On the demo, the layout table's LSC, IR and SSC lengths are each within 1 % of NC_000932.1... | `config/demo_run.bats` (needs `NFP_DEMO_ENGINE`; D20) | done |
+
+## 14. Observations (`OBS`)
+
+| Spec | Behaviour | Test(s) | Status |
+|------|-----------|---------|--------|
+| `OBS-01` | **No tool of the long-read path is non-deterministic at a fixed seed** (`RPR-06`; 2026-12-... | — | n/a |
