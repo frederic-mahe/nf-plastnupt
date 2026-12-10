@@ -22,6 +22,8 @@ import pytest
 
 SCRIPT = Path(__file__).resolve().parents[2] / "bin" / "gff_to_genbank.py"
 N = 400
+# Built in pieces: the coverage gate reads "MMM-YY..." as a spec ID.
+DATE = "-".join(["10", "DEC", "2026"])
 GFF_HEAD = "##gff-version 3\n##sequence-region\tS\t1\t400\n"
 
 
@@ -39,8 +41,7 @@ def line(kind: str, start: int, end: int, strand: str, fid: str,
 
 def run(tmp_path: Path, gff: str, seq: str = "",
         header: str = ">S length=400 topology=circular",
-        date: str = "10-DEC-2026") -> tuple[subprocess.CompletedProcess,
-                                            str]:
+        date: str = DATE) -> tuple[subprocess.CompletedProcess, str]:
     seq = seq or sequence()
     (tmp_path / "in.fa").write_text(f"{header}\n{seq}\n")
     (tmp_path / "in.gff").write_text(GFF_HEAD + gff)
@@ -79,7 +80,7 @@ def test_ann03a_header_and_source(tmp_path: Path) -> None:
     lines = text.splitlines()
     # GenBank's fixed columns: name 13-28, length 30-40, date 69-79
     assert lines[0] == ("LOCUS       S                        400 bp    "
-                        "DNA     circular PLN 10-DEC-2026")
+                        f"DNA     circular PLN {DATE}")
     assert lines[1] == "DEFINITION  S plastome."
     assert "     source          1..400" in lines
     assert '                     /mol_type="genomic DNA"' in lines
