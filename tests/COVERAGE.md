@@ -207,5 +207,5 @@ test exists.
 | `ANN-02` | tRNAscan-SE 2 runs in organellar mode (`-O`) on every final plastome, as the second opinio... | `config/annotation.bats` | done |
 | `ANN-03` | `bin/gff_to_genbank.py` writes `<outdir>/<sample>/<sample>.plastome.gbk` from the final pl... | `python/test_gff_to_genbank.py`, `config/annotation.bats` | done |
 | `ANN-04` | `--skip_annotation` (boolean, default false) runs none of ANN-01..03. Under a profile that... | `config/annotation.bats` (D22) | done |
-| `RPT-01` | **Sample summary** (D24). Every sample that reaches a final plastome gets `<outdir>/<sampl... | `python/test_sample_summary.py`, `config/summary.bats` | red |
-| `RPT-02` | **Run summary.** `bin/run_summary.py` gathers the sample rows, sorted by sample, into `<ou... | `python/test_run_summary.py`, `config/summary.bats` | red |
+| `RPT-01` | **Sample summary** (D24). Every sample that reaches a final plastome gets `<outdir>/<sampl... | `python/test_sample_summary.py`, `config/summary.bats` | done |
+| `RPT-02` | **Run summary.** `bin/run_summary.py` gathers the sample rows, sorted by sample, into `<ou... | `python/test_run_summary.py`, `config/summary.bats` | done |

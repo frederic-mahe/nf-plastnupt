@@ -319,7 +319,7 @@ plastome (CLS) → NUPT report (NPT) and isomer support (ISO).
 
 | ID     | Specification |
 | ------ | ------------- |
-| OUT-04 | A long-path sample publishes `qc/`, `assembly/`, `layout/`, `polish/`, `reads/`, `nupt/`, `isomers/` and `<sample>.plastome.fa` under `<outdir>/<sample>/`, plus `annotation/` and `<sample>.plastome.gbk` when annotated (ANN, M2); a failed sample, what it reached, plus `partial/` (ASM-03). |
+| OUT-04 | A long-path sample publishes `qc/`, `assembly/`, `layout/`, `polish/`, `reads/`, `nupt/`, `isomers/` and `<sample>.plastome.fa` under `<outdir>/<sample>/`, plus `annotation/` and `<sample>.plastome.gbk` when annotated (ANN, M2) and `<sample>.summary.tsv` (RPT-01); a failed sample, what it reached, plus `partial/` (ASM-03). |
 | DEM-06 | On the demo, the layout table's LSC, IR and SSC lengths are each within 1 % of NC_000932.1's, both isomers have spanning reads, and each simulated insertion has a candidate within 100 bp of its two breakpoints (D20). |
 
 
@@ -363,6 +363,6 @@ choices made without them are D22–D24, awaiting review.
 
 | ID     | Specification |
 | ------ | ------------- |
-| RPT-01 | **Sample summary** (D24). Every sample that reaches a final plastome gets `<outdir>/<sample>/<sample>.summary.tsv`, one row built by `bin/sample_summary.py` from its published files: sample, platform, status (`ok`), length, layout (`tripartite`, `irless`) and the LSC, IR and SSC lengths, IR differences and IR source (layout table, LAY-06), strand and SSC markers, filtered reads (nanoq), the final read classes (CLS-04: plastid, NUPT_like, low_identity, partial, unmapped), NUPT junctions and candidates (NPT-01, NPT-02), reads spanning an IR copy per isomer (ISO-02, A and B), distinct gene, CDS, tRNA and rRNA names in Chloë's GFF3 (ANN-01) and tRNAscan-SE hits (ANN-02). A column whose input the sample lacks (short path, IR-less, annotation skipped) is empty. |
+| RPT-01 | **Sample summary** (D24). Every sample that reaches a final plastome gets `<outdir>/<sample>/<sample>.summary.tsv`, one row built by `bin/sample_summary.py` from its published files: sample, platform, status (`ok`), length, layout (`tripartite`, `irless`) and the LSC, IR and SSC lengths, IR differences and IR source (layout table, LAY-06), strand and SSC markers, filtered reads (nanoq's `Number of reads`), the final read classes (CLS-04: plastid, NUPT_like, low_identity, partial, unmapped), NUPT junctions and candidates (NPT-01, NPT-02), reads spanning an IR copy per isomer (ISO-02: IRb plus IRa spanning reads, for A and for B), distinct gene, CDS, tRNA and rRNA names in Chloë's GFF3 (ANN-01) and tRNAscan-SE hits (ANN-02). A column whose input the sample lacks (short path, IR-less, annotation skipped) is empty. |
 | RPT-02 | **Run summary.** `bin/run_summary.py` gathers the sample rows, sorted by sample, into `<outdir>/pipeline_info/summary.tsv`; a samplesheet sample without a sample summary (a failed sample, ASM-03, RCR-05) gets a row with status `failed`, its platform, and the other columns empty. The same inputs give the same bytes. |
 

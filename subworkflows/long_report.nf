@@ -94,6 +94,10 @@ workflow LONG_REPORT {
         .map { id, meta, paf, lay -> [meta, lay, paf] })
 
     emit:
+    // For the sample summary (RPT-01), keyed by sample id.
+    class_counts  = CLASSIFY_FINAL.out.counts.map { f -> [f.name - ~/\.read_class_counts\.tsv$/, f] }
+    nupt_report   = NUPT_JUNCTIONS.out.report.map { meta, junctions, candidates -> [meta.id, [junctions, candidates]] }
+    isomer_counts = COUNT_ISOMERS.out.counts.map { meta, counts, reads -> [meta.id, counts] }
     versions = DOUBLE_FINAL.out.versions
         .mix(MINIMAP2_CLASSIFY_FINAL.out.versions, CLASSIFY_FINAL.out.versions)
         .mix(EXTRACT_FLANKS.out.versions, SEQKIT_EXCLUDE.out.versions)
