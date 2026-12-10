@@ -1,0 +1,56 @@
+// POL-03: an IR-less plastome skips the IR step. LONG_ORIENT takes two
+// polished plastomes: tri_s, whose selected candidate is tripartite, goes
+// through the self-alignment and SYNC_IR; irl_s, whose selected candidate
+// is IR-less, goes straight to the marker search and orientation.
+// Stub run: what is checked is the wiring (which tasks ran).
+
+nextflow_workflow {
+
+    name "LONG_ORIENT"
+    script "subworkflows/long_orient.nf"
+    workflow "LONG_ORIENT"
+    options "-stub-run"
+
+    test("POL-03b an IR-less plastome skips the self-alignment and SYNC_IR") {
+        when {
+            params {
+                outdir = "${outputDir}/results"
+            }
+            workflow {
+                """
+                def header = 'name\\tassembler\\tlayout\\tlength\\tbait\\tbait_coverage\\tselected\\n'
+                def files = [:]
+                ['tri_s': 'tripartite', 'irl_s': 'irless'].each { id, layout ->
+                    def fasta = file("${outputDir}/\${id}.fasta")
+                    fasta.text = ">\${id}\\nACGTACGT\\n"
+                    def table = file("${outputDir}/\${id}.candidates.tsv")
+                    table.text = header + "flye:component_1\\tflye\\t\${layout}\\t8\\t\\t0.0000\\tyes\\n"
+                    def lay = file("${outputDir}/\${id}.flye.layout.tsv")
+                    lay.text = "candidate\\tcomponent\\tlayout\\nflye:component_1\\t1\\t\${layout}\\n"
+                    files[id] = [fasta, table, lay]
+                }
+                def markers = file("${outputDir}/markers.faa")
+                markers.text = ">ACC|psbA\\nMTAILERR\\n"
+                def ids = ['tri_s', 'irl_s']
+                input[0] = channel.fromList(ids.collect { id -> [[id: id, path: 'long', assemblers: ['flye']], files[id][0]] })
+                input[1] = channel.fromList(ids.collect { id -> [id, files[id][1]] })
+                input[2] = channel.fromList(ids.collect { id -> [id, [files[id][2]]] })
+                input[3] = channel.value(markers)
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            def names = workflow.trace.succeeded().collect { it.name }
+            def ran = { String process, String id -> names.count { it.endsWith(":${process} (${id})") || it == "${process} (${id})" } }
+            assert ran('SYNC_IR', 'tri_s') == 1
+            assert ran('MINIMAP2_SELF_POLISHED', 'tri_s') == 1
+            assert ran('SYNC_IR', 'irl_s') == 0
+            assert ran('MINIMAP2_SELF_POLISHED', 'irl_s') == 0
+            assert ran('DIAMOND_MARKERS', 'irl_s') == 1
+            assert ran('ORIENT_PLASTOME', 'irl_s') == 1
+            assert ran('ORIENT_PLASTOME', 'tri_s') == 1
+            assert workflow.out.plastome.collect { it[0].id }.sort() == ['irl_s', 'tri_s']
+        }
+    }
+}

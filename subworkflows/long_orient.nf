@@ -15,16 +15,31 @@ workflow LONG_ORIENT {
     markers     // the marker proteins (FASTA)
 
     main:
-    MINIMAP2_SELF_POLISHED(polished.map { meta, fasta -> [meta, fasta, fasta] },
+    // An IR-less plastome skips the IR step (POL-03): its selected
+    // candidate (SELECT_PLASTOME's table) has the irless layout.
+    def by_layout = polished
+        .map { meta, fasta -> [meta.id, meta, fasta] }
+        .join(selection)
+        .branch { id, meta, fasta, table ->
+            irless    : selected_layout(table) == 'irless'
+            tripartite: true
+        }
+    def with_ir = by_layout.tripartite.map { id, meta, fasta, table -> [meta, fasta] }
+
+    MINIMAP2_SELF_POLISHED(with_ir.map { meta, fasta -> [meta, fasta, fasta] },
                            '-c --cs -x asm5', 'self_polished')
-    SYNC_IR(polished
+    SYNC_IR(with_ir
         .map { meta, fasta -> [meta.id, meta, fasta] }
         .join(MINIMAP2_SELF_POLISHED.out.paf.map { meta, paf -> [meta.id, paf] })
         .map { id, meta, fasta, paf -> [meta, fasta, paf] })
 
-    DIAMOND_MARKERS(SYNC_IR.out.synced.map { meta, fasta, coords, diffs -> [meta, fasta] }, markers)
+    // [meta, fasta, coords, differences]: no tables for an IR-less plastome.
+    def synced = SYNC_IR.out.synced
+        .mix(by_layout.irless.map { id, meta, fasta, table -> [meta, fasta, [], []] })
 
-    ORIENT_PLASTOME(SYNC_IR.out.synced
+    DIAMOND_MARKERS(synced.map { meta, fasta, coords, diffs -> [meta, fasta] }, markers)
+
+    ORIENT_PLASTOME(synced
         .map { meta, fasta, coords, diffs -> [meta.id, meta, fasta, coords, diffs] }
         .join(DIAMOND_MARKERS.out.hits.map { meta, hits -> [meta.id, hits] })
         .join(selection)
@@ -37,4 +52,13 @@ workflow LONG_ORIENT {
     versions = MINIMAP2_SELF_POLISHED.out.versions
         .mix(SYNC_IR.out.versions, DIAMOND_MARKERS.out.versions)
         .mix(ORIENT_PLASTOME.out.versions)
+}
+
+// The layout (tripartite, irless) of the candidate SELECT_PLASTOME chose:
+// the row whose `selected` column is `yes`.
+def selected_layout(table) {
+    def rows = table.readLines().collect { line -> line.split('\t', -1) as List }
+    def header = rows[0]
+    def chosen = rows.drop(1).find { row -> row[header.indexOf('selected')] == 'yes' }
+    chosen ? chosen[header.indexOf('layout')] : null
 }

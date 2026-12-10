@@ -175,7 +175,7 @@ test exists.
 | `CLS-05` | `--plastid_min_aligned_fraction` is a number in (0, 1]; `--nupt_min_flank` and `--nupt_min... | `config/params_m1.bats` | done |
 | `POL-01` | The polisher of the sample's platform entry (Medaka for ONT, none for HiFi, two Racon roun... | `config/long_path.bats` | done |
 | `POL-02` | With polisher `none`, the draft goes on to POL-03 as is. | `config/long_path.bats` | done |
-| `POL-03` | **IR copies made identical.** On the polished sequence the IR is found again (LAY-03); IRa... | `python/test_sync_ir.py` (D16) | done |
+| `POL-03` | **IR copies made identical.** On the polished sequence the IR is found again (LAY-03); IRa... | `python/test_sync_ir.py` (D16), `python/test_orient_plastome_irless.py`, `subworkflows/long_orient.nf.test` | done |
 | `ORI-01` | The plastome from POL-03 is searched with `diamond blastx` against the marker proteins (`a... | `config/long_path.bats` | done |
 | `ORI-02` | `bin/orient_plastome.py` writes the circle LSC–IRb–SSC–IRa starting at JLA (the first LSC ... | `python/test_orient_plastome.py` (D17) | done |
 | `ORI-03` | Without a *psbA* hit, the strand stays as assembled, with a warning. An IR-less plastome s... | `python/test_orient_plastome.py` (D17) | done |

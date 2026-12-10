@@ -21,18 +21,23 @@ process ORIENT_PLASTOME {
     path 'versions.tsv', emit: versions
 
     script:
+    // An IR-less plastome skipped the IR step (POL-03): no coordinates,
+    // no differences.
+    def irless = !coords
+    def coords_arg = irless ? '' : "--coords ${coords}"
+    def differences_arg = differences ? "--differences ${differences}" : ''
     """
     chosen=\$(awk -F'\\t' '\$7 == "yes" { print \$1 }' ${selection})
     shape=\$(awk -F'\\t' -v c="\$chosen" '\$1 == c { print \$3 }' layouts/*)
     source=sequence
-    if awk -F'\\t' 'NR == 2 && \$10 == "none" { found = 1 } END { exit !found }' ${coords} ; then
+    if ${irless} || awk -F'\\t' 'NR == 2 && \$10 == "none" { found = 1 } END { exit !found }' ${coords} ; then
         source=none
     elif [ "\$shape" = tripartite ] ; then
         source=graph
     fi
-    orient_plastome.py --fasta ${fasta} --coords ${coords} --hits ${hits} \\
+    orient_plastome.py --fasta ${fasta} ${coords_arg} --hits ${hits} \\
         --sample ${meta.id} --ir-source "\$source" \\
-        --differences ${differences} \\
+        ${differences_arg} \\
         --out ${meta.id}.oriented.fasta --layout ${meta.id}.layout.tsv
     printf '%s\\t%s\\t%s\\n' '${task.process}' 'python' "\$(python3 --version 2>&1 | head -n 1 || true)" > versions.tsv
     """

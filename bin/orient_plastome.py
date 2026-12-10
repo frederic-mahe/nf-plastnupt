@@ -2,9 +2,9 @@
 """Write the plastome in the standard orientation (ORI-02..ORI-05,
 LAY-06; D07, D17).
 
-  orient_plastome.py --fasta IN.fasta --coords IN.tsv --hits DIAMOND.tsv
+  orient_plastome.py --fasta IN.fasta [--coords IN.tsv] --hits DIAMOND.tsv
                      --sample S --ir-source graph|sequence|none
-                     --differences SYNC.tsv --out OUT.fasta
+                     [--differences SYNC.tsv] --out OUT.fasta
                      --layout OUT.tsv
 
 The circle is written LSC-IRb-SSC-IRa from JLA, the first LSC base after
@@ -19,7 +19,10 @@ Only rotation, reverse complement and the reversal of the SSC: the output
 has the input's length and, as a circle, is the input or its other
 isomer. --coords is the find_inverted_repeat.py table; --hits the DIAMOND
 outfmt 6 table (subjects ACCESSION|gene; qstart > qend on the reverse
-strand). A hit is placed by its middle base. Standard library only.
+strand). A hit is placed by its middle base. An IR-less plastome skips
+the IR step (POL-03): without --coords it is IR-less, without
+--differences the layout table records 0 differences. Standard library
+only.
 """
 
 import argparse
@@ -149,12 +152,12 @@ def orient_ir_less(sequence: str, hits: dict[str, Hit],
 def main(argv: Optional[list[str]] = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--fasta", required=True)
-    parser.add_argument("--coords", required=True)
+    parser.add_argument("--coords")
     parser.add_argument("--hits", required=True)
     parser.add_argument("--sample", required=True)
     parser.add_argument("--ir-source", required=True,
                         choices=("graph", "sequence", "none"))
-    parser.add_argument("--differences", required=True)
+    parser.add_argument("--differences")
     parser.add_argument("--out", required=True)
     parser.add_argument("--layout", required=True)
     args = parser.parse_args(argv)
@@ -165,9 +168,11 @@ def main(argv: Optional[list[str]] = None) -> int:
         print(f"orient_plastome.py: {error}", file=sys.stderr)
         return 1
     hits = best_hits(args.hits)
-    copies = read_copies(args.coords)
-    with open(args.differences) as handle:
-        n_differences = sum(1 for line in handle if line.strip()) - 1
+    copies = None if args.coords is None else read_copies(args.coords)
+    n_differences = 0
+    if args.differences is not None:
+        with open(args.differences) as handle:
+            n_differences = sum(1 for line in handle if line.strip()) - 1
     n = len(sequence)
 
     if copies is None:
