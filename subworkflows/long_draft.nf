@@ -8,6 +8,7 @@
 // Joins are keyed by sample id: every step emits in its own order.
 
 include { NANOQ_STATS                              } from '../modules/nanoq_stats'
+include { NANOQ_STATS as NANOQ_RECRUITED           } from '../modules/nanoq_stats'
 include { CHOPPER_FILTER                           } from '../modules/chopper_filter'
 include { SEQKIT_LENGTH_FILTER                     } from '../modules/seqkit_length_filter'
 include { MINIMAP2_ALIGN as MINIMAP2_BAIT          } from '../modules/minimap2_align'
@@ -65,6 +66,10 @@ workflow LONG_DRAFT {
         .map { id, meta, reads, ids -> [meta, reads, ids] }, 'recruited')
 
     // ---- subsampling and assembly (SUB-01, ASM-01; Flye only, D15) ------
+    // The recruited reads' statistics (QC-03) give the coverage they reach:
+    // below the target, rasusa keeps them all and the run warns (SUB-01).
+    NANOQ_RECRUITED(SEQKIT_GREP_RECRUITED.out.reads.map { meta, reads -> [meta, reads, 'recruited'] })
+    NANOQ_RECRUITED.out.stats.subscribe { meta, file -> warn_low_coverage(meta, file) }
     RASUSA_ASSEMBLY(SEQKIT_GREP_RECRUITED.out.reads, 'assembly')
     FLYE_ASSEMBLE(RASUSA_ASSEMBLY.out.reads.filter { meta, reads -> 'flye' in meta.assemblers })
     def graphs = FLYE_ASSEMBLE.out.graph.map { meta, gfa -> [meta, gfa, 'flye'] }
@@ -143,7 +148,8 @@ workflow LONG_DRAFT {
     def ch_versions = CHOPPER_FILTER.out.versions
         .mix(SEQKIT_LENGTH_FILTER.out.versions, NANOQ_STATS.out.versions)
         .mix(MINIMAP2_BAIT.out.versions, FILTER_BAIT_HITS.out.versions)
-        .mix(SEQKIT_GREP_RECRUITED.out.versions, RASUSA_ASSEMBLY.out.versions)
+        .mix(SEQKIT_GREP_RECRUITED.out.versions, NANOQ_RECRUITED.out.versions)
+        .mix(RASUSA_ASSEMBLY.out.versions)
         .mix(FLYE_ASSEMBLE.out.versions, PLASTOME_LAYOUT.out.versions)
         .mix(MINIMAP2_SELF.out.versions, FIND_INVERTED_REPEAT.out.versions)
         .mix(MINIMAP2_CANDIDATES.out.versions, SELECT_PLASTOME.out.versions)
@@ -158,4 +164,17 @@ workflow LONG_DRAFT {
     selection = SELECT_PLASTOME.out.draft.map { meta, draft, table -> [meta.id, table] }
     layouts   = ch_layouts                                     // [id, [layout tables]]
     versions  = ch_versions
+}
+
+// SUB-01: warn when the recruited reads (nanoq's "Number of bases:") hold
+// less than --target_coverage of --plastome_size.
+def warn_low_coverage(meta, stats) {
+    def line = stats.readLines().find { it.startsWith('Number of bases:') }
+    def bases = line ? line.replaceAll(/[^0-9]/, '').toBigInteger() : 0G
+    def size = "${params.plastome_size}".toBigInteger()
+    def target = "${params.target_coverage}".toBigInteger()
+    if (bases < target * size) {
+        def reached = String.format(Locale.ROOT, '%.1f', (bases / size) as double)
+        log.warn "${meta.id}: the recruited reads give ${reached}x of the ${target}x target coverage; all of them go on to assembly (SUB-01)"
+    }
 }

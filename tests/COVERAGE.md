@@ -147,14 +147,14 @@ test exists.
 | `PLT-05` | Each platform entry gains `path` (`long` or `short`) and `filter` (`chopper`, `length` or ... | `config/long_path.bats` (D18) | done |
 | `QC-01` | Reads of a platform whose `filter` is `chopper` are filtered with `chopper -q <min_read_qu... | `config/long_path.bats` (D14) | done |
 | `QC-02` | Reads of a platform whose `filter` is `length` are filtered with `seqkit seq -j 1 -m <min_... | `config/long_path.bats` (D18) | done |
-| `QC-03` | `nanoq` statistics (reads, bases, N50, mean quality) of the reads before and after filteri... | `config/long_path.bats` | done |
+| `QC-03` | `nanoq` statistics (reads, bases, N50, mean quality) of the reads before and after filteri... | `config/long_path.bats`, `config/coverage_warning.bats` | done |
 | `QC-04` | `--min_read_quality` is a non-negative number and `--min_read_length` a positive integer; ... | `config/params_m1.bats` | done |
 | `RCR-01` | The filtered reads are mapped with `minimap2 -c -x <mapping_preset> --secondary=no` to the... | `config/long_path.bats` | done |
 | `RCR-02` | `bin/filter_bait_hits.py` keeps a read when one of its hits covers at least `--bait_min_al... | `python/test_filter_bait_hits.py` (D14) | done |
 | `RCR-03` | The shipped bait is built by `assets/baits/build_baits.py` from the committed `assets/bait... | `python/test_baits.py` (D19) | done |
 | `RCR-04` | `--bait_nucleotides` must exist when given; the two cut-offs are numbers in (0, 1]; anythi... | `config/params_m1.bats` | done |
 | `RCR-05` | A sample with no recruited read fails (`ERROR: <sample>: no read recruited by the bait`); ... | `config/sample_isolation.bats` | TODO |
-| `SUB-01` | The recruited reads are subsampled with `rasusa reads --coverage <target_coverage> --genom... | `config/long_path.bats` | done |
+| `SUB-01` | The recruited reads are subsampled with `rasusa reads --coverage <target_coverage> --genom... | `config/long_path.bats`, `config/coverage_warning.bats` | done |
 | `SUB-02` | `--target_coverage` is a positive integer (default 100); anything else fails at startup. | `config/params_m1.bats` | done |
 | `SUB-03` | The polishing reads (POL-01) are subsampled the same way, with the same seed. | `config/long_path.bats` | done |
 | `ASM-01` | On the long-read path the platform's assemblers run on the subsampled reads. M1: Flye only... | `config/long_path.bats` (D15) | done |
@@ -175,7 +175,8 @@ test exists.
 | `CLS-05` | `--plastid_min_aligned_fraction` is a number in (0, 1]; `--nupt_min_flank` and `--nupt_min... | `config/params_m1.bats` | done |
 | `POL-01` | The polisher of the sample's platform entry (Medaka for ONT, none for HiFi, two Racon roun... | `config/long_path.bats` | done |
 | `POL-02` | With polisher `none`, the draft goes on to POL-03 as is. | `config/long_path.bats` | done |
-| `POL-03` | **IR copies made identical.** On the polished sequence the IR is found again (LAY-03); IRa... | `python/test_sync_ir.py` (D16) | done |
+| `POL-03` | **IR copies made identical.** On the polished sequence the IR is found again (LAY-03); IRa... | `python/test_sync_ir.py` (D16), `python/test_orient_plastome_irless.py`, `subworkflows/long_orient.nf.test` | done |
+| `POL-04` | A long+short sample (SS-05) is polished by its platform's long-read polisher, then with it... | `config/long_short.bats` | done |
 | `ORI-01` | The plastome from POL-03 is searched with `diamond blastx` against the marker proteins (`a... | `config/long_path.bats` | done |
 | `ORI-02` | `bin/orient_plastome.py` writes the circle LSC–IRb–SSC–IRa starting at JLA (the first LSC ... | `python/test_orient_plastome.py` (D17) | done |
 | `ORI-03` | Without a *psbA* hit, the strand stays as assembled, with a warning. An IR-less plastome s... | `python/test_orient_plastome.py` (D17) | done |

@@ -1,8 +1,9 @@
 // Polish each sample's draft with its platform's polisher, then with its
 // short reads when it has some.
 //
-// M0 placeholder (D13): the polishers get all the reads; M1 gives them the
-// plastid reads only (read classification, CLS).
+// The reads a polisher gets depend on the path: on the long path, the
+// subsampled plastid reads of the draft classification (POL-01, SUB-03);
+// on the short path, all the sample's reads (D13).
 //
 //   medaka              MEDAKA_CONSENSUS
 //   racon               two rounds of minimap2 + Racon

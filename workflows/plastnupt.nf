@@ -3,12 +3,15 @@
 // tuples; everything here reads each sample's resolved platform entry
 // from its meta map (conf/platforms.config, PLT-*).
 //
-// M0 placeholder steps (D13): M1 adds recruitment, subsampling, layout,
-// read classification, orientation and the NUPT report.
-
-// Each sample takes its platform's path (PLT-05): `long`, the M1 steps
-// (LONG_DRAFT -> POLISH -> LONG_ORIENT -> FINALIZE_PLASTOME ->
-// LONG_REPORT); `short`, the M0 steps above until M3. POLISH serves both.
+// Each sample takes its platform's path (PLT-05):
+//   long   LONG_DRAFT (QC, recruitment, subsampling, Flye, layout,
+//          selection, classification) -> POLISH -> LONG_ORIENT (IR step,
+//          orientation) -> FINALIZE_PLASTOME -> LONG_REPORT (final
+//          classification, NUPT report, isomers)
+//   short  ASSEMBLE (every assembler on all the reads, consensus 'first',
+//          D13) -> POLISH -> FINALIZE_PLASTOME, until M3 (SRP)
+// POLISH serves both; a long+short sample takes the long path and is
+// polished with its short reads too (POL-04).
 
 include { ASSEMBLE          } from '../subworkflows/assemble'
 include { LONG_DRAFT        } from '../subworkflows/long_draft'
