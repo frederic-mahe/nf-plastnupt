@@ -36,7 +36,7 @@ process NANOQ_STATS {
     stub:
     """
     # stub of: ${task.ext.command}
-    printf 'Number of reads:      1\\n' > ${meta.id}.${stage}.nanoq.txt
+    printf 'Number of reads:      1\\nNumber of bases:      4\\n' > ${meta.id}.${stage}.nanoq.txt
     printf '%s\\t%s\\t%s\\n' '${task.process}' 'nanoq' 'n/a' > versions.tsv
     """
 }

@@ -226,7 +226,7 @@ plastome (CLS) → NUPT report (NPT) and isomer support (ISO).
 | ----- | ------------- |
 | QC-01 | Reads of a platform whose `filter` is `chopper` are filtered with `chopper -q <min_read_quality> -l <min_read_length>`; defaults 10 and 1,000 (D14). No maximum length. |
 | QC-02 | Reads of a platform whose `filter` is `length` are filtered with `seqkit seq -j 1 -m <min_read_length>`, length only (D18). With `none`, the reads go on as given. |
-| QC-03 | `nanoq` statistics (reads, bases, N50, mean quality) of the reads before and after filtering are published in `<outdir>/<sample>/qc/` (`<sample>.raw.nanoq.txt`, `<sample>.filtered.nanoq.txt`); with `filter: none`, only the first. |
+| QC-03 | `nanoq` statistics (reads, bases, N50, mean quality) of the reads before and after filtering are published in `<outdir>/<sample>/qc/` (`<sample>.raw.nanoq.txt`, `<sample>.filtered.nanoq.txt`); with `filter: none`, only the first. The statistics of the recruited reads (`<sample>.recruited.nanoq.txt`) give the coverage of SUB-01. |
 | QC-04 | `--min_read_quality` is a non-negative number and `--min_read_length` a positive integer; anything else fails at startup. |
 
 ### 12.3 Recruitment
@@ -285,6 +285,7 @@ plastome (CLS) → NUPT report (NPT) and isomer support (ISO).
 | POL-01 | The polisher of the sample's platform entry (Medaka for ONT, none for HiFi, two Racon rounds for CLR) receives only the `plastid` reads of the draft classification (CLS-04), subsampled (SUB-03) and extracted with `seqkit grep`. |
 | POL-02 | With polisher `none`, the draft goes on to POL-03 as is. |
 | POL-03 | **IR copies made identical.** On the polished sequence the IR is found again (LAY-03); IRa is replaced by the reverse complement of IRb (D16), and the differences between the copies before the replacement (count, positions on IRb, bases) go to the layout table (LAY-06) and `polish/<sample>.ir_sync.tsv`. When the IR is not found again, the polished sequence goes on unchanged, with a warning. IR-less plastomes skip this step. |
+| POL-04 | A long+short sample (SS-05) is polished by its platform's long-read polisher, then with its short reads (bwa-mem2 → Polypolish → pypolca, the steps of the `polypolish_pypolca` polisher), and only then goes to POL-03: both IR copies carry the short-read corrections before IRa is replaced (developer, 2026-12-10). |
 
 ### 12.9 Orientation
 
