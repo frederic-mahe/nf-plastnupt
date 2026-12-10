@@ -119,7 +119,7 @@ workflow LONG_DRAFT {
             def name = chunk.withReader { it.readLine() }.substring(1).tokenize()[0]
             [meta + [candidate: name, candidate_file: "${meta.id}.${name.replace(':', '_')}".toString()], chunk]
         }
-    MINIMAP2_SELF(singles.map { meta, fasta -> [meta, fasta, fasta] }, '-c --cs -x asm5', 'self')
+    MINIMAP2_SELF(singles.map { meta, fasta -> [meta, fasta, fasta] }, '-c --cs -x asm5 -P', 'self')
     FIND_INVERTED_REPEAT(singles
         .map { meta, fasta -> [meta.candidate_file, meta, fasta] }
         .join(MINIMAP2_SELF.out.paf.map { meta, paf -> [meta.candidate_file, paf] })

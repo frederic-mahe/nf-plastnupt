@@ -163,7 +163,7 @@ test exists.
 | `ASM-04` | When one of several assemblers fails, it is left out with a warning naming the sample; whe... | `config/sample_failures.bats` (D15: Flye alone on the long path, so only "all fail" can occur) | done |
 | `LAY-01` | `bin/plastome_layout.py` reads an assembly graph (GFA: segments with a depth tag, links) o... | `python/test_plastome_layout.py` | done |
 | `LAY-02` | A component made of one circular segment (a link from the segment to itself, or Flye's cir... | `python/test_plastome_layout.py` (D14) | done |
-| `LAY-03` | **IR from the sequence.** The sequence is mapped to itself with `minimap2 -c --cs -x asm5` (no `-X`, ...) | `python/test_find_inverted_repeat.py`, `config/long_path.bats` (D14) | done |
+| `LAY-03` | **IR from the sequence.** The sequence is mapped to itself with `minimap2 -c --cs -x asm5 ... | `python/test_find_inverted_repeat.py`, `config/long_path.bats` (D14), `config/self_alignment.bats` | done |
 | `LAY-04` | The candidate is written as the circle LSC–IRb–SSC–IRa (IRa the reverse complement of IRb)... | `python/test_plastome_layout.py` | done |
 | `LAY-05` | A sequence with no IR of `--ir_min_length` is accepted as **IR-less** (D08): the whole cir... | `python/test_find_inverted_repeat.py` | done |
 | `LAY-06` | `<outdir>/<sample>/layout/<sample>.layout.tsv` gives the final plastome's layout: length, ... | `python/test_orient_plastome.py` | done |
