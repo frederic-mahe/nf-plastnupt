@@ -94,7 +94,14 @@ user brings a lineage that needs another table.
 ## D05 — Annotator
 
 **Affects:** `ANN` (M2), `ENV-02`, `RPR-05`
-**Status:** `open`
+**Status:** `resolved` (developer, 2026-12-10) — **Chloë**, image
+`ghcr.io/frederic-mahe/nf-plastnupt/chloe:0.1.18-1` (digest
+`sha256:5a294b22fdd54a58e8448a030b842260db818bddbf549558acd2c21097373b01`),
+GFF3 output, run with `--no-transform` (the plastome is already
+oriented, ORI). tRNAscan-SE `-O` stays as a second opinion on tRNAs. The
+PGA image stays in `containers/` but no module uses it. Chloë has no
+conda package: under `-profile conda` the annotation step needs its own
+answer when M2 starts.
 
 Candidates with a command line: Chloë (Julia; plastid-specific), PGA
 (Perl; transfers annotation from a reference GenBank file). GeSeq,
