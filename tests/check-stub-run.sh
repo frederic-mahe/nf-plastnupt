@@ -159,7 +159,18 @@ check_published() {
 # STB-02
 echo "===== layer 2: -profile demo -stub-run, no tools installed ====="
 status=0
-run_stub demo -profile demo || status=$?
+# The demo reads are built by make_demo.sh, not committed (D20 amended):
+# unbuilt, the demo samplesheet gets a placeholder read file in the
+# sandbox (the stubs never read it).
+demo_input=()
+if [[ ! -s "${REPO_ROOT}/assets/demo/ont_reads.fastq.gz" ]] ; then
+    mkdir -p "${sandbox}/demo_input"
+    cp "${REPO_ROOT}/assets/demo/samplesheet.csv" "${sandbox}/demo_input/"
+    printf '@r1\nACGT\n+\nIIII\n' | gzip -n > "${sandbox}/demo_input/ont_reads.fastq.gz"
+    demo_input=(--input "${sandbox}/demo_input/samplesheet.csv")
+    echo "  NOTE    demo reads not built: placeholder read file"
+fi
+run_stub demo -profile demo "${demo_input[@]}" || status=$?
 check_run demo "${status}"
 check_published "${sandbox}/demo/demo_results" \
     thaliana_demo/thaliana_demo.plastome.fa \
