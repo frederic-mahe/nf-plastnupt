@@ -22,11 +22,13 @@ include { FIND_INVERTED_REPEAT                     } from '../modules/find_inver
 include { MINIMAP2_ASM as MINIMAP2_CANDIDATES      } from '../modules/minimap2_asm'
 include { SELECT_PLASTOME                          } from '../modules/select_plastome'
 include { DOUBLE_SEQUENCE as DOUBLE_DRAFT          } from '../modules/double_sequence'
+include { MAKE_ISOMERS as DRAFT_ISOMERS            } from '../modules/make_isomers'
 include { MINIMAP2_ALIGN as MINIMAP2_CLASSIFY_DRAFT } from '../modules/minimap2_align'
 include { CLASSIFY_READS as CLASSIFY_DRAFT         } from '../modules/classify_reads'
 include { SEQKIT_GREP as SEQKIT_GREP_PLASTID       } from '../modules/seqkit_grep'
 include { RASUSA_SUBSAMPLE as RASUSA_POLISH        } from '../modules/rasusa_subsample'
 include { PARTIAL_SEGMENTS                         } from '../modules/partial_segments'
+include { classification_target                    } from '../modules/local/classification'
 include { SAMPLE_FAILED                            } from '../modules/sample_failed'
 
 workflow LONG_DRAFT {
@@ -143,8 +145,14 @@ workflow LONG_DRAFT {
     def drafts = SELECT_PLASTOME.out.draft.map { meta, draft, table -> [meta, draft] }
 
     // ---- classification against the draft (CLS-01, CLS-04) -----------------
+    // Against both isomers of the draft, each doubled (D21); an IR-less
+    // draft has none: against itself, doubled.
     DOUBLE_DRAFT(drafts)
-    MINIMAP2_CLASSIFY_DRAFT(DOUBLE_DRAFT.out.doubled
+    DRAFT_ISOMERS(drafts
+        .map { meta, draft -> [meta.id, meta, draft] }
+        .join(SELECT_PLASTOME.out.coords.map { meta, coords -> [meta.id, coords] })
+        .map { id, meta, draft, coords -> [meta, draft, coords] })
+    MINIMAP2_CLASSIFY_DRAFT(classification_target(DOUBLE_DRAFT.out.doubled, DRAFT_ISOMERS.out.isomers)
         .map { meta, x2 -> [meta.id, meta, x2] }
         .join(filtered_by_id.map { id, meta, reads -> [id, reads] })
         .map { id, meta, x2, reads -> [meta, x2, reads] }, 'classify_draft')
@@ -174,7 +182,8 @@ workflow LONG_DRAFT {
         .mix(FLYE_ASSEMBLE.out.versions, PLASTOME_LAYOUT.out.versions)
         .mix(MINIMAP2_SELF.out.versions, FIND_INVERTED_REPEAT.out.versions)
         .mix(MINIMAP2_CANDIDATES.out.versions, SELECT_PLASTOME.out.versions)
-        .mix(DOUBLE_DRAFT.out.versions, MINIMAP2_CLASSIFY_DRAFT.out.versions)
+        .mix(DOUBLE_DRAFT.out.versions, DRAFT_ISOMERS.out.versions)
+        .mix(MINIMAP2_CLASSIFY_DRAFT.out.versions)
         .mix(CLASSIFY_DRAFT.out.versions, SEQKIT_GREP_PLASTID.out.versions)
         .mix(RASUSA_POLISH.out.versions, PARTIAL_SEGMENTS.out.versions)
 
