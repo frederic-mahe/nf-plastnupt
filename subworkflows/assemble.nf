@@ -1,9 +1,10 @@
-// Assemble each sample's reads with its platform's assemblers, then keep
+// Short path only (PLT-05; the long path assembles in LONG_DRAFT):
+// assemble each sample's reads with its platform's assemblers, then keep
 // one draft per sample.
 //
-// M0 placeholder (D13): every assembler of the sample's entry runs once
-// on all the reads; consensus 'first' keeps the first listed assembler's
-// output. M1 replaces it (recruitment, subsampling, D06).
+// Every assembler of the sample's entry runs once on all the reads;
+// consensus 'first' keeps the first listed assembler's output (D13).
+// M3 (SRP) revisits the short path.
 //
 // A sample whose assembler failed is dropped here: its group never
 // reaches the expected size, and groupTuple discards incomplete groups
