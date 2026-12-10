@@ -46,6 +46,8 @@ def known_params() {
         'plastome_min_length', 'plastome_max_length', 'ir_min_length',
         'plastid_min_aligned_fraction', 'nupt_min_flank', 'nupt_min_plastid',
         'nupt_cluster_distance', 'iso_min_anchor',
+        // annotation (M2)
+        'skip_annotation',
         // per-platform table (conf/platforms.config) and its overrides
         'platforms',
         'mapping_preset', 'plastid_min_identity', 'assemblers', 'polisher',
@@ -283,4 +285,23 @@ def parse_samplesheet(String script, String samplesheet, boolean force_combine) 
         }
     }
     [rows: rows, errors: errors, warnings: warnings]
+}
+
+// GenBank's LOCUS date (ANN-03, D23): the run's start date in UTC,
+// DD-MMM-YYYY with an English upper-case month.
+def genbank_date() {
+    workflow.start
+        .atZoneSameInstant(java.time.ZoneOffset.UTC)
+        .format(java.time.format.DateTimeFormatter.ofPattern('dd-MMM-yyyy', java.util.Locale.ENGLISH))
+        .toUpperCase()
+}
+
+// Chloë runs from its image only (D05): under the conda profile without
+// a container engine it cannot run (ANN-04, D22).
+def chloe_runs() {
+    !(workflow.profile.tokenize(',').contains('conda') && !workflow.containerEngine)
+}
+
+def chloe_image() {
+    'ghcr.io/frederic-mahe/nf-plastnupt/chloe:0.1.18-1'
 }

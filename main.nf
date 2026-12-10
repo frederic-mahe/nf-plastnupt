@@ -26,6 +26,8 @@ include { implemented_filters    } from './modules/local/functions'
 include { positive_int           } from './modules/local/functions'
 include { non_negative_int       } from './modules/local/functions'
 include { non_negative_number    } from './modules/local/functions'
+include { chloe_runs             } from './modules/local/functions'
+include { chloe_image            } from './modules/local/functions'
 
 
 // Hand-written help (WF-01). Kept in sync with the params block in
@@ -99,6 +101,10 @@ def helpMessage() {
       --iso_min_anchor     Bases a read needs on each side of an IR copy to
                            support an isomer (default: ${params.iso_min_anchor}).
 
+    Annotation:
+      --skip_annotation    Run no annotation step (Chloë, tRNAscan-SE,
+                           GenBank file) (default: ${params.skip_annotation}).
+
     Per-platform settings (conf/platforms.config). Each override applies to
     every sample of the run, and must suit every platform in the samplesheet
     (the `suitable` lists of conf/platforms.config):
@@ -163,6 +169,7 @@ def paramsJson(Map platforms) {
             nupt_min_plastid    : "${params.nupt_min_plastid}".toBigInteger(),
             nupt_cluster_distance: "${params.nupt_cluster_distance}".toBigInteger(),
             iso_min_anchor      : "${params.iso_min_anchor}".toBigInteger(),
+            skip_annotation     : coerce_bool(params.skip_annotation),
             mapping_preset      : params.mapping_preset != null ? "${params.mapping_preset}" : null,
             plastid_min_identity: params.plastid_min_identity != null ? "${params.plastid_min_identity}".toBigDecimal() : null,
             assemblers          : params.assemblers != null ? split_list(params.assemblers) : null,
@@ -188,6 +195,8 @@ def runSummary(List samples, Map platforms) {
         'seed'            : "${params.seed}",
         'flye'            : coerce_bool(params.flye_deterministic) ? '--deterministic' : 'non-deterministic mode',
         'plastome size'   : "${params.plastome_size} bp",
+        'annotation'      : coerce_bool(params.skip_annotation) ? 'skipped' :
+                            (chloe_runs() ? 'Chloë, tRNAscan-SE' : 'tRNAscan-SE only (conda profile: no Chloë)'),
         'publish_mode'    : "${params.publish_mode}",
         'resource ceiling': "${params.max_cpus} cpus / ${params.max_memory} / ${params.max_time}",
     ]
@@ -219,7 +228,7 @@ def validateParams() {
     }
 
     // Booleans (PRM-04).
-    ['force_combine', 'flye_deterministic', 'help'].each { name ->
+    ['force_combine', 'flye_deterministic', 'skip_annotation', 'help'].each { name ->
         if (!valid_bool(params[name]))
             errors << "  - '${name}' must be true or false (got: '${params[name]}')."
     }
@@ -369,6 +378,11 @@ workflow {
         ])
 
         log.info runSummary(sheet.rows, platforms)
+
+        // ANN-04, D22: Chloë has no conda package.
+        if (!coerce_bool(params.skip_annotation) && !chloe_runs())
+            log.warn "Chloë annotation and the GenBank file are skipped: the conda profile has no " +
+                     "Chloë environment. Use a container profile (image ${chloe_image()}), or --skip_annotation."
 
         // Provenance written up front, so a run that fails part-way still
         // records what it was attempting (PRV-02).

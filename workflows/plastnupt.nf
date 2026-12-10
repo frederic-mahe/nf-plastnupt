@@ -19,6 +19,8 @@ include { LONG_ORIENT       } from '../subworkflows/long_orient'
 include { LONG_REPORT       } from '../subworkflows/long_report'
 include { POLISH            } from '../subworkflows/polish'
 include { FINALIZE_PLASTOME } from '../modules/finalize_plastome'
+include { ANNOTATE          } from '../subworkflows/annotate'
+include { chloe_runs; coerce_bool; genbank_date } from '../modules/local/functions'
 
 workflow PLASTNUPT {
     take:
@@ -58,6 +60,13 @@ workflow PLASTNUPT {
     LONG_REPORT(FINALIZE_PLASTOME.out.plastome.filter { meta, fasta -> meta.path == 'long' },
                 LONG_ORIENT.out.layout, LONG_DRAFT.out.filtered, LONG_DRAFT.out.stats)
 
+    // Annotation of every final plastome, both paths (ANN, M2).
+    def annotation_versions = channel.empty()
+    if (!coerce_bool(params.skip_annotation)) {
+        ANNOTATE(FINALIZE_PLASTOME.out.plastome, chloe_runs(), genbank_date())
+        annotation_versions = ANNOTATE.out.versions
+    }
+
     emit:
     plastome = FINALIZE_PLASTOME.out.plastome
     versions = ASSEMBLE.out.versions
@@ -65,4 +74,5 @@ workflow PLASTNUPT {
         .mix(FINALIZE_PLASTOME.out.versions)
         .mix(LONG_DRAFT.out.versions, LONG_ORIENT.out.versions)
         .mix(LONG_REPORT.out.versions)
+        .mix(annotation_versions)
 }
