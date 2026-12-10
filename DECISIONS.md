@@ -331,3 +331,7 @@ and 8 kb, from the LSC, the SSC and across an IR junction) placed in
 the background, so their junction reads come at nuclear depth. Read
 lengths: badread's default distribution, mean about 15 kb, so that
 some reads span the 26 kb IR with anchors.
+
+Amended (developer, 2026-12-10): the reads come to 15 MB, not a few MB;
+they are not committed. `make_demo.sh` builds them (badread 0.4.2) and
+the repository keeps their MD5 (DEM-01..DEM-03).

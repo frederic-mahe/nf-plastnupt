@@ -177,13 +177,13 @@ translation table 11 (D04).
 | ID     | Specification |
 | ------ | ------------- |
 | STB-01 | Every process that invokes an external tool declares a `stub:`. Exempt: pure standard-library Python processes, which run for real. |
-| STB-02 | `nextflow run main.nf -profile demo -stub-run` completes with every external tool shadowed by a stub that exits 1. |
+| STB-02 | `nextflow run main.nf -profile demo -stub-run` completes with every external tool shadowed by a stub that exits 1 (reads not built: the check gives the demo samplesheet a placeholder read file in its sandbox). |
 | STB-03 | No process reaches a real tool, checked independently of the exit status. |
 | STB-04 | The declared outputs are published under the stub run (structure only). |
 | STB-05 | A four-row samplesheet (one per platform) plus one long+short pair runs under `-stub-run`, exercising every platform branch. |
-| DEM-01 | `nextflow run main.nf -profile demo,<engine>` runs from a fresh clone with no other flag and publishes into `demo_results/`. |
-| DEM-02 | The demo dataset is committed, synthetic and built by `assets/demo/make_demo.sh` with a fixed seed: simulated long reads from a public plastome, a nuclear-like background, and NUPT-like reads (a plastid segment joined to nuclear-like sequence). Seed plastome and read platform: D03; read numbers, isomers and insertions: D20. |
-| DEM-03 | Re-running `make_demo.sh` reproduces the committed files byte for byte. |
+| DEM-01 | From a fresh clone, `bash assets/demo/make_demo.sh` then `nextflow run main.nf -profile demo,<engine>` (no other flag) runs and publishes into `demo_results/`. |
+| DEM-02 | The demo dataset is synthetic and built by `assets/demo/make_demo.sh` with a fixed seed (badread, pinned); the reads are not committed (15 MB, developer, 2026-12-10): the script, its inputs, the samplesheet, the insertion table and the reads' MD5 are. The data: simulated long reads from a public plastome, a nuclear-like background, and NUPT-like reads (a plastid segment joined to nuclear-like sequence). Seed plastome and read platform: D03; read numbers, isomers and insertions: D20. |
+| DEM-03 | Re-running `make_demo.sh` reproduces the committed files byte for byte, and reads whose MD5 is the committed `ont_reads.fastq.gz.md5`. |
 | DEM-04 | The demo completes in under 10 minutes on 4 CPUs / 8 GB RAM. |
 | DEM-05 | On the demo, the NUPT-like reads are excluded from polishing and listed in the NUPT report (structural check on the read tables, not on the consensus). |
 

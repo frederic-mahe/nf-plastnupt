@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 #
-# Rebuilds the demo dataset (DEM-02, D03, D20), seeded: running it again
-# with the same badread gives byte-identical files (DEM-03).
+# Builds the demo dataset (DEM-02, D03, D20), seeded: running it again
+# with the same badread gives byte-identical files (DEM-03). Run it once
+# before the demo (DEM-01): the reads are not committed.
 #
-#   bash assets/demo/make_demo.sh            # rewrites assets/demo/
+#   bash assets/demo/make_demo.sh            # writes into assets/demo/
 #   bash assets/demo/make_demo.sh OUTDIR     # writes elsewhere (DEM-03 test)
 #
 # Inputs (committed):
@@ -13,13 +14,14 @@
 #   simulate_genome.py the two isomers, and the nuclear-like background
 #                      with its NUPT-like insertions
 #
-# Outputs:
+# Outputs (all committed but the reads, D20 amended):
 #   ont_reads.fastq.gz  simulated ONT reads: the plastome at ~60x, half
 #                       from each isomer (below --target_coverage, so
 #                       subsampling keeps them all), and a 1 Mb nuclear-like
 #                       background at ~5x carrying three insertions of
 #                       plastid DNA (3, 5 and 8 kb: LSC, SSC, across the
 #                       LSC/IRb junction)
+#   ont_reads.fastq.gz.md5  their MD5 (DEM-03)
 #   nupts.tsv           where the insertions are (for DEM-06)
 #   samplesheet.csv     one ONT sample
 #
@@ -95,6 +97,9 @@ keyed = sorted((rng.random(), i) for i in range(len(records)))
 sys.stdout.write("".join(records[i] + "\n" for _, i in keyed))
 PYTHON
 gzip -n -9 < "${scratch}/ont_reads.fastq" > "${OUTDIR}/ont_reads.fastq.gz"
+# The reads are not committed (15 MB, D20 amended): their MD5 is, and a
+# rebuild must give it again (DEM-03).
+(cd "${OUTDIR}" && md5sum ont_reads.fastq.gz > ont_reads.fastq.gz.md5)
 cp "${scratch}/nupts.tsv" "${OUTDIR}/nupts.tsv"
 
 printf '%s\n' "sample,biosample,platform,reads_1,reads_2" \

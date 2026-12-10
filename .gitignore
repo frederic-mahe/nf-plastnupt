@@ -16,3 +16,6 @@ tests/.nf-test/
 # default and demo output directories
 results/
 demo_results/
+
+# the demo reads: built by assets/demo/make_demo.sh, not committed (D20)
+assets/demo/ont_reads.fastq.gz

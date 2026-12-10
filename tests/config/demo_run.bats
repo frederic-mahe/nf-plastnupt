@@ -1,8 +1,9 @@
 #!/usr/bin/env bats
 #
 # The demo, run for real (needs an engine):
-#   DEM-01 `-profile demo,<engine>` runs from a fresh clone with no other
-#          flag and publishes into demo_results/
+#   DEM-01 from a fresh clone, `bash assets/demo/make_demo.sh` then
+#          `-profile demo,<engine>` (no other flag) runs and publishes into
+#          demo_results/
 #   DEM-04 the demo completes in under 10 minutes on 4 CPUs / 8 GB RAM
 #   DEM-05 the NUPT-like reads are kept out of polishing and listed in the
 #          NUPT report (structural check on the read tables)
@@ -11,7 +12,8 @@
 #          within 100 bp of its two breakpoints (D20)
 #
 # Skipped unless the developer sets NFP_DEMO_ENGINE (apptainer, docker,
-# singularity or conda), and optionally NFP_DEMO_CONFIG, one extra `-c`
+# singularity or conda) and has the badread make_demo.sh pins (the reads
+# are built in the clone, D20 amended), and optionally NFP_DEMO_CONFIG, one extra `-c`
 # file (only for a machine that cannot build the environments itself,
 # e.g. prebuilt conda environments; DEM-01 proper is without it).
 #
@@ -53,6 +55,7 @@ setup_file() {
     export NXF_CONDA_CACHEDIR="${NXF_CONDA_CACHEDIR:-${cache}/conda}"
     export CLONE="${BATS_FILE_TMPDIR}/clone"
     git clone --quiet "${REPO_ROOT}" "${CLONE}" 2> /dev/null
+    bash "${CLONE}/assets/demo/make_demo.sh" > "${BATS_FILE_TMPDIR}/build.log" 2>&1 || return 0
     demo_run "${BATS_FILE_TMPDIR}/run1"
     demo_run "${BATS_FILE_TMPDIR}/run2" --max_cpus 4 --max_memory 8.GB
 }
@@ -63,13 +66,15 @@ setup() {
     RUN1="${BATS_FILE_TMPDIR}/run1"
     RUN2="${BATS_FILE_TMPDIR}/run2"
     OUT="${RUN1}/demo_results/thaliana_demo"
+    [ -s "${BATS_FILE_TMPDIR}/clone/assets/demo/ont_reads.fastq.gz" ] \
+        || { cat "${BATS_FILE_TMPDIR}/build.log"; return 1; }
     [ "$(cat "${RUN1}/status")" = "0" ] || { tail -n 40 "${RUN1}/log"; return 1; }
 }
 
 # "read origin" for every demo read, origin being badread's contig name
 # (isomer_A, isomer_B, nuclear, junk_seq, random_seq).
 origins() {
-    gzip -dc "${REPO_ROOT}/assets/demo/ont_reads.fastq.gz" \
+    gzip -dc "${BATS_FILE_TMPDIR}/clone/assets/demo/ont_reads.fastq.gz" \
         | awk 'NR % 4 == 1 { split($2, f, ","); print substr($1, 2), f[1] }'
 }
 

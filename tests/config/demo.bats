@@ -1,31 +1,56 @@
 #!/usr/bin/env bats
 #
 # The demo dataset (assets/demo/, D03, D20):
-#   DEM-02 committed, synthetic, built by make_demo.sh with a fixed seed:
-#          ONT reads at ~60x from the A. thaliana plastome NC_000932.1,
-#          half from each isomer, and a 1 Mb nuclear-like background at
-#          ~5x carrying three insertions of plastid DNA (3, 5 and 8 kb)
-#   DEM-03 re-running make_demo.sh reproduces the committed files byte for
-#          byte (needs the pinned badread; skipped otherwise)
+#   DEM-02 synthetic, built by make_demo.sh with a fixed seed: ONT reads
+#          at ~60x from the A. thaliana plastome NC_000932.1, half from
+#          each isomer, and a 1 Mb nuclear-like background at ~5x carrying
+#          three insertions of plastid DNA (3, 5 and 8 kb). The reads are
+#          not committed (D20 amended): their MD5 is
+#   DEM-03 re-running make_demo.sh reproduces the committed files, and
+#          reads with the committed MD5
+#
+# The checks on the reads build them once, into a scratch directory
+# (needs the pinned badread; skipped otherwise).
 #
 # Adapted from nf-mitonumt's tests (its commit 7135892).
 
 bats_require_minimum_version 1.5.0
 
+# The badread version make_demo.sh pins, and whether it is installed.
+pinned_badread() {
+    local -r pinned="$(sed -nE 's/^readonly BADREAD_VERSION="(.*)"$/\1/p' "${DEMO}/make_demo.sh")"
+    command -v badread > /dev/null 2>&1 && [[ "$(badread --version 2>&1)" == *"${pinned}"* ]]
+}
+
+setup_file() {
+    load "${BATS_TEST_DIRNAME}/../lib/pipeline.bash"
+    export DEMO="${REPO_ROOT}/assets/demo"
+    export BUILT="${BATS_FILE_TMPDIR}/built"
+    if pinned_badread ; then
+        bash "${DEMO}/make_demo.sh" "${BUILT}" > "${BATS_FILE_TMPDIR}/build.log" 2>&1 \
+            || echo "make_demo.sh failed" > "${BATS_FILE_TMPDIR}/build.failed"
+    fi
+}
+
 setup() {
     load "${BATS_TEST_DIRNAME}/../lib/guards.bash"
     load "${BATS_TEST_DIRNAME}/../lib/pipeline.bash"
-    DEMO="${REPO_ROOT}/assets/demo"
+}
+
+# The tests on the reads need them built.
+needs_reads() {
+    [ ! -e "${BATS_FILE_TMPDIR}/build.failed" ] || { cat "${BATS_FILE_TMPDIR}/build.log"; return 1; }
+    [ -s "${BUILT}/ont_reads.fastq.gz" ] || skip "the pinned badread is not installed"
 }
 
 # Read origins from the badread headers: "<id> <contig>,<strand>,<a>-<b> ...".
 origins() {
-    gzip -dc "${DEMO}/ont_reads.fastq.gz" | awk 'NR % 4 == 1 { split($2, f, ","); print f[1] }'
+    gzip -dc "${BUILT}/ont_reads.fastq.gz" | awk 'NR % 4 == 1 { split($2, f, ","); print f[1] }'
 }
 
 # Bases of the reads from contig $1.
 bases_from() {
-    gzip -dc "${DEMO}/ont_reads.fastq.gz" \
+    gzip -dc "${BUILT}/ont_reads.fastq.gz" \
         | awk -v contig="${1}" 'NR % 4 == 1 { split($2, f, ","); keep = (f[1] == contig) }
                                 NR % 4 == 2 && keep { n += length($0) } END { print n + 0 }'
 }
@@ -37,14 +62,16 @@ plastome() {
 
 # ------------------------------------------------------------------ DEM-02
 
-@test "DEM-02a the demo files are committed" {
+@test "DEM-02a the demo files are committed, the reads are not" {
     local f
     for f in make_demo.sh simulate_genome.py NC_000932.1.fasta \
-             ont_reads.fastq.gz nupts.tsv samplesheet.csv ; do
+             ont_reads.fastq.gz.md5 nupts.tsv samplesheet.csv ; do
         git -C "${REPO_ROOT}" ls-files --error-unmatch "assets/demo/${f}" > /dev/null || {
             echo "assets/demo/${f} is not tracked"; return 1
         }
     done
+    [ -z "$(git -C "${REPO_ROOT}" ls-files assets/demo/ont_reads.fastq.gz)" ]
+    git -C "${REPO_ROOT}" check-ignore -q assets/demo/ont_reads.fastq.gz
 }
 
 @test "DEM-02b the seed plastome is the A. thaliana RefSeq NC_000932.1 (154,478 bp)" {
@@ -54,20 +81,23 @@ plastome() {
 }
 
 @test "DEM-02c the samplesheet is valid and names one ONT sample" {
-    run python3 "${REPO_ROOT}/bin/parse_samplesheet.py" "${DEMO}/samplesheet.csv"
+    needs_reads
+    run python3 "${REPO_ROOT}/bin/parse_samplesheet.py" "${BUILT}/samplesheet.csv"
     [ "${status}" -eq 0 ] || { echo "${output}"; return 1; }
     [ "${#lines[@]}" -eq 2 ]
-    [[ "${lines[1]}" == "thaliana_demo"$'\t'*$'\t'"ont"$'\t'*"/assets/demo/ont_reads.fastq.gz"* ]] \
+    [[ "${lines[1]}" == "thaliana_demo"$'\t'*$'\t'"ont"$'\t'*"/built/ont_reads.fastq.gz"* ]] \
         || { echo "${lines[1]}"; return 1; }
 }
 
 @test "DEM-02d the reads come only from the two isomers and the synthetic background" {
-    run bash -c "$(declare -f origins); DEMO='${DEMO}'; origins | LC_ALL=C sort -u | tr '\n' ' '"
+    needs_reads
+    run bash -c "$(declare -f origins); BUILT='${BUILT}'; origins | LC_ALL=C sort -u | tr '\n' ' '"
     # badread's own junk and random reads (1% each) are the only others
     [ "${output}" = "isomer_A isomer_B junk_seq nuclear random_seq " ] || { echo "${output}"; return 1; }
 }
 
 @test "DEM-02e the plastome is at ~60x, half from each isomer" {
+    needs_reads
     local a
     a="$(bases_from isomer_A)"
     local b
@@ -81,6 +111,7 @@ plastome() {
 }
 
 @test "DEM-02f the background is 1 Mb at ~5x" {
+    needs_reads
     local n
     n="$(bases_from nuclear)"
     # 1 Mb plus 16 kb of insertions, 5x within 15%
@@ -96,8 +127,9 @@ plastome() {
 }
 
 @test "DEM-02h background reads span every insertion junction" {
+    needs_reads
     local spanning
-    spanning="$(gzip -dc "${DEMO}/ont_reads.fastq.gz" | awk -v nupts="${DEMO}/nupts.tsv" '
+    spanning="$(gzip -dc "${BUILT}/ont_reads.fastq.gz" | awk -v nupts="${DEMO}/nupts.tsv" '
         BEGIN { while ((getline line < nupts) > 0) { if (line ~ /^name/) continue
                 split(line, f, "\t"); n++; s[n] = f[2]; e[n] = f[3] } }
         NR % 4 == 1 && $2 ~ /^nuclear,/ {
@@ -121,16 +153,11 @@ plastome() {
 
 # ------------------------------------------------------------------ DEM-03
 
-@test "DEM-03 make_demo.sh reproduces the committed files byte for byte" {
-    require_tools badread
-    local -r pinned="$(sed -nE 's/^readonly BADREAD_VERSION="(.*)"$/\1/p' "${DEMO}/make_demo.sh")"
-    [[ "$(badread --version 2>&1)" == *"${pinned}"* ]] || skip "badread is not ${pinned}"
-    run bash "${DEMO}/make_demo.sh" "${BATS_TEST_TMPDIR}/rebuilt"
-    [ "${status}" -eq 0 ] || { echo "${output}"; return 1; }
+@test "DEM-03 make_demo.sh reproduces the committed files, and reads with the committed MD5" {
+    needs_reads
     local f
-    for f in ont_reads.fastq.gz nupts.tsv samplesheet.csv ; do
-        cmp "${DEMO}/${f}" "${BATS_TEST_TMPDIR}/rebuilt/${f}" || {
-            echo "${f} differs"; return 1
-        }
+    for f in ont_reads.fastq.gz.md5 nupts.tsv samplesheet.csv ; do
+        cmp "${DEMO}/${f}" "${BUILT}/${f}" || { echo "${f} differs"; return 1; }
     done
+    (cd "${BUILT}" && md5sum -c --quiet "${DEMO}/ont_reads.fastq.gz.md5")
 }
