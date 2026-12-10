@@ -6,9 +6,10 @@
                     --table OUT.tsv --plastid-ids OUT.txt --counts OUT.tsv
 
 IN.paf: the reads mapped to the plastome written twice (minimap2 -c
---secondary=no). Per read: identity = matches / block length of the
-primary hit (tp:A:P) with the most matches; covered = the read bases under
-any of its hits. Classes, first match wins:
+--secondary=no), or to its two isomers, each written twice (D21). Per
+read: identity = matches / block length of the primary hit (tp:A:P) with
+the most matches; that hit's target is the read's isomer; covered = the
+read bases under any of its hits on that target. Classes, first match wins:
   NUPT_like     an uncovered read end >= --nupt-min-flank, and
                 >= --nupt-min-plastid covered bases
   plastid       identity >= --min-identity and covered / length >=
@@ -68,9 +69,12 @@ def summarise(paf: str) -> list[Read]:
     for name in sorted(hits):
         lines = hits[name]
         length = int(lines[0][1])
-        spans = merge([(int(f[2]), int(f[3])) for f in lines])
         primary = [f for f in lines if "tp:A:P" in f[12:]] or lines
-        best = max(primary, key=lambda f: (int(f[9]), -int(f[10])))
+        best = max(primary, key=lambda f: (int(f[9]), -int(f[10]), f[5]))
+        # Mapped to both isomers (D21): the best primary's target is the
+        # read's isomer, and only its hits there cover the read.
+        lines = [f for f in lines if f[5] == best[5]]
+        spans = merge([(int(f[2]), int(f[3])) for f in lines])
         reads.append(Read(name, length, sum(e - s for s, e in spans),
                           int(best[9]), int(best[10]), spans[0][0],
                           length - spans[-1][1]))

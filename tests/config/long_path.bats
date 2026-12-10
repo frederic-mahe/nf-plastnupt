@@ -214,14 +214,14 @@ tasks_for() {
 
 # ------------------------------------------------------- CLS-01, CLS-04
 
-@test "CLS-01a every filtered read is mapped to the doubled draft and final" {
+@test "CLS-01a every filtered read is mapped to the isomers of the draft and final" {
     local step
     for step in classify_draft classify_final ; do
         local process="MINIMAP2_${step^^}"
         run script_of "${process}" "ont_s:${step}"
         [ "${status}" -eq 0 ] || { echo "${output}"; return 1; }
         [[ "${output}" == *"minimap2 -x map-ont -c --secondary=no "* ]] || { echo "${output}"; return 1; }
-        [[ "${output}" == *".x2.fasta"* ]] || { echo "${output}"; return 1; }
+        [[ "${output}" == *".isomers.fasta"* ]] || { echo "${output}"; return 1; }
         [[ "${output}" == *"ont_s.filtered.fastq.gz"* ]] || { echo "${output}"; return 1; }
     done
 }

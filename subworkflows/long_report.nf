@@ -18,6 +18,7 @@ include { MAKE_ISOMERS                              } from '../modules/make_isom
 include { SEQKIT_ISOMER_READS                       } from '../modules/seqkit_isomer_reads'
 include { MINIMAP2_ALIGN as MINIMAP2_ISOMERS        } from '../modules/minimap2_align'
 include { COUNT_ISOMERS                             } from '../modules/count_isomers'
+include { classification_target                     } from '../modules/local/classification'
 
 workflow LONG_REPORT {
     take:
@@ -28,8 +29,14 @@ workflow LONG_REPORT {
 
     main:
     // ---- final classification (CLS-01, CLS-04) ------------------------------
+    // Against both isomers, each doubled (D21; ISO-01's MAKE_ISOMERS); an
+    // IR-less plastome against itself, doubled.
     DOUBLE_FINAL(plastome)
-    MINIMAP2_CLASSIFY_FINAL(DOUBLE_FINAL.out.doubled
+    MAKE_ISOMERS(plastome
+        .map { meta, fasta -> [meta.id, meta, fasta] }
+        .join(layout)
+        .map { id, meta, fasta, lay -> [meta, fasta, lay] })
+    MINIMAP2_CLASSIFY_FINAL(classification_target(DOUBLE_FINAL.out.doubled, MAKE_ISOMERS.out.isomers)
         .map { meta, x2 -> [meta.id, meta, x2] }
         .join(filtered)
         .map { id, meta, x2, reads -> [meta, x2, reads] }, 'classify_final')
@@ -67,10 +74,6 @@ workflow LONG_REPORT {
         .map { id, meta, table, ids, paf, lay, depths -> [meta, table, paf, lay, depths] })
 
     // ---- isomers (ISO-01, ISO-02) ---------------------------------------------
-    MAKE_ISOMERS(plastome
-        .map { meta, fasta -> [meta.id, meta, fasta] }
-        .join(layout)
-        .map { id, meta, fasta, lay -> [meta, fasta, lay] })
     SEQKIT_ISOMER_READS(classes
         .join(filtered)
         .join(layout)

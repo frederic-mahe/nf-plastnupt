@@ -103,6 +103,38 @@ Before choosing: check that the candidate is packaged (bioconda or a
 container), can be pinned, runs offline, and gives a deterministic
 output. tRNAscan-SE `-O` stays as second opinion on tRNAs in any case.
 
+Evaluation (2026-12-10, on the demo plastome, NC_000932.1):
+
+- **PGA** (github.com/quxiaojian/PGA, last commit 0683a0e, 2020-10-29;
+  GPL-3.0; no tag, no bioconda or conda-forge package). Needs Perl 5 and
+  BLAST+ (run with blastn 2.17.0+); offline, references are GenBank
+  files (two bundled: Amborella, Zamia). Output GenBank only (no GFF3);
+  annotates CDS, tRNA, rRNA and the IRs (115 of 122 reference genes,
+  4 s). Two defects:
+  1. temporary file names are random characters, `$` included, passed
+     unquoted to the shell: when a `$` is drawn, BLAST finds no input,
+     and PGA writes an annotation with 0 genes and **exits 0** (2 of 6
+     clean runs). It also writes these files into the reference and
+     target directories.
+  2. between successful runs the output differs (a CDS end near *ycf1*,
+     122011..123192 vs ..123219; the order of warnings), following
+     Perl's hash order; `PERL_HASH_SEED=0` does not remove defect 1.
+  Usable only with a patched copy (quoted, fixed temporary names; sorted
+  hash iteration), which we would then maintain.
+- **Chloë** (github.com/ian-small/Chloe.jl, version 0.1.18 in
+  Project.toml, last push 2025-06-09). No tag, no licence file, no
+  bioconda or conda-forge package, not in the Julia General registry, no
+  container. No Manifest.toml is committed, so `instantiate` resolves the
+  dependency versions (XGBoost among them) at install time: not
+  pinnable as shipped. References: github.com/ian-small/chloe_references,
+  tagged (v1.0.1, 2024-10-16). Optimised for angiosperms. Output GFF3 or
+  `.sff`. Not run: installing Julia packages needs pkg.julialang.org,
+  which this sandbox does not reach.
+
+Neither candidate meets "packaged, pinned" as is. Paths forward: package
+one ourselves (a container built from a fixed commit; for Chloë with a
+committed Manifest.toml), or ask the authors for a bioconda recipe.
+
 ## D06 — Consensus of several assemblers
 
 **Affects:** `ASM` (M1)
@@ -339,7 +371,13 @@ the repository keeps their MD5 (DEM-01..DEM-03).
 ## D21 — Reads from the other isomer look like NUPT junctions
 
 **Affects:** `CLS-01`..`CLS-04`, `NPT-01`, `NPT-02`
-**Status:** `open` (found on the demo, 2026-12-10)
+**Status:** `resolved` (developer, 2026-12-10) — option 1, classify
+against both isomers. As implemented, the read's isomer is the target of
+its primary hit with the most matches (minimap2 `--secondary=no` gives
+one primary per read across both targets), which is the isomer covering
+more of it in practice; NPT-01 gives breakpoints on isomer A. On the
+demo, every isomer-B read that is not a simulated chimera is now
+`plastid` or `low_identity`, and no junction lies at JSB or JSA.
 
 Reads are classified against the final plastome, which is one isomer (A).
 A read from the other isomer (B, the SSC reversed) that crosses an

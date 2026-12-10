@@ -10,8 +10,11 @@ NPT-04; D09, D10).
 Each uncovered end (>= --min-flank) of a NUPT_like read gives a junction:
 the plastome position where the read's plastid part begins (left end) or
 ends (right end), from the hit nearest that end, folded from the doubled
-plastome (FINAL.paf targets it); the hit's strand; the flank length and
-the read's identity (from CLASSES.tsv, classify_reads.py); in_ir and, for
+plastome (FINAL.paf targets it, or its two isomers A and B: only the
+hits on the read's isomer count, and a position on B is given on A,
+mirrored inside the SSC with the strand flipped; D21); the hit's
+strand; the flank length and the read's identity (from CLASSES.tsv,
+classify_reads.py); in_ir and, for
 a breakpoint in IRa, its mirror position on IRb (LAYOUT.tsv, LAY-06); the
 flank's depth (DEPTHS.tsv, flank_depth.py; empty when absent).
 
@@ -71,6 +74,28 @@ def breakpoint_of(fields: list[str], side: str) -> tuple[int, str]:
     return (tstart if starts_here else tend - 1), strand
 
 
+def chosen_hits(lines: list[list[str]]) -> list[list[str]]:
+    """The hits on the read's isomer: the target of its primary hit with
+    the most matches, as classify_reads.py chooses it (D21)."""
+    primary = [f for f in lines if "tp:A:P" in f[12:]] or lines
+    best = max(primary, key=lambda f: (int(f[9]), -int(f[10]), f[5]))
+    return [f for f in lines if f[5] == best[5]]
+
+
+def to_isomer_a(position: int, strand: str, target: str,
+                layout: dict[str, str]) -> tuple[int, str]:
+    """A 0-based position (folded) on isomer B, and its strand, on isomer
+    A: mirrored inside the SSC, strand flipped (D21)."""
+    if target != "B" or not layout.get("jsb"):
+        return position, strand
+    ssc_start = int(layout["jsb"]) - 1
+    ssc_end = int(layout["jsa"]) - 1
+    if ssc_start <= position < ssc_end:
+        return (ssc_start + ssc_end - 1 - position,
+                "-" if strand == "+" else "+")
+    return position, strand
+
+
 def ir_mirror(position: int, layout: dict[str, str]) -> Optional[int]:
     """The IRb position of a breakpoint in an IR (itself in IRb)."""
     if not layout.get("jlb"):
@@ -92,7 +117,7 @@ def junctions(classes: list[dict[str, str]], hits: dict[str, list[list[str]]],
     for row in classes:
         if row["class"] != "NUPT_like" or row["read"] not in hits:
             continue
-        lines = hits[row["read"]]
+        lines = chosen_hits(hits[row["read"]])
         for side, column in (("left", "left_uncovered"),
                              ("right", "right_uncovered")):
             flank = int(row[column])
@@ -103,7 +128,9 @@ def junctions(classes: list[dict[str, str]], hits: dict[str, list[list[str]]],
             else:
                 nearest = max(lines, key=lambda f: (int(f[3]), int(f[2])))
             position, strand = breakpoint_of(nearest, side)
-            breakpoint = position % n + 1
+            position, strand = to_isomer_a(position % n, strand,
+                                           nearest[5], layout)
+            breakpoint = position + 1
             mirror = ir_mirror(breakpoint, layout)
             found.append(Junction(row["read"], side, breakpoint, strand,
                                   flank, row["identity"], mirror is not None,

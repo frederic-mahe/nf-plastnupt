@@ -168,8 +168,8 @@ test exists.
 | `LAY-05` | A sequence with no IR of `--ir_min_length` is accepted as **IR-less** (D08): the whole cir... | `python/test_find_inverted_repeat.py` | done |
 | `LAY-06` | `<outdir>/<sample>/layout/<sample>.layout.tsv` gives the final plastome's layout: length, ... | `python/test_orient_plastome.py` | done |
 | `LAY-07` | `--plastome_min_length` ≤ `--plastome_max_length`, both positive integers; `--ir_min_lengt... | `config/params_m1.bats` | done |
-| `CLS-01` | Every filtered read (QC, not only the recruited ones) is mapped with `minimap2 -c -x <mapp... | `python/test_double_sequence.py`, `config/long_path.bats` | done |
-| `CLS-02` | `bin/classify_reads.py`: per read, identity = matches / block length of the primary hit wi... | `python/test_classify_reads.py` (D14) | done |
+| `CLS-01` | Every filtered read (QC, not only the recruited ones) is mapped with `minimap2 -c -x <mapp... | `python/test_double_sequence.py`, `config/long_path.bats`, `config/isomer_classification.bats` (D21) | done |
+| `CLS-02` | `bin/classify_reads.py`: per read, identity = matches / block length of the primary hit wi... | `python/test_classify_reads.py` (D14), `python/test_isomer_classification.py` (D21) | done |
 | `CLS-03` | The table `<sample>.read_classes.tsv` (read, length, covered_bp, covered_fraction, matches... | `python/test_classify_reads.py` | done |
 | `CLS-04` | Classification runs twice: against the draft (it chooses the polishing reads, POL-01; tabl... | `python/test_classify_reads.py`, `config/long_path.bats` | done |
 | `CLS-05` | `--plastid_min_aligned_fraction` is a number in (0, 1]; `--nupt_min_flank` and `--nupt_min... | `config/params_m1.bats` | done |
@@ -182,7 +182,7 @@ test exists.
 | `ORI-03` | Without a *psbA* hit, the strand stays as assembled, with a warning. An IR-less plastome s... | `python/test_orient_plastome.py` (D17) | done |
 | `ORI-04` | Orientation only rotates, reverse-complements and reverses the SSC: the output has the inp... | `python/test_orient_plastome.py` | done |
 | `ORI-05` | The published header is `>SAMPLE length=N layout=LSC:a,IRb:b,SSC:c,IRa:d topology=circular... | `python/test_orient_plastome.py` | done |
-| `NPT-01` | From the final classification (CLS-04), each uncovered end of a `NUPT_like` read gives a j... | `python/test_nupt_junctions.py` | done |
+| `NPT-01` | From the final classification (CLS-04), each uncovered end of a `NUPT_like` read gives a j... | `python/test_nupt_junctions.py`, `python/test_isomer_classification.py` (D21) | done |
 | `NPT-02` | Junctions on the same strand and side whose breakpoints lie within `--nupt_cluster_distanc... | `python/test_nupt_junctions.py` (D14) | done |
 | `NPT-03` | **Flank depth** (D10). The flanks are extracted (`bin/extract_flanks.py`), the filtered re... | `python/test_extract_flanks.py`, `python/test_flank_depth.py` | done |
 | `NPT-04` | With no `NUPT_like` read, both tables are written with their header only. | `python/test_nupt_junctions.py` | done |
