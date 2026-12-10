@@ -7,7 +7,7 @@
 // The command line is built by rasusa_subsample_command(), shared by
 // script: and stub: (RPR-02 reads it in .command.sh).
 def rasusa_subsample_command(meta, reads, label) {
-    "rasusa reads --coverage ${params.target_coverage} --genome-size ${params.plastome_size} --seed ${params.seed} -O g -o ${meta.id}.${label}.fastq.gz ${reads}"
+    "rasusa reads --coverage ${params.target_coverage} --genome-size ${params.plastome_size} --seed ${params.seed} -Z g -o ${meta.id}.${label}.fastq.gz ${reads}"
 }
 
 process RASUSA_SUBSAMPLE {
