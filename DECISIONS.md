@@ -423,3 +423,47 @@ Options:
    would be hidden too, and the reads stay out of polishing.
 3. **Leave as is** and document it in the README: the false candidates
    sit at known positions.
+
+## D22 — Annotation under the conda profile
+
+**Affects:** `ANN-04`
+**Status:** `proposed` (2026-12-10, implemented while the developer was
+away; awaiting review)
+
+Chloë has no conda package (D05): its image is the only pinned way to
+run it. Implemented: under a profile that enables conda and no container
+engine, Chloë (ANN-01) and the GenBank file built from its GFF3 (ANN-03)
+are skipped with a startup warning naming the image; tRNAscan-SE
+(ANN-02) has a conda environment and runs. With no engine at all (tools
+on the host PATH, as under `-stub-run`), Chloë runs and needs `chloe` on
+the PATH.
+
+Alternatives: (2) fail at startup under conda unless
+`--skip_annotation`; (3) a conda environment with Julia from conda-forge
+in which the module installs Chloë from `containers/chloe/` at first
+use (network at run time, slow first run).
+
+## D23 — GenBank output built from Chloë's GFF3
+
+**Affects:** `ANN-03`
+**Status:** `proposed` (2026-12-10, implemented; awaiting review)
+
+Chloë's own GenBank (`--gbk`) reports `0 bp` on the LOCUS line, uses
+UUIDs as locus tags and carries no organelle or genetic-code
+information. Implemented: `bin/gff_to_genbank.py` writes the GenBank
+file from the final plastome and Chloë's GFF3, with no date on the LOCUS
+line (a date would break byte-identical reruns, RPR-05), no locus tags
+and no `/translation` (submission tools add them). Open points: an
+`/organism` (the samplesheet has no species column), and translations.
+
+## D24 — Summary columns
+
+**Affects:** `RPT-01`, `RPT-02`
+**Status:** `proposed` (2026-12-10, implemented; awaiting review)
+
+The §13 sketch listed lengths, junctions, IR identity, read classes,
+depth, isomer support and NUPT counts. Implemented: the columns of
+RPT-01, read from the published tables; IR identity is given as the
+number of IR differences (LAY-06); depth is left out (no published
+per-base depth yet). A failed sample has a row in the run summary only
+(RPT-02), with its platform and status `failed`.

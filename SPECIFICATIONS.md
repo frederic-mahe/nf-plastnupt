@@ -328,11 +328,7 @@ plastome (CLS) → NUPT report (NPT) and isomer support (ISO).
 Written 2026-12-09 from the design discussion; each family gets its IDs
 when its milestone starts.
 
-- **ANN.** Annotator to choose (D05); tRNAscan-SE `-O` as second
-  opinion; GenBank output.
-- **RPT.** Per-sample summary row (lengths, junctions, IR identity,
-  read classes, depth, isomer support, NUPT counts), gathered per run;
-  every sample gets a row, failed ones included.
+- **ANN**, **RPT**: specified in §15 (M2).
 - **SRP.** Illumina path (GetOrganelle; no NUPT junctions from short
   reads) and long+short samples (short-read polishing).
 - **CUR.** Homopolymer table and resolution (ONT) as nf-mitonumt; frame
@@ -347,3 +343,26 @@ assert (status `n/a` in the coverage table).
 | ID     | Observation |
 | ------ | ----------- |
 | OBS-01 | **No tool of the long-read path is non-deterministic at a fixed seed** (`RPR-06`; 2026-12-10, the demo with the module pins). Three demo runs on 4 CPUs and one on 1 CPU gave byte-identical published files, and identical chopper, rasusa, Flye (`--deterministic`), medaka 2.2.2, minimap2 (sorted PAF) and DIAMOND (sorted table) outputs. Racon 1.5.0, run directly on the demo's draft and polishing reads, gave the same consensus on 4, 4 and 1 threads. Not yet checked: bwa-mem2, Polypolish, pypolca and GetOrganelle (no short-read demo data; `SRP`, M3). |
+
+
+## 15. M2 — annotation and report (draft, 2026-12-10)
+
+Drafted and implemented while the developer was away (2026-12-10); the
+choices made without them are D22–D24, awaiting review.
+
+### 15.1 Annotation (`ANN`)
+
+| ID     | Specification |
+| ------ | ------------- |
+| ANN-01 | Chloë (D05) annotates every final plastome (`<sample>.plastome.fa`, either path): `chloe annotate --no-transform -o . <sample>.plastome.fa` (the plastome is already oriented, ORI), from the image `ghcr.io/frederic-mahe/nf-plastnupt/chloe:0.1.18-1` pinned by digest; the GFF3 is published as `<outdir>/<sample>/annotation/chloe/<sample>.chloe.gff`. |
+| ANN-02 | tRNAscan-SE 2 runs in organellar mode (`-O`) on every final plastome, as the second opinion on tRNAs; its table and secondary structures are published in `<outdir>/<sample>/annotation/trnascan/`. |
+| ANN-03 | `bin/gff_to_genbank.py` writes `<outdir>/<sample>/<sample>.plastome.gbk` from the final plastome and Chloë's GFF3 (D23): LOCUS named after the sample, its length, `circular`, no date; a `source` feature (`/mol_type="genomic DNA"`, `/organelle="plastid:chloroplast"`); every GFF3 feature of type gene, CDS, tRNA, rRNA, intron and repeat_region, the parts sharing an ID joined (`join(...)`, inside `complement(...)` on the minus strand, parts in ascending order), a part running past the end of the circle split at the origin; `/gene` from the GFF3 `gene` attribute, `/transl_table=11` on CDS, `/product` on tRNA (`trnH-GUG` → `tRNA-His`, `trnfM-CAU` → `tRNA-fMet`) and rRNA (`rrn16` → `16S ribosomal RNA`, also 23S, 4.5S, 5S); features sorted by start, then end, then the order gene, CDS, tRNA, rRNA, intron, repeat_region; the sequence in lower case under `ORIGIN`, 60 bases per line. The same inputs give the same bytes. |
+| ANN-04 | `--skip_annotation` (boolean, default false) runs none of ANN-01..03. Under a profile that uses conda and no container engine, Chloë cannot run (no conda package, D05): ANN-01 and ANN-03 are skipped with a warning naming the Chloë image, and ANN-02 runs (D22). |
+
+### 15.2 Report (`RPT`)
+
+| ID     | Specification |
+| ------ | ------------- |
+| RPT-01 | **Sample summary** (D24). Every sample that reaches a final plastome gets `<outdir>/<sample>/<sample>.summary.tsv`, one row built by `bin/sample_summary.py` from its published files: sample, platform, status (`ok`), length, layout (`tripartite`, `irless`) and the LSC, IR and SSC lengths, IR differences and IR source (layout table, LAY-06), strand and SSC markers, filtered reads (nanoq), the final read classes (CLS-04: plastid, NUPT_like, low_identity, partial, unmapped), NUPT junctions and candidates (NPT-01, NPT-02), reads spanning an IR copy per isomer (ISO-02, A and B), distinct gene, CDS, tRNA and rRNA names in Chloë's GFF3 (ANN-01) and tRNAscan-SE hits (ANN-02). A column whose input the sample lacks (short path, IR-less, annotation skipped) is empty. |
+| RPT-02 | **Run summary.** `bin/run_summary.py` gathers the sample rows, sorted by sample, into `<outdir>/pipeline_info/summary.tsv`; a samplesheet sample without a sample summary (a failed sample, ASM-03, RCR-05) gets a row with status `failed`, its platform, and the other columns empty. The same inputs give the same bytes. |
+
