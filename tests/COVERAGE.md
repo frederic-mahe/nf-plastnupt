@@ -125,7 +125,7 @@ row names the planned file, a `blocked` row its decision.
 | Spec | Behaviour | Test(s) | Status |
 |------|-----------|---------|--------|
 | `STB-01` | Every process that invokes an external tool declares a `stub:`. Exempt: pure standard-libr... | `check-stub-run.sh` | done |
-| `STB-02` | `nextflow run main.nf -profile demo -stub-run` completes with every external tool shadowed... | `check-stub-run.sh` | TODO |
+| `STB-02` | `nextflow run main.nf -profile demo -stub-run` completes with every external tool shadowed... | `check-stub-run.sh` | done |
 | `STB-03` | No process reaches a real tool, checked independently of the exit status. | `check-stub-run.sh` | done |
 | `STB-04` | The declared outputs are published under the stub run (structure only). | `check-stub-run.sh` | done |
 | `STB-05` | A four-row samplesheet (one per platform) plus one long+short pair runs under `-stub-run`,... | `check-stub-run.sh` | done |

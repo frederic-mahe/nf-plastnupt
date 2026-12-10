@@ -5,8 +5,8 @@
 #
 #   layer 1  static: every process that runs an external tool declares a
 #            `stub:` (STB-01)
-#   layer 2  `-profile demo -stub-run`: waits for the demo (D03, STB-02
-#            blocked)
+#   layer 2  `-profile demo -stub-run`: the demo profile and its dataset
+#            run with no tool installed, and publish (STB-02)
 #   layer 3  the four-platform samplesheet plus a long+short pair, every
 #            tool shadowed by a stub that exits 1: every platform branch
 #            and the long+short polishing (STB-05), no real tool reached
@@ -156,8 +156,20 @@ check_published() {
 
 # ---- layer 2: -profile demo -stub-run -----------------------------------------
 
-# STB-02: added with the demo dataset (D03).
-echo "===== layer 2: -profile demo -stub-run: waits for the demo (D03) ====="
+# STB-02
+echo "===== layer 2: -profile demo -stub-run, no tools installed ====="
+status=0
+run_stub demo -profile demo || status=$?
+check_run demo "${status}"
+check_published "${sandbox}/demo/demo_results" \
+    thaliana_demo/thaliana_demo.plastome.fa \
+    thaliana_demo/layout/thaliana_demo.layout.tsv \
+    thaliana_demo/nupt/thaliana_demo.nupt_candidates.tsv \
+    thaliana_demo/isomers/thaliana_demo.isomers.tsv \
+    pipeline_info/software_versions.yml \
+    pipeline_info/params.json \
+    pipeline_info/execution_report.html \
+    pipeline_info/execution_trace.txt
 echo
 
 # ---- layer 3: every platform branch and short-read polishing ------------------
