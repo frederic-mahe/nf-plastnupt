@@ -26,6 +26,8 @@ include { MINIMAP2_ALIGN as MINIMAP2_CLASSIFY_DRAFT } from '../modules/minimap2_
 include { CLASSIFY_READS as CLASSIFY_DRAFT         } from '../modules/classify_reads'
 include { SEQKIT_GREP as SEQKIT_GREP_PLASTID       } from '../modules/seqkit_grep'
 include { RASUSA_SUBSAMPLE as RASUSA_POLISH        } from '../modules/rasusa_subsample'
+include { PARTIAL_SEGMENTS                         } from '../modules/partial_segments'
+include { SAMPLE_FAILED                            } from '../modules/sample_failed'
 
 workflow LONG_DRAFT {
     take:
@@ -60,9 +62,14 @@ workflow LONG_DRAFT {
         .map { meta, paf -> [meta.id, meta, paf] }
         .join(ch_stats)
         .map { id, meta, paf, file -> [meta, paf, file] })
+    // A sample with no recruited read stops here (RCR-05).
+    def recruited = FILTER_BAIT_HITS.out.ids.branch { meta, ids ->
+        none: ids.size() == 0
+        some: true
+    }
     def filtered_by_id = ch_filtered.map { meta, reads -> [meta.id, meta, reads] }
     SEQKIT_GREP_RECRUITED(filtered_by_id
-        .join(FILTER_BAIT_HITS.out.ids.map { meta, ids -> [meta.id, ids] })
+        .join(recruited.some.map { meta, ids -> [meta.id, ids] })
         .map { id, meta, reads, ids -> [meta, reads, ids] }, 'recruited')
 
     // ---- subsampling and assembly (SUB-01, ASM-01; Flye only, D15) ------
@@ -88,6 +95,20 @@ workflow LONG_DRAFT {
         .groupTuple()
         .map { id, tables -> [id.toString(), tables] }
 
+    // No candidate over all its assemblers: the sample's graph segments
+    // are its partial result, then it fails (ASM-03).
+    PARTIAL_SEGMENTS(graphs
+        .map { meta, gfa, name -> [groupKey(meta.id, meta.assemblers.size()), meta, gfa, name] }
+        .groupTuple()
+        .map { id, metas, gfas, names -> [id.toString(), metas[0], gfas, names] }
+        .join(totals.filter { id, n -> n == 0 })
+        .map { id, meta, gfas, names, n -> [meta, gfas, names] })
+
+    SAMPLE_FAILED(recruited.none
+        .map { meta, ids -> [meta, 'no read recruited by the bait'] }
+        .mix(PARTIAL_SEGMENTS.out.partial.map { meta, fasta, table ->
+            [meta, 'no candidate plastome in the assembly graph; partial result in partial/'] }))
+
     // One task per candidate; meta.candidate is its name (ASSEMBLER:
     // component_K), meta.candidate_file a file-name-safe form.
     def singles = counted
@@ -98,7 +119,7 @@ workflow LONG_DRAFT {
             def name = chunk.withReader { it.readLine() }.substring(1).tokenize()[0]
             [meta + [candidate: name, candidate_file: "${meta.id}.${name.replace(':', '_')}".toString()], chunk]
         }
-    MINIMAP2_SELF(singles.map { meta, fasta -> [meta, fasta, fasta] }, '-c --cs -x asm5', 'self')
+    MINIMAP2_SELF(singles.map { meta, fasta -> [meta, fasta, fasta] }, '-c --cs -x asm5 -P', 'self')
     FIND_INVERTED_REPEAT(singles
         .map { meta, fasta -> [meta.candidate_file, meta, fasta] }
         .join(MINIMAP2_SELF.out.paf.map { meta, paf -> [meta.candidate_file, paf] })
@@ -155,7 +176,7 @@ workflow LONG_DRAFT {
         .mix(MINIMAP2_CANDIDATES.out.versions, SELECT_PLASTOME.out.versions)
         .mix(DOUBLE_DRAFT.out.versions, MINIMAP2_CLASSIFY_DRAFT.out.versions)
         .mix(CLASSIFY_DRAFT.out.versions, SEQKIT_GREP_PLASTID.out.versions)
-        .mix(RASUSA_POLISH.out.versions)
+        .mix(RASUSA_POLISH.out.versions, PARTIAL_SEGMENTS.out.versions)
 
     emit:
     to_polish = ch_to_polish                                   // [meta, draft, reads, sr_reads]

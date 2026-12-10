@@ -30,13 +30,16 @@ process SELECT_PLASTOME {
     select_plastome.py --candidates pool.tsv --fasta pool.fasta --paf ${paf} \\
         --plastome-size ${params.plastome_size} \\
         --assemblers ${meta.assemblers.join(',')} \\
-        --out ${meta.id}.draft.fasta --table ${meta.id}.candidates.tsv
+        --out selected.fasta --table ${meta.id}.candidates.tsv
+    # The draft is named after the sample: a candidate name carries a
+    # colon, which medaka reads as a region (ASM-02).
+    sed '1s/^>.*/>${meta.id}/' selected.fasta > ${meta.id}.draft.fasta
     printf '%s\\t%s\\t%s\\n' '${task.process}' 'python' "\$(python3 --version 2>&1 | head -n 1 || true)" > versions.tsv
     """
 
     stub:
     """
-    cat candidates/* > ${meta.id}.draft.fasta
+    cat candidates/* | sed '1s/^>.*/>${meta.id}/' > ${meta.id}.draft.fasta
     printf 'name\\tassembler\\tlayout\\tlength\\tbait\\tbait_coverage\\tselected\\nflye:component_1\\tflye\\ttripartite\\t4\\t\\t0.0000\\tyes\\n' > ${meta.id}.candidates.tsv
     printf '%s\\t%s\\t%s\\n' '${task.process}' 'python' 'n/a' > versions.tsv
     """

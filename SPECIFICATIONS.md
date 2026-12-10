@@ -177,13 +177,13 @@ translation table 11 (D04).
 | ID     | Specification |
 | ------ | ------------- |
 | STB-01 | Every process that invokes an external tool declares a `stub:`. Exempt: pure standard-library Python processes, which run for real. |
-| STB-02 | `nextflow run main.nf -profile demo -stub-run` completes with every external tool shadowed by a stub that exits 1. |
+| STB-02 | `nextflow run main.nf -profile demo -stub-run` completes with every external tool shadowed by a stub that exits 1 (reads not built: the check gives the demo samplesheet a placeholder read file in its sandbox). |
 | STB-03 | No process reaches a real tool, checked independently of the exit status. |
 | STB-04 | The declared outputs are published under the stub run (structure only). |
 | STB-05 | A four-row samplesheet (one per platform) plus one long+short pair runs under `-stub-run`, exercising every platform branch. |
-| DEM-01 | `nextflow run main.nf -profile demo,<engine>` runs from a fresh clone with no other flag and publishes into `demo_results/`. |
-| DEM-02 | The demo dataset is committed, synthetic and built by `assets/demo/make_demo.sh` with a fixed seed: simulated long reads from a public plastome, a nuclear-like background, and NUPT-like reads (a plastid segment joined to nuclear-like sequence). Seed plastome and read platform: D03; read numbers, isomers and insertions: D20. |
-| DEM-03 | Re-running `make_demo.sh` reproduces the committed files byte for byte. |
+| DEM-01 | From a fresh clone, `bash assets/demo/make_demo.sh` then `nextflow run main.nf -profile demo,<engine>` (no other flag) runs and publishes into `demo_results/`. |
+| DEM-02 | The demo dataset is synthetic and built by `assets/demo/make_demo.sh` with a fixed seed (badread, pinned); the reads are not committed (15 MB, developer, 2026-12-10): the script, its inputs, the samplesheet, the insertion table and the reads' MD5 are. The data: simulated long reads from a public plastome, a nuclear-like background, and NUPT-like reads (a plastid segment joined to nuclear-like sequence). Seed plastome and read platform: D03; read numbers, isomers and insertions: D20. |
+| DEM-03 | Re-running `make_demo.sh` reproduces the committed files byte for byte, and reads whose MD5 is the committed `ont_reads.fastq.gz.md5`. |
 | DEM-04 | The demo completes in under 10 minutes on 4 CPUs / 8 GB RAM. |
 | DEM-05 | On the demo, the NUPT-like reads are excluded from polishing and listed in the NUPT report (structural check on the read tables, not on the consensus). |
 
@@ -252,7 +252,7 @@ plastome (CLS) → NUPT report (NPT) and isomer support (ISO).
 | ID     | Specification |
 | ------ | ------------- |
 | ASM-01 | On the long-read path the platform's assemblers run on the subsampled reads. M1: Flye only, for ONT and HiFi (D15). Flye's `assembly_graph.gfa` is an output of the module beside its FASTA. |
-| ASM-02 | **Selection** (D06). Each assembler's graph is laid out (LAY-01..LAY-03); the candidate circles are pooled, mapped with `minimap2 -x asm20` to the bait plastomes (PAF sorted) and `bin/select_plastome.py` keeps one: a tripartite layout (LSC, IR, SSC) first, then an IR-less one (LAY-05), then the higher bait coverage (the largest fraction of one bait plastome covered by the candidate's alignments), then the length closer to `--plastome_size`, then assembler order, then name. `<outdir>/<sample>/assembly/<sample>.candidates.tsv` lists every candidate (assembler, component, layout, length, bait accession, bait coverage, selected). |
+| ASM-02 | **Selection** (D06). Each assembler's graph is laid out (LAY-01..LAY-03); the candidate circles are pooled, mapped with `minimap2 -x asm20` to the bait plastomes (PAF sorted) and `bin/select_plastome.py` keeps one: a tripartite layout (LSC, IR, SSC) first, then an IR-less one (LAY-05), then the higher bait coverage (the largest fraction of one bait plastome covered by the candidate's alignments), then the length closer to `--plastome_size`, then assembler order, then name. `<outdir>/<sample>/assembly/<sample>.candidates.tsv` lists every candidate (assembler, component, layout, length, bait accession, bait coverage, selected). The draft is named after the sample (a candidate name's colon is read as a region by medaka). |
 | ASM-03 | **Partial result** (D08). With no candidate, the sample fails (WF-04, WF-05) and `<outdir>/<sample>/partial/` holds the graph segments of every assembler (`<sample>.partial.fasta`, named `ASSEMBLER:SEGMENT`) and a table per segment (length, depth, links). |
 | ASM-04 | When one of several assemblers fails, it is left out with a warning naming the sample; when all fail, the sample fails (WF-05). |
 
@@ -262,7 +262,7 @@ plastome (CLS) → NUPT report (NPT) and isomer support (ISO).
 | ------ | ------------- |
 | LAY-01 | `bin/plastome_layout.py` reads an assembly graph (GFA: segments with a depth tag, links) one connected component at a time. A component is **tripartite** when it has one segment R linked at both ends to two segments A and B, each linked only to R, and depth(R) / mean depth(A, B) lies in [1.5, 2.5]: R is the IR, the longer of A and B the LSC, the other the SSC. |
 | LAY-02 | A component made of one circular segment (a link from the segment to itself, or Flye's circular mark) is laid out from its sequence (LAY-03). Any other component is not a candidate. A component is a candidate only when its plastome length (IR counted twice) lies in [`--plastome_min_length`, `--plastome_max_length`] (defaults 100,000 and 250,000, D14). |
-| LAY-03 | **IR from the sequence.** The sequence is mapped to itself with `minimap2 -c --cs -x asm5` (no `-X`, which would drop every hit of a sequence on itself; the forward-strand self hit is ignored); `bin/find_inverted_repeat.py` takes the longest reverse-strand alignment at least `--ir_min_length` long (default 1,000, D14) as the IR pair, and the two regions between them as LSC (the longer) and SSC. |
+| LAY-03 | **IR from the sequence.** The sequence is mapped to itself with `minimap2 -c --cs -x asm5 -P` (`-P` keeps every chain: otherwise a secondary hit is reported only at 0.8 of the primary's score, and the full-length self hit hides the IR pair; no `-X`, which would drop every hit of a sequence on itself; the forward-strand self hit is ignored); `bin/find_inverted_repeat.py` takes the longest reverse-strand alignment at least `--ir_min_length` long (default 1,000, D14) as the IR pair, and the two regions between them as LSC (the longer) and SSC. |
 | LAY-04 | The candidate is written as the circle LSC–IRb–SSC–IRa (IRa the reverse complement of IRb), starting at the middle of the LSC, so that no junction or IR lies at a sequence end during polishing; ORI moves the start (ORI-02). |
 | LAY-05 | A sequence with no IR of `--ir_min_length` is accepted as **IR-less** (D08): the whole circle is the LSC, the layout table says `ir: none`, and the sample goes on. |
 | LAY-06 | `<outdir>/<sample>/layout/<sample>.layout.tsv` gives the final plastome's layout: length, LSC, IR and SSC lengths, the four junctions (JLB, JSB, JSA, JLA; 1-based positions on the published sequence), the IR source (`graph`, `sequence`, `none`) and the IR differences before synchronisation (POL-03). |
@@ -338,3 +338,12 @@ when its milestone starts.
 - **CUR.** Homopolymer table and resolution (ONT) as nf-mitonumt; frame
   check with code 11 and a whitelist of known ACG start codons created
   by RNA editing (e.g. *ndhD*, *psbL*).
+
+## 14. Observations (`OBS`)
+
+Facts about third-party tools that the pipeline works around but cannot
+assert (status `n/a` in the coverage table).
+
+| ID     | Observation |
+| ------ | ----------- |
+| OBS-01 | **No tool of the long-read path is non-deterministic at a fixed seed** (`RPR-06`; 2026-12-10, the demo with the module pins). Three demo runs on 4 CPUs and one on 1 CPU gave byte-identical published files, and identical chopper, rasusa, Flye (`--deterministic`), medaka 2.2.2, minimap2 (sorted PAF) and DIAMOND (sorted table) outputs. Racon 1.5.0, run directly on the demo's draft and polishing reads, gave the same consensus on 4, 4 and 1 threads. Not yet checked: bwa-mem2, Polypolish, pypolca and GetOrganelle (no short-read demo data; `SRP`, M3). |

@@ -27,7 +27,7 @@ workflow LONG_ORIENT {
     def with_ir = by_layout.tripartite.map { id, meta, fasta, table -> [meta, fasta] }
 
     MINIMAP2_SELF_POLISHED(with_ir.map { meta, fasta -> [meta, fasta, fasta] },
-                           '-c --cs -x asm5', 'self_polished')
+                           '-c --cs -x asm5 -P', 'self_polished')
     SYNC_IR(with_ir
         .map { meta, fasta -> [meta.id, meta, fasta] }
         .join(MINIMAP2_SELF_POLISHED.out.paf.map { meta, paf -> [meta.id, paf] })

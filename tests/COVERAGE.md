@@ -80,7 +80,7 @@ row names the planned file, a `blocked` row its decision.
 | `RPR-03` | Flye runs with `--deterministic` by default; `--flye_deterministic false` removes it. | `config/reproducibility.bats` | done |
 | `RPR-04` | Outputs whose record order depends on the thread count (minimap2 PAF/SAM, DIAMOND tabular)... | `config/reproducibility.bats` | done |
 | `RPR-05` | Two runs of `-profile demo` with the same seed produce byte-identical final plastome FASTA... | `config/demo_run.bats` (D05, D07) | blocked |
-| `RPR-06` | Tools that remain non-deterministic at fixed seed and threads are listed in `OBS` with the... | `config/thread_pinning.bats` | TODO |
+| `RPR-06` | Tools that remain non-deterministic at fixed seed and threads are listed in `OBS` with the... | `config/thread_pinning.bats` (OBS-01; short-read tools: M3) | done |
 | `RPR-07` | The seed used is written to `pipeline_info/params.json` and to the run summary printed at... | `config/reproducibility.bats` | done |
 | `RPR-08` | `-resume` reruns a task whose command line changed: each module builds its command in an ``... | `config/resume_cache.bats` | done |
 
@@ -125,15 +125,15 @@ row names the planned file, a `blocked` row its decision.
 | Spec | Behaviour | Test(s) | Status |
 |------|-----------|---------|--------|
 | `STB-01` | Every process that invokes an external tool declares a `stub:`. Exempt: pure standard-libr... | `check-stub-run.sh` | done |
-| `STB-02` | `nextflow run main.nf -profile demo -stub-run` completes with every external tool shadowed... | `check-stub-run.sh` | TODO |
+| `STB-02` | `nextflow run main.nf -profile demo -stub-run` completes with every external tool shadowed... | `check-stub-run.sh` | done |
 | `STB-03` | No process reaches a real tool, checked independently of the exit status. | `check-stub-run.sh` | done |
 | `STB-04` | The declared outputs are published under the stub run (structure only). | `check-stub-run.sh` | done |
 | `STB-05` | A four-row samplesheet (one per platform) plus one long+short pair runs under `-stub-run`,... | `check-stub-run.sh` | done |
-| `DEM-01` | `nextflow run main.nf -profile demo,<engine>` runs from a fresh clone with no other flag a... | `config/demo_run.bats` | TODO |
-| `DEM-02` | The demo dataset is committed, synthetic and built by `assets/demo/make_demo.sh` with a fi... | `config/demo.bats` | TODO |
-| `DEM-03` | Re-running `make_demo.sh` reproduces the committed files byte for byte. | `config/demo.bats` | TODO |
-| `DEM-04` | The demo completes in under 10 minutes on 4 CPUs / 8 GB RAM. | `config/demo_run.bats` | TODO |
-| `DEM-05` | On the demo, the NUPT-like reads are excluded from polishing and listed in the NUPT report... | `config/demo_run.bats` | TODO |
+| `DEM-01` | From a fresh clone, `bash assets/demo/make_demo.sh` then `nextflow run main.nf -profile de... | `config/demo_run.bats` (needs `NFP_DEMO_ENGINE`) | done |
+| `DEM-02` | The demo dataset is synthetic and built by `assets/demo/make_demo.sh` with a fixed seed (b... | `config/demo.bats` | done |
+| `DEM-03` | Re-running `make_demo.sh` reproduces the committed files byte for byte, and reads whose MD... | `config/demo.bats` | done |
+| `DEM-04` | The demo completes in under 10 minutes on 4 CPUs / 8 GB RAM. | `config/demo_run.bats` (needs `NFP_DEMO_ENGINE`) | done |
+| `DEM-05` | On the demo, the NUPT-like reads are excluded from polishing and listed in the NUPT report... | `config/demo_run.bats` (needs `NFP_DEMO_ENGINE`) | done |
 
 
 ## 12. M1 — long-read path
@@ -153,17 +153,17 @@ test exists.
 | `RCR-02` | `bin/filter_bait_hits.py` keeps a read when one of its hits covers at least `--bait_min_al... | `python/test_filter_bait_hits.py` (D14) | done |
 | `RCR-03` | The shipped bait is built by `assets/baits/build_baits.py` from the committed `assets/bait... | `python/test_baits.py` (D19) | done |
 | `RCR-04` | `--bait_nucleotides` must exist when given; the two cut-offs are numbers in (0, 1]; anythi... | `config/params_m1.bats` | done |
-| `RCR-05` | A sample with no recruited read fails (`ERROR: <sample>: no read recruited by the bait`); ... | `config/sample_isolation.bats` | TODO |
+| `RCR-05` | A sample with no recruited read fails (`ERROR: <sample>: no read recruited by the bait`); ... | `config/sample_failures.bats` | done |
 | `SUB-01` | The recruited reads are subsampled with `rasusa reads --coverage <target_coverage> --genom... | `config/long_path.bats`, `config/coverage_warning.bats` | done |
 | `SUB-02` | `--target_coverage` is a positive integer (default 100); anything else fails at startup. | `config/params_m1.bats` | done |
 | `SUB-03` | The polishing reads (POL-01) are subsampled the same way, with the same seed. | `config/long_path.bats` | done |
 | `ASM-01` | On the long-read path the platform's assemblers run on the subsampled reads. M1: Flye only... | `config/long_path.bats` (D15) | done |
-| `ASM-02` | **Selection** (D06). Each assembler's graph is laid out (LAY-01..LAY-03); the candidate ci... | `python/test_select_plastome.py`, `config/long_path.bats` | done |
-| `ASM-03` | **Partial result** (D08). With no candidate, the sample fails (WF-04, WF-05) and `<outdir>... | `subworkflows/assemble.nf.test` | TODO |
-| `ASM-04` | When one of several assemblers fails, it is left out with a warning naming the sample; whe... | `subworkflows/assemble.nf.test` | TODO |
+| `ASM-02` | **Selection** (D06). Each assembler's graph is laid out (LAY-01..LAY-03); the candidate ci... | `python/test_select_plastome.py`, `config/long_path.bats`, `config/draft_name.bats` | done |
+| `ASM-03` | **Partial result** (D08). With no candidate, the sample fails (WF-04, WF-05) and `<outdir>... | `python/test_partial_segments.py`, `config/sample_failures.bats` | done |
+| `ASM-04` | When one of several assemblers fails, it is left out with a warning naming the sample; whe... | `config/sample_failures.bats` (D15: Flye alone on the long path, so only "all fail" can occur) | done |
 | `LAY-01` | `bin/plastome_layout.py` reads an assembly graph (GFA: segments with a depth tag, links) o... | `python/test_plastome_layout.py` | done |
 | `LAY-02` | A component made of one circular segment (a link from the segment to itself, or Flye's cir... | `python/test_plastome_layout.py` (D14) | done |
-| `LAY-03` | **IR from the sequence.** The sequence is mapped to itself with `minimap2 -c --cs -x asm5` (no `-X`, ...) | `python/test_find_inverted_repeat.py`, `config/long_path.bats` (D14) | done |
+| `LAY-03` | **IR from the sequence.** The sequence is mapped to itself with `minimap2 -c --cs -x asm5 ... | `python/test_find_inverted_repeat.py`, `config/long_path.bats` (D14), `config/self_alignment.bats` | done |
 | `LAY-04` | The candidate is written as the circle LSC–IRb–SSC–IRa (IRa the reverse complement of IRb)... | `python/test_plastome_layout.py` | done |
 | `LAY-05` | A sequence with no IR of `--ir_min_length` is accepted as **IR-less** (D08): the whole cir... | `python/test_find_inverted_repeat.py` | done |
 | `LAY-06` | `<outdir>/<sample>/layout/<sample>.layout.tsv` gives the final plastome's layout: length, ... | `python/test_orient_plastome.py` | done |
@@ -191,4 +191,10 @@ test exists.
 | `ISO-02` | `<outdir>/<sample>/isomers/<sample>.isomers.tsv` has one row per isomer (A, B) with the re... | `python/test_isomers.py` | done |
 | `ISO-03` | `--iso_min_anchor` is a positive integer; anything else fails at startup. | `config/params_m1.bats` | done |
 | `OUT-04` | A long-path sample publishes `qc/`, `assembly/`, `layout/`, `polish/`, `reads/`, `nupt/`, ... | `config/long_path.bats` | done |
-| `DEM-06` | On the demo, the layout table's LSC, IR and SSC lengths are each within 1 % of NC_000932.1... | `config/demo_run.bats` (D20) | TODO |
+| `DEM-06` | On the demo, the layout table's LSC, IR and SSC lengths are each within 1 % of NC_000932.1... | `config/demo_run.bats` (needs `NFP_DEMO_ENGINE`; D20) | done |
+
+## 14. Observations (`OBS`)
+
+| Spec | Behaviour | Test(s) | Status |
+|------|-----------|---------|--------|
+| `OBS-01` | **No tool of the long-read path is non-deterministic at a fixed seed** (`RPR-06`; 2026-12-... | — | n/a |
