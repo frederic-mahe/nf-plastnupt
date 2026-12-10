@@ -335,3 +335,30 @@ some reads span the 26 kb IR with anchors.
 Amended (developer, 2026-12-10): the reads come to 15 MB, not a few MB;
 they are not committed. `make_demo.sh` builds them (badread 0.4.2) and
 the repository keeps their MD5 (DEM-01..DEM-03).
+
+## D21 — Reads from the other isomer look like NUPT junctions
+
+**Affects:** `CLS-01`..`CLS-04`, `NPT-01`, `NPT-02`
+**Status:** `open` (found on the demo, 2026-12-10)
+
+Reads are classified against the final plastome, which is one isomer (A).
+A read from the other isomer (B, the SSC reversed) that crosses an
+IR/SSC junction aligns to A only up to that junction: the rest is left
+uncovered, the read is called `NUPT_like`, and its uncovered end gives a
+junction at JSB or JSA. On the demo (half the reads from each isomer), 4
+of the 21 `NUPT_like` reads come from isomer B and add false candidates
+at the IR/SSC junctions; they are also kept out of polishing.
+
+Options:
+
+1. **Classify against both isomers** (recommended). The reads are mapped
+   to isomer A and isomer B, each doubled (`make_isomers.py` already
+   writes them, ISO-01); a read's class comes from the isomer that covers
+   more of it. An isomer-B read is then `plastid`. Cost: one more
+   minimap2 run against a 2 × 155 kb target, in both classifications.
+2. **Flag junctions at the IR/SSC junctions.** Breakpoints within
+   `--nupt_cluster_distance` of JSB or JSA are reported with a flag and
+   left out of the candidates. Cheaper, but a real NUPT ending there
+   would be hidden too, and the reads stay out of polishing.
+3. **Leave as is** and document it in the README: the false candidates
+   sit at known positions.
