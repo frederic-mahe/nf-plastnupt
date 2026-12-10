@@ -162,3 +162,30 @@ ids_of() {
         END { exit bad }' "${REPO_ROOT}/assets/demo/nupts.tsv"
     [ "${status}" -eq 0 ] || { echo "${output}"; return 1; }
 }
+
+# ------------------------------------------------------------------ RPR-05
+
+@test "RPR-05a two demo runs give byte-identical plastome and annotation files" {
+    # run2 has other resources (4 CPUs / 8 GB) and the same seed. Under
+    # the conda profile Chloë and the GenBank file are skipped (D22): the
+    # files compared are those the first run published, and the second
+    # run must publish the same ones.
+    [ "$(cat "${RUN2}/status")" = "0" ] || { tail -n 40 "${RUN2}/log"; return 1; }
+    local -r sample=thaliana_demo
+    local -r out2="${RUN2}/demo_results/${sample}"
+    [ -s "${OUT}/${sample}.plastome.fa" ]
+    [ -s "${OUT}/annotation/trnascan/${sample}.trnascan.txt" ]
+    if [ "${NFP_DEMO_ENGINE}" != conda ] ; then
+        [ -s "${OUT}/annotation/chloe/${sample}.chloe.gff" ]
+        [ -s "${OUT}/${sample}.plastome.gbk" ]
+    fi
+    local -a files
+    mapfile -t files < <(cd "${OUT}" && find . -maxdepth 1 -name "${sample}.plastome.*" -type f
+                                        find annotation -type f | LC_ALL=C sort)
+    local file
+    for file in "${files[@]}" ; do
+        cmp "${OUT}/${file}" "${out2}/${file}" || { echo "${file} differs"; return 1; }
+    done
+    diff <(cd "${OUT}" && find annotation -type f | LC_ALL=C sort) \
+         <(cd "${out2}" && find annotation -type f | LC_ALL=C sort)
+}

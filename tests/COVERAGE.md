@@ -79,7 +79,7 @@ row names the planned file, a `blocked` row its decision.
 | `RPR-02` | **Seed propagation.** Under `-stub-run --seed 42`, the `.command.sh` of every process wrap... | `config/reproducibility.bats` | done |
 | `RPR-03` | Flye runs with `--deterministic` by default; `--flye_deterministic false` removes it. | `config/reproducibility.bats` | done |
 | `RPR-04` | Outputs whose record order depends on the thread count (minimap2 PAF/SAM, DIAMOND tabular)... | `config/reproducibility.bats` | done |
-| `RPR-05` | Two runs of `-profile demo` with the same seed produce byte-identical final plastome FASTA... | `config/demo_run.bats` (M2: the Chloë module; D07) | blocked |
+| `RPR-05` | Two runs of `-profile demo` with the same seed produce byte-identical final plastome FASTA... | `config/demo_run.bats` (RPR-05a; needs NFP_DEMO_ENGINE) | done |
 | `RPR-06` | Tools that remain non-deterministic at fixed seed and threads are listed in `OBS` with the... | `config/thread_pinning.bats` (OBS-01; short-read tools: M3) | done |
 | `RPR-07` | The seed used is written to `pipeline_info/params.json` and to the run summary printed at... | `config/reproducibility.bats` | done |
 | `RPR-08` | `-resume` reruns a task whose command line changed: each module builds its command in an ``... | `config/resume_cache.bats` | done |
