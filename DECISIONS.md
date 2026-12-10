@@ -339,7 +339,13 @@ the repository keeps their MD5 (DEM-01..DEM-03).
 ## D21 — Reads from the other isomer look like NUPT junctions
 
 **Affects:** `CLS-01`..`CLS-04`, `NPT-01`, `NPT-02`
-**Status:** `open` (found on the demo, 2026-12-10)
+**Status:** `resolved` (developer, 2026-12-10) — option 1, classify
+against both isomers. As implemented, the read's isomer is the target of
+its primary hit with the most matches (minimap2 `--secondary=no` gives
+one primary per read across both targets), which is the isomer covering
+more of it in practice; NPT-01 gives breakpoints on isomer A. On the
+demo, every isomer-B read that is not a simulated chimera is now
+`plastid` or `low_identity`, and no junction lies at JSB or JSA.
 
 Reads are classified against the final plastome, which is one isomer (A).
 A read from the other isomer (B, the SSC reversed) that crosses an
