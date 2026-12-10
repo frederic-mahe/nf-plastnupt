@@ -61,12 +61,17 @@ listing() {
 }
 
 @test "OUT-02b the published plastome is the last polishing step's output" {
-    # pair_s (HiFi + Illumina): the pypolca output (D13).
+    # pair_s (HiFi + Illumina, long path): the pypolca output goes on to
+    # the IR step and orientation (POL-03, ORI-02), whose output is
+    # published.
     nf_run -stub-run --input "${SHEETS}/pair.csv" \
            --outdir "${BATS_TEST_TMPDIR}/out"
     [ "${status}" -eq 0 ]
+    local file
+    file="$(task_script SYNC_IR pair_s "${BATS_TEST_TMPDIR}")"
+    grep -q "pair_s.pypolca.fasta" "${file}" || { cat "${file}"; return 1; }
     run head -n 1 "${BATS_TEST_TMPDIR}/out/pair_s/pair_s.plastome.fa"
-    [ "${output}" = ">pair_s.pypolca" ] || { echo "${output}"; return 1; }
+    [[ "${output}" == ">pair_s length="* ]] || { echo "${output}"; return 1; }
 }
 
 @test "OUT-03c --publish_mode symlink publishes links, copy publishes files" {

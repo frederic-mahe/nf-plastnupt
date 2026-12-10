@@ -1,0 +1,6 @@
+name: chopper_filter
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - chopper=0.15.0

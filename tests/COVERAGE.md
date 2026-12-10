@@ -144,50 +144,50 @@ test exists.
 
 | Spec | Behaviour | Test(s) | Status |
 |------|-----------|---------|--------|
-| `PLT-05` | Each platform entry gains `path` (`long` or `short`) and `filter` (`chopper`, `length` or ... | `config/platforms.bats` (D18) | TODO |
-| `QC-01` | Reads of a platform whose `filter` is `chopper` are filtered with `chopper -q <min_read_qu... | `modules/qc.nf.test` (D14) | TODO |
-| `QC-02` | Reads of a platform whose `filter` is `length` are filtered with `seqkit seq -j 1 -m <min_... | `modules/qc.nf.test` (D18) | TODO |
-| `QC-03` | `nanoq` statistics (reads, bases, N50, mean quality) of the reads before and after filteri... | `modules/qc.nf.test` | TODO |
-| `QC-04` | `--min_read_quality` is a non-negative number and `--min_read_length` a positive integer; ... | `config/params.bats` | TODO |
-| `RCR-01` | The filtered reads are mapped with `minimap2 -c -x <mapping_preset> --secondary=no` to the... | `modules/minimap2_bait.nf.test` | TODO |
-| `RCR-02` | `bin/filter_bait_hits.py` keeps a read when one of its hits covers at least `--bait_min_al... | `python/test_filter_bait_hits.py` (D14) | TODO |
-| `RCR-03` | The shipped bait is built by `assets/baits/build_baits.py` from the committed `assets/bait... | `python/test_build_baits.py` (D19) | TODO |
-| `RCR-04` | `--bait_nucleotides` must exist when given; the two cut-offs are numbers in (0, 1]; anythi... | `config/params.bats` | TODO |
+| `PLT-05` | Each platform entry gains `path` (`long` or `short`) and `filter` (`chopper`, `length` or ... | `config/long_path.bats` (D18) | done |
+| `QC-01` | Reads of a platform whose `filter` is `chopper` are filtered with `chopper -q <min_read_qu... | `config/long_path.bats` (D14) | done |
+| `QC-02` | Reads of a platform whose `filter` is `length` are filtered with `seqkit seq -j 1 -m <min_... | `config/long_path.bats` (D18) | done |
+| `QC-03` | `nanoq` statistics (reads, bases, N50, mean quality) of the reads before and after filteri... | `config/long_path.bats` | done |
+| `QC-04` | `--min_read_quality` is a non-negative number and `--min_read_length` a positive integer; ... | `config/params_m1.bats` | done |
+| `RCR-01` | The filtered reads are mapped with `minimap2 -c -x <mapping_preset> --secondary=no` to the... | `config/long_path.bats` | done |
+| `RCR-02` | `bin/filter_bait_hits.py` keeps a read when one of its hits covers at least `--bait_min_al... | `python/test_filter_bait_hits.py` (D14) | done |
+| `RCR-03` | The shipped bait is built by `assets/baits/build_baits.py` from the committed `assets/bait... | `python/test_baits.py` (D19) | done |
+| `RCR-04` | `--bait_nucleotides` must exist when given; the two cut-offs are numbers in (0, 1]; anythi... | `config/params_m1.bats` | done |
 | `RCR-05` | A sample with no recruited read fails (`ERROR: <sample>: no read recruited by the bait`); ... | `config/sample_isolation.bats` | TODO |
-| `SUB-01` | The recruited reads are subsampled with `rasusa reads --coverage <target_coverage> --genom... | `modules/rasusa_subsample.nf.test` | TODO |
-| `SUB-02` | `--target_coverage` is a positive integer (default 100); anything else fails at startup. | `config/params.bats` | TODO |
-| `SUB-03` | The polishing reads (POL-01) are subsampled the same way, with the same seed. | `subworkflows/polish.nf.test` | TODO |
-| `ASM-01` | On the long-read path the platform's assemblers run on the subsampled reads. M1: Flye only... | `modules/flye_assemble.nf.test` (D15) | TODO |
-| `ASM-02` | **Selection** (D06). Each assembler's graph is laid out (LAY-01..LAY-03); the candidate ci... | `python/test_select_plastome.py` | TODO |
+| `SUB-01` | The recruited reads are subsampled with `rasusa reads --coverage <target_coverage> --genom... | `config/long_path.bats` | done |
+| `SUB-02` | `--target_coverage` is a positive integer (default 100); anything else fails at startup. | `config/params_m1.bats` | done |
+| `SUB-03` | The polishing reads (POL-01) are subsampled the same way, with the same seed. | `config/long_path.bats` | done |
+| `ASM-01` | On the long-read path the platform's assemblers run on the subsampled reads. M1: Flye only... | `config/long_path.bats` (D15) | done |
+| `ASM-02` | **Selection** (D06). Each assembler's graph is laid out (LAY-01..LAY-03); the candidate ci... | `python/test_select_plastome.py`, `config/long_path.bats` | done |
 | `ASM-03` | **Partial result** (D08). With no candidate, the sample fails (WF-04, WF-05) and `<outdir>... | `subworkflows/assemble.nf.test` | TODO |
 | `ASM-04` | When one of several assemblers fails, it is left out with a warning naming the sample; whe... | `subworkflows/assemble.nf.test` | TODO |
-| `LAY-01` | `bin/plastome_layout.py` reads an assembly graph (GFA: segments with a depth tag, links) o... | `python/test_plastome_layout.py` | TODO |
-| `LAY-02` | A component made of one circular segment (a link from the segment to itself, or Flye's cir... | `python/test_plastome_layout.py` (D14) | TODO |
-| `LAY-03` | **IR from the sequence.** The sequence is mapped to itself with `minimap2 -c -x asm5 -X`; ... | `python/test_find_inverted_repeat.py` (D14) | TODO |
-| `LAY-04` | The candidate is written as the circle LSC–IRb–SSC–IRa (IRa the reverse complement of IRb)... | `python/test_plastome_layout.py` | TODO |
-| `LAY-05` | A sequence with no IR of `--ir_min_length` is accepted as **IR-less** (D08): the whole cir... | `python/test_find_inverted_repeat.py` | TODO |
-| `LAY-06` | `<outdir>/<sample>/layout/<sample>.layout.tsv` gives the final plastome's layout: length, ... | `python/test_plastome_layout.py` | TODO |
-| `LAY-07` | `--plastome_min_length` ≤ `--plastome_max_length`, both positive integers; `--ir_min_lengt... | `config/params.bats` | TODO |
-| `CLS-01` | Every filtered read (QC, not only the recruited ones) is mapped with `minimap2 -c -x <mapp... | `subworkflows/classify.nf.test` | TODO |
-| `CLS-02` | `bin/classify_reads.py`: per read, identity = matches / block length of the primary hit wi... | `python/test_classify_reads.py` (D14) | TODO |
-| `CLS-03` | The table `<sample>.read_classes.tsv` (read, length, covered_bp, covered_fraction, matches... | `python/test_classify_reads.py` | TODO |
-| `CLS-04` | Classification runs twice: against the draft (it chooses the polishing reads, POL-01; tabl... | `subworkflows/classify.nf.test` | TODO |
-| `CLS-05` | `--plastid_min_aligned_fraction` is a number in (0, 1]; `--nupt_min_flank` and `--nupt_min... | `config/params.bats` | TODO |
-| `POL-01` | The polisher of the sample's platform entry (Medaka for ONT, none for HiFi, two Racon roun... | `subworkflows/polish.nf.test` | TODO |
-| `POL-02` | With polisher `none`, the draft goes on to POL-03 as is. | `subworkflows/polish.nf.test` | TODO |
-| `POL-03` | **IR copies made identical.** On the polished sequence the IR is found again (LAY-03); IRa... | `python/test_sync_ir.py` (D16) | TODO |
-| `ORI-01` | The plastome from POL-03 is searched with `diamond blastx` against the marker proteins (`a... | `modules/diamond_markers.nf.test` | TODO |
-| `ORI-02` | `bin/orient_plastome.py` writes the circle LSC–IRb–SSC–IRa starting at JLA (the first LSC ... | `python/test_orient_plastome.py` (D17) | TODO |
-| `ORI-03` | Without a *psbA* hit, the strand stays as assembled, with a warning. An IR-less plastome s... | `python/test_orient_plastome.py` (D17) | TODO |
-| `ORI-04` | Orientation only rotates, reverse-complements and reverses the SSC: the output has the inp... | `python/test_orient_plastome.py` | TODO |
-| `ORI-05` | The published header is `>SAMPLE length=N layout=LSC:a,IRb:b,SSC:c,IRa:d topology=circular... | `python/test_orient_plastome.py` | TODO |
-| `NPT-01` | From the final classification (CLS-04), each uncovered end of a `NUPT_like` read gives a j... | `python/test_nupt_junctions.py` | TODO |
-| `NPT-02` | Junctions on the same strand and side whose breakpoints lie within `--nupt_cluster_distanc... | `python/test_nupt_junctions.py` (D14) | TODO |
-| `NPT-03` | **Flank depth** (D10). The flanks are extracted (`bin/extract_flanks.py`), the filtered re... | `python/test_extract_flanks.py` | TODO |
-| `NPT-04` | With no `NUPT_like` read, both tables are written with their header only. | `python/test_nupt_junctions.py` | TODO |
-| `NPT-05` | `--nupt_cluster_distance` is a non-negative integer; anything else fails at startup. | `config/params.bats` | TODO |
-| `ISO-01` | `bin/make_isomers.py` writes the final plastome (isomer A) and the same circle with the SS... | `python/test_isomers.py` (D14) | TODO |
-| `ISO-02` | `<outdir>/<sample>/isomers/<sample>.isomers.tsv` has one row per isomer (A, B) with the re... | `python/test_isomers.py` | TODO |
-| `ISO-03` | `--iso_min_anchor` is a positive integer; anything else fails at startup. | `config/params.bats` | TODO |
-| `OUT-04` | A long-path sample publishes `qc/`, `assembly/`, `layout/`, `polish/`, `reads/`, `nupt/`, ... | `workflow/plastnupt.nf.test` | TODO |
+| `LAY-01` | `bin/plastome_layout.py` reads an assembly graph (GFA: segments with a depth tag, links) o... | `python/test_plastome_layout.py` | done |
+| `LAY-02` | A component made of one circular segment (a link from the segment to itself, or Flye's cir... | `python/test_plastome_layout.py` (D14) | done |
+| `LAY-03` | **IR from the sequence.** The sequence is mapped to itself with `minimap2 -c --cs -x asm5` (no `-X`, ...) | `python/test_find_inverted_repeat.py`, `config/long_path.bats` (D14) | done |
+| `LAY-04` | The candidate is written as the circle LSC–IRb–SSC–IRa (IRa the reverse complement of IRb)... | `python/test_plastome_layout.py` | done |
+| `LAY-05` | A sequence with no IR of `--ir_min_length` is accepted as **IR-less** (D08): the whole cir... | `python/test_find_inverted_repeat.py` | done |
+| `LAY-06` | `<outdir>/<sample>/layout/<sample>.layout.tsv` gives the final plastome's layout: length, ... | `python/test_orient_plastome.py` | done |
+| `LAY-07` | `--plastome_min_length` ≤ `--plastome_max_length`, both positive integers; `--ir_min_lengt... | `config/params_m1.bats` | done |
+| `CLS-01` | Every filtered read (QC, not only the recruited ones) is mapped with `minimap2 -c -x <mapp... | `python/test_double_sequence.py`, `config/long_path.bats` | done |
+| `CLS-02` | `bin/classify_reads.py`: per read, identity = matches / block length of the primary hit wi... | `python/test_classify_reads.py` (D14) | done |
+| `CLS-03` | The table `<sample>.read_classes.tsv` (read, length, covered_bp, covered_fraction, matches... | `python/test_classify_reads.py` | done |
+| `CLS-04` | Classification runs twice: against the draft (it chooses the polishing reads, POL-01; tabl... | `python/test_classify_reads.py`, `config/long_path.bats` | done |
+| `CLS-05` | `--plastid_min_aligned_fraction` is a number in (0, 1]; `--nupt_min_flank` and `--nupt_min... | `config/params_m1.bats` | done |
+| `POL-01` | The polisher of the sample's platform entry (Medaka for ONT, none for HiFi, two Racon roun... | `config/long_path.bats` | done |
+| `POL-02` | With polisher `none`, the draft goes on to POL-03 as is. | `config/long_path.bats` | done |
+| `POL-03` | **IR copies made identical.** On the polished sequence the IR is found again (LAY-03); IRa... | `python/test_sync_ir.py` (D16) | done |
+| `ORI-01` | The plastome from POL-03 is searched with `diamond blastx` against the marker proteins (`a... | `config/long_path.bats` | done |
+| `ORI-02` | `bin/orient_plastome.py` writes the circle LSC–IRb–SSC–IRa starting at JLA (the first LSC ... | `python/test_orient_plastome.py` (D17) | done |
+| `ORI-03` | Without a *psbA* hit, the strand stays as assembled, with a warning. An IR-less plastome s... | `python/test_orient_plastome.py` (D17) | done |
+| `ORI-04` | Orientation only rotates, reverse-complements and reverses the SSC: the output has the inp... | `python/test_orient_plastome.py` | done |
+| `ORI-05` | The published header is `>SAMPLE length=N layout=LSC:a,IRb:b,SSC:c,IRa:d topology=circular... | `python/test_orient_plastome.py` | done |
+| `NPT-01` | From the final classification (CLS-04), each uncovered end of a `NUPT_like` read gives a j... | `python/test_nupt_junctions.py` | done |
+| `NPT-02` | Junctions on the same strand and side whose breakpoints lie within `--nupt_cluster_distanc... | `python/test_nupt_junctions.py` (D14) | done |
+| `NPT-03` | **Flank depth** (D10). The flanks are extracted (`bin/extract_flanks.py`), the filtered re... | `python/test_extract_flanks.py`, `python/test_flank_depth.py` | done |
+| `NPT-04` | With no `NUPT_like` read, both tables are written with their header only. | `python/test_nupt_junctions.py` | done |
+| `NPT-05` | `--nupt_cluster_distance` is a non-negative integer; anything else fails at startup. | `config/params_m1.bats` | done |
+| `ISO-01` | `bin/make_isomers.py` writes the final plastome (isomer A) and the same circle with the SS... | `python/test_isomers.py` (D14) | done |
+| `ISO-02` | `<outdir>/<sample>/isomers/<sample>.isomers.tsv` has one row per isomer (A, B) with the re... | `python/test_isomers.py` | done |
+| `ISO-03` | `--iso_min_anchor` is a positive integer; anything else fails at startup. | `config/params_m1.bats` | done |
+| `OUT-04` | A long-path sample publishes `qc/`, `assembly/`, `layout/`, `polish/`, `reads/`, `nupt/`, ... | `config/long_path.bats` | done |
 | `DEM-06` | On the demo, the layout table's LSC, IR and SSC lengths are each within 1 % of NC_000932.1... | `config/demo_run.bats` (D20) | TODO |

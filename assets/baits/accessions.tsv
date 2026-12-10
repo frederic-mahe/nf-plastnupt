@@ -1,0 +1,16 @@
+accession	species	lineage	ir
+NC_001319.1	Marchantia paleacea	liverworts	yes
+NC_005087.2	Physcomitrium patens	mosses	yes
+NC_016986.1	Ginkgo biloba	gymnosperms	yes
+NC_001631.1	Pinus thunbergii	conifers	reduced
+NC_005086.1	Amborella trichopoda	basal angiosperms	yes
+NC_001320.1	Oryza sativa Japonica Group	monocots, Poaceae	yes
+NC_001666.2	Zea mays	monocots, Poaceae	yes
+NC_035224.1	Saccharum officinarum	monocots, Poaceae	yes
+NC_007957.1	Vitis vinifera	rosids	yes
+NC_003119.8	Medicago truncatula	rosids, IR-lacking clade	no
+NC_026678.1	Ceratonia siliqua	rosids, Fabaceae, Caesalpinioideae	yes
+NC_016734.1	Brassica napus	rosids, Brassicaceae	yes
+NC_008334.1	Citrus sinensis	rosids, Sapindales	yes
+NC_002202.1	Spinacia oleracea	Caryophyllales	yes
+NC_001879.2	Nicotiana tabacum	asterids	yes
