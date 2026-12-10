@@ -90,7 +90,7 @@ row names the planned file, a `blocked` row its decision.
 | Spec | Behaviour | Test(s) | Status |
 |------|-----------|---------|--------|
 | `ENV-01` | Every module that runs an external tool declares its own environment file with exact versi... | `config/environments.bats` | done |
-| `ENV-02` | medaka and the annotator (D05) each live in an environment that contains no other assemble... | `config/environments.bats` (M2: the Chloë module, D05; medaka is checked) | blocked |
+| `ENV-02` | medaka and the annotator (D05) each live in an environment that contains no other assemble... | `config/environments.bats` (ENV-02a medaka, ENV-02b Chloë) | done |
 | `ENV-03` | The tool versions installed by CI equal the module pins (drift guard). | `config/environments.bats` | done |
 
 

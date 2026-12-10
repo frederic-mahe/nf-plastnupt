@@ -125,6 +125,20 @@ pins() {
     ! grep -qE "${others}" <<< "${output}" || { echo "${env}: ${output}"; return 1; }
 }
 
+@test "ENV-02b the annotator (Chloë, D05) has an image of its own, with no other tool" {
+    local -r dockerfile="${REPO_ROOT}/containers/chloe/Dockerfile"
+    # Its module runs only that image.
+    grep -qF 'ghcr.io/frederic-mahe/nf-plastnupt/chloe:' "${MODULES}/chloe_annotate.nf"
+    # The image is Julia plus Chloë: one base, and apt brings only the
+    # build helpers, removed in the same layer.
+    [ "$(grep -c '^FROM ' "${dockerfile}")" -eq 1 ]
+    grep -q '^FROM julia:' "${dockerfile}"
+    run grep -oE 'apt-get install -y --no-install-recommends [a-z0-9 .+-]+' "${dockerfile}"
+    [ "${output}" = "apt-get install -y --no-install-recommends unzip patch " ] || { echo "${output}"; return 1; }
+    grep -q 'apt-get purge -y unzip patch' "${dockerfile}"
+    run ! grep -qE '(conda|mamba|pip) install' "${dockerfile}"
+}
+
 # ------------------------------------------------------------------ ENV-03
 
 @test "ENV-03 every package CI installs at a pinned version matches the module pin" {
