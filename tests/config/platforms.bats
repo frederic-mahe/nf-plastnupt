@@ -97,6 +97,13 @@ readonly -a LONG_STEPS=(
     MINIMAP2_ISOMERS COUNT_ISOMERS
 )
 
+# Steps every final plastome goes through, both paths (M2, patch 10):
+# annotation (ANN) and the sample summary (RPT-01); RUN_SUMMARY runs once
+# per run (RPT-02).
+readonly -a FINAL_STEPS=(
+    CHLOE_ANNOTATE TRNASCAN_SE GFF_TO_GENBANK SAMPLE_SUMMARY RUN_SUMMARY
+)
+
 # Expected "NAME COUNT" lines for a one-row samplesheet of platform $1.
 expected_for() {
     local -r platform="${1}"
@@ -122,6 +129,7 @@ expected_for() {
             printf '%s 1\n' "${LONG_STEPS[@]}"
         fi
         echo "FINALIZE_PLASTOME 1"
+        printf '%s 1\n' "${FINAL_STEPS[@]}"
         echo "COLLECT_VERSIONS 1"
     } | LC_ALL=C sort
 }
