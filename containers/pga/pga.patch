@@ -1,0 +1,435 @@
+diff --git a/PGA.pl b/PGA.pl
+index 74ecbb9..7aaf2e0 100644
+--- a/PGA.pl
++++ b/PGA.pl
+@@ -43,7 +43,7 @@ mkdir ($output_directory) if (!-e $output_directory);
+ 
+ my $maxLenth=14;
+ my @a = (0..9,'$','%','a'..'z','A'..'Z','-','+','_');
+-my $random = "%".join ('',map ($a[int rand @a],0..($maxLenth-1)))."%";
++my $random = "pga_tmp";
+ 
+ ############################################################
+ ## extract_gene_coding_CDS
+@@ -267,7 +267,7 @@ while (@filenames) {
+ 			my @row=split /\t/,$_;
+ 			$sort{$_}=$row[$col];
+ 		}
+-		foreach (sort {$sort{$a} <=> $sort{$b}} keys %sort){
++		foreach (sort {$sort{$a} <=> $sort{$b} or $a cmp $b} keys %sort){
+ 			push @output3,"$_\n";
+ 		}
+ 		@output2=();
+@@ -326,7 +326,7 @@ while (@filenames) {
+ 			}
+ 		}
+ 		my ($join1,$join2,$header_join);
+-		foreach my $key (keys %hash_join) {
++		foreach my $key (sort keys %hash_join) {
+ 			$key=~ /^(\d)_((.+)_gene_(.+))/;
+ 			$header_join=$2;
+ 			if ($1==1) {
+@@ -346,7 +346,7 @@ while (@filenames) {
+ 			$cnt3++;
+ 			($SP3{$cnt3},$GENE3{$cnt3},$STRAND5{$cnt3},$START5{$cnt3},$END5{$cnt3},$TYPE5{$cnt3})=(split /\s+/,$_)[0,1,2,3,4,5];
+ 		}
+-		foreach (keys %SP3){
++		foreach (sort keys %SP3){
+ 			if ($_==1 and $START5{$_}!=1){
+ 				unshift @output4,$SP3{$_}."\t"."start".'-'.$GENE3{$_}."\t"."?"."/".$STRAND5{$_}."\t"."1"."\t".($START5{$_}-1)."\t"."?"."/".$TYPE5{$_}."\n";
+ 			}
+@@ -363,7 +363,7 @@ while (@filenames) {
+ 	    		push @output4,$SP3{$_}."\t".$GENE3{$_}.'-'.$GENE3{$last1}."\t".$STRAND5{$_}."/".$STRAND5{$last1}."\t".($END5{$_}+1)."\t".($START5{$last1}-1)."\t".$TYPE5{$_}."/".$TYPE5{$last1}."\n";
+ 	        }
+ 		}
+-		foreach (keys %SP3){
++		foreach (sort keys %SP3){
+ 			if ($_==$cnt3){
+ 				push @output4,$SP3{$_}."\t".$GENE3{$_}.'-'."end"."\t".$STRAND5{$_}."/"."?"."\t".($END5{$_}+1)."\t".$length."\t".$TYPE5{$_}."/"."?"."\n";
+ 			}
+@@ -600,7 +600,7 @@ while (@filenames) {
+ 			my @row=split /\t/,$_;
+ 			$sort{$_}=$row[$col];
+ 		}
+-		foreach (sort {$sort{$a} <=> $sort{$b}} keys %sort){
++		foreach (sort {$sort{$a} <=> $sort{$b} or $a cmp $b} keys %sort){
+ 			push @output3,"$_\n";
+ 		}
+ 		@output2=();
+@@ -667,7 +667,7 @@ while (@filenames) {
+ 			}
+ 		}
+ 		my ($join1,$join2,$header_join);
+-		foreach my $key (keys %hash_join) {
++		foreach my $key (sort keys %hash_join) {
+ 			$key=~ /^(\d)_((.+)_coding_(.+))/;
+ 			$header_join=$2;
+ 			if ($1==1) {
+@@ -687,7 +687,7 @@ while (@filenames) {
+ 			$cnt3++;
+ 			($SP3{$cnt3},$GENE3{$cnt3},$STRAND5{$cnt3},$START5{$cnt3},$END5{$cnt3},$TYPE5{$cnt3})=(split /\s+/,$_)[0,1,2,3,4,5];
+ 		}
+-		foreach (keys %SP3){
++		foreach (sort keys %SP3){
+ 			if ($_==1 and $START5{$_}!=1){
+ 				unshift @output4,$SP3{$_}."\t"."start".'-'.$GENE3{$_}."\t"."?"."/".$STRAND5{$_}."\t"."1"."\t".($START5{$_}-1)."\t"."?"."/".$TYPE5{$_}."\n";
+ 			}
+@@ -697,7 +697,7 @@ while (@filenames) {
+ 			next if ($END5{$_}+1) >= ($START5{$last}-1);
+ 			push @output4,$SP3{$_}."\t".$GENE3{$_}.'-'.$GENE3{$last}."\t".$STRAND5{$_}."/".$STRAND5{$last}."\t".($END5{$_}+1)."\t".($START5{$last}-1)."\t".$TYPE5{$_}."/".$TYPE5{$last}."\n";
+ 		}
+-		foreach (keys %SP3){
++		foreach (sort keys %SP3){
+ 			if ($_==$cnt3){
+ 				push @output4,$SP3{$_}."\t".$GENE3{$_}.'-'."end"."\t".$STRAND5{$_}."/"."?"."\t".($END5{$_}+1)."\t".$length."\t".$TYPE5{$_}."/"."?"."\n";
+ 			}
+@@ -950,7 +950,7 @@ while (@filenames) {
+ 			my @row=split /\t/,$_;
+ 			$sort{$_}=$row[$col];
+ 		}
+-		foreach (sort {$sort{$a} <=> $sort{$b}} keys %sort){
++		foreach (sort {$sort{$a} <=> $sort{$b} or $a cmp $b} keys %sort){
+ 			push @output3,"$_\n";
+ 		}
+ 		@output2=();
+@@ -1020,7 +1020,7 @@ while (@filenames) {
+ 	        }
+ 		}
+ 		my ($join1,$join2,$header_join);
+-		foreach my $key (keys %hash_join) {
++		foreach my $key (sort keys %hash_join) {
+ 			$key=~ /^(\d)_((.+)_CDS_(.+))/;
+ 			$header_join=$2;
+ 			if ($1==1) {
+@@ -1043,7 +1043,7 @@ while (@filenames) {
+ 			$cnt3++;
+ 			($SP3{$cnt3},$GENE3{$cnt3},$STRAND7{$cnt3},$START7{$cnt3},$END7{$cnt3},$TYPE7{$cnt3})=(split /\s+/,$_)[0,1,2,3,4,5];
+ 		}
+-		foreach (keys %SP3){
++		foreach (sort keys %SP3){
+ 			if ($_==1 and $START7{$_}!=1){
+ 				unshift @output4,$SP3{$_}."\t"."start".'-'.$GENE3{$_}."\t"."?"."/".$STRAND7{$_}."\t"."1"."\t".($START7{$_}-1)."\t"."?"."/".$TYPE7{$_}."\n";
+ 			}
+@@ -1060,7 +1060,7 @@ while (@filenames) {
+ 	    		push @output4,$SP3{$_}."\t".$GENE3{$_}.'-'.$GENE3{$last1}."\t".$STRAND7{$_}."/".$STRAND7{$last1}."\t".($END7{$_}+1)."\t".($START7{$last1}-1)."\t".$TYPE7{$_}."/".$TYPE7{$last1}."\n";
+ 	        }
+ 		}
+-		foreach (keys %SP3){
++		foreach (sort keys %SP3){
+ 			if ($_==$cnt3){
+ 				push @output4,$SP3{$_}."\t".$GENE3{$_}.'-'."end"."\t".$STRAND7{$_}."/"."?"."\t".($END7{$_}+1)."\t".$length."\t".$TYPE7{$_}."/"."?"."\n";
+ 			}
+@@ -1515,61 +1515,61 @@ while (@sequence_filenames) {
+ 	#intron PCG(_gene and -1/-2/-3_coding_aa)(short exon of rpl16,petB and petD)
+ 
+ 	if ($osname eq "MSWin32") {
+-		system ("makeblastdb.exe -in $target_name_random -hash_index -dbtype nucl -blastdb_version 4 -logfile $screenlog");
++		run_checked ("makeblastdb.exe -in $target_name_random -hash_index -dbtype nucl -blastdb_version 4 -logfile $screenlog");
+ 		#-max_hsps 1(nucleotide,RNA,including _gene RNA and -1/-2_coding tRNA)
+-		system ("blastn.exe -task blastn -query $reference1_random -db $target_name_random -outfmt 6 -max_hsps 1 -max_target_seqs 1 -out $blast_reference1_random");# -evalue 0.001 or 0.01
++		run_checked ("blastn.exe -task blastn -query $reference1_random -db $target_name_random -outfmt 6 -max_hsps 1 -max_target_seqs 1 -out $blast_reference1_random");# -evalue 0.001 or 0.01
+ 		#-max_hsps 1(nucleotide,PCG,including _gene PCG)
+-		system ("blastn.exe -task blastn -query $reference2_random -db $target_name_random -outfmt 6 -max_hsps 1 -max_target_seqs 1 -out $blast_reference2_random");# -evalue 0.001 or 0.01 -perc_identity 50?
++		run_checked ("blastn.exe -task blastn -query $reference2_random -db $target_name_random -outfmt 6 -max_hsps 1 -max_target_seqs 1 -out $blast_reference2_random");# -evalue 0.001 or 0.01 -perc_identity 50?
+ 		#system ("tblastx.exe -query $reference2_random -db $target_name_random -outfmt 6 -max_hsps 1 -max_target_seqs 1 -qcov_hsp_perc 50 -out $blast_reference2_random");# -evalue 0.001 or 0.01
+ 		#-max_hsps 1(amino acid,no intron PCG,including _CDS_aa PCG)
+-		system ("tblastn.exe -task tblastn -query $reference3_random -db $target_name_random -outfmt 6 -max_hsps 1 -max_target_seqs 1 -out $blast_reference3_random");# -evalue 0.001 or 0.01 -max_intron_length 1000?
++		run_checked ("tblastn.exe -task tblastn -query $reference3_random -db $target_name_random -outfmt 6 -max_hsps 1 -max_target_seqs 1 -out $blast_reference3_random");# -evalue 0.001 or 0.01 -max_intron_length 1000?
+ 		#-max_hsps 1(amino acid,intron PCG,including -1/-2/-3_coding_aa PCG)
+-		system ("tblastn.exe -task tblastn -query $reference4_random -db $target_name_random -outfmt 6 -max_hsps 1 -max_target_seqs 1 -out $blast_reference4_random");# -evalue 0.001 or 0.01 -qcov_hsp_perc 20?
++		run_checked ("tblastn.exe -task tblastn -query $reference4_random -db $target_name_random -outfmt 6 -max_hsps 1 -max_target_seqs 1 -out $blast_reference4_random");# -evalue 0.001 or 0.01 -qcov_hsp_perc 20?
+ 		#IRb and IRa
+-		system ("makeblastdb.exe -in $IR_temp_random -hash_index -dbtype nucl -blastdb_version 4 -logfile $screenlog");
+-		system ("blastn.exe -task blastn -query $IR_temp_random -db $IR_temp_random -outfmt 6 -perc_identity 99 -out $blast_IR_temp_random");
++		run_checked ("makeblastdb.exe -in $IR_temp_random -hash_index -dbtype nucl -blastdb_version 4 -logfile $screenlog");
++		run_checked ("blastn.exe -task blastn -query $IR_temp_random -db $IR_temp_random -outfmt 6 -perc_identity 99 -out $blast_IR_temp_random");
+ 	}elsif ($osname eq "cygwin") {
+-		system ("makeblastdb -in $target_name_random -hash_index -dbtype nucl -blastdb_version 4 -logfile $screenlog");
++		run_checked ("makeblastdb -in $target_name_random -hash_index -dbtype nucl -blastdb_version 4 -logfile $screenlog");
+ 		#-max_hsps 1(nucleotide,RNA,including _gene RNA and -1/-2_coding tRNA)
+-		system ("blastn -task blastn -query $reference1_random -db $target_name_random -outfmt 6 -max_hsps 1 -max_target_seqs 1 -out $blast_reference1_random");# -evalue 0.001 or 0.01
++		run_checked ("blastn -task blastn -query $reference1_random -db $target_name_random -outfmt 6 -max_hsps 1 -max_target_seqs 1 -out $blast_reference1_random");# -evalue 0.001 or 0.01
+ 		#-max_hsps 1(nucleotide,PCG,including _gene PCG)
+-		system ("blastn -task blastn -query $reference2_random -db $target_name_random -outfmt 6 -max_hsps 1 -max_target_seqs 1 -out $blast_reference2_random");# -evalue 0.001 or 0.01 -perc_identity 50?
++		run_checked ("blastn -task blastn -query $reference2_random -db $target_name_random -outfmt 6 -max_hsps 1 -max_target_seqs 1 -out $blast_reference2_random");# -evalue 0.001 or 0.01 -perc_identity 50?
+ 		#system ("tblastx -query $reference2_random -db $target_name_random -outfmt 6 -max_hsps 1 -max_target_seqs 1 -qcov_hsp_perc 50 -out $blast_reference2_random");# -evalue 0.001 or 0.01
+ 		#-max_hsps 1(amino acid,no intron PCG,including _CDS_aa PCG)
+-		system ("tblastn -task tblastn -query $reference3_random -db $target_name_random -outfmt 6 -max_hsps 1 -max_target_seqs 1 -out $blast_reference3_random");# -evalue 0.001 or 0.01 -max_intron_length 1000?
++		run_checked ("tblastn -task tblastn -query $reference3_random -db $target_name_random -outfmt 6 -max_hsps 1 -max_target_seqs 1 -out $blast_reference3_random");# -evalue 0.001 or 0.01 -max_intron_length 1000?
+ 		#-max_hsps 1(amino acid,intron PCG,including -1/-2/-3_coding_aa PCG)
+-		system ("tblastn -task tblastn -query $reference4_random -db $target_name_random -outfmt 6 -max_hsps 1 -max_target_seqs 1 -out $blast_reference4_random");# -evalue 0.001 or 0.01 -qcov_hsp_perc 20?
++		run_checked ("tblastn -task tblastn -query $reference4_random -db $target_name_random -outfmt 6 -max_hsps 1 -max_target_seqs 1 -out $blast_reference4_random");# -evalue 0.001 or 0.01 -qcov_hsp_perc 20?
+ 		#IRb and IRa
+-		system ("makeblastdb -in $IR_temp_random -hash_index -dbtype nucl -blastdb_version 4 -logfile $screenlog");
+-		system ("blastn -task blastn -query $IR_temp_random -db $IR_temp_random -outfmt 6 -perc_identity 99 -out $blast_IR_temp_random");
++		run_checked ("makeblastdb -in $IR_temp_random -hash_index -dbtype nucl -blastdb_version 4 -logfile $screenlog");
++		run_checked ("blastn -task blastn -query $IR_temp_random -db $IR_temp_random -outfmt 6 -perc_identity 99 -out $blast_IR_temp_random");
+ 	}elsif ($osname eq "linux") {
+-		system ("makeblastdb -in $target_name_random -hash_index -dbtype nucl -blastdb_version 4 -logfile $screenlog");
++		run_checked ("makeblastdb -in $target_name_random -hash_index -dbtype nucl -blastdb_version 4 -logfile $screenlog");
+ 		#-max_hsps 1(nucleotide,RNA,including _gene RNA and -1/-2_coding tRNA)
+-		system ("blastn -task blastn -query $reference1_random -db $target_name_random -outfmt 6 -max_hsps 1 -max_target_seqs 1 -out $blast_reference1_random");# -evalue 0.001 or 0.01
++		run_checked ("blastn -task blastn -query $reference1_random -db $target_name_random -outfmt 6 -max_hsps 1 -max_target_seqs 1 -out $blast_reference1_random");# -evalue 0.001 or 0.01
+ 		#-max_hsps 1(nucleotide,PCG,including _gene PCG)
+-		system ("blastn -task blastn -query $reference2_random -db $target_name_random -outfmt 6 -max_hsps 1 -max_target_seqs 1 -out $blast_reference2_random");# -evalue 0.001 or 0.01 -perc_identity 50?
++		run_checked ("blastn -task blastn -query $reference2_random -db $target_name_random -outfmt 6 -max_hsps 1 -max_target_seqs 1 -out $blast_reference2_random");# -evalue 0.001 or 0.01 -perc_identity 50?
+ 		#system ("tblastx -query $reference2_random -db $target_name_random -outfmt 6 -max_hsps 1 -max_target_seqs 1 -qcov_hsp_perc 50 -out $blast_reference2_random");# -evalue 0.001 or 0.01
+ 		#-max_hsps 1(amino acid,no intron PCG,including _CDS_aa PCG)
+-		system ("tblastn -task tblastn -query $reference3_random -db $target_name_random -outfmt 6 -max_hsps 1 -max_target_seqs 1 -out $blast_reference3_random");# -evalue 0.001 or 0.01 -max_intron_length 1000?
++		run_checked ("tblastn -task tblastn -query $reference3_random -db $target_name_random -outfmt 6 -max_hsps 1 -max_target_seqs 1 -out $blast_reference3_random");# -evalue 0.001 or 0.01 -max_intron_length 1000?
+ 		#-max_hsps 1(amino acid,intron PCG,including -1/-2/-3_coding_aa PCG)
+-		system ("tblastn -task tblastn -query $reference4_random -db $target_name_random -outfmt 6 -max_hsps 1 -max_target_seqs 1 -out $blast_reference4_random");# -evalue 0.001 or 0.01 -qcov_hsp_perc 20?
++		run_checked ("tblastn -task tblastn -query $reference4_random -db $target_name_random -outfmt 6 -max_hsps 1 -max_target_seqs 1 -out $blast_reference4_random");# -evalue 0.001 or 0.01 -qcov_hsp_perc 20?
+ 		#IRb and IRa
+-		system ("makeblastdb -in $IR_temp_random -hash_index -dbtype nucl -blastdb_version 4 -logfile $screenlog");
+-		system ("blastn -task blastn -query $IR_temp_random -db $IR_temp_random -outfmt 6 -perc_identity 99 -out $blast_IR_temp_random");
++		run_checked ("makeblastdb -in $IR_temp_random -hash_index -dbtype nucl -blastdb_version 4 -logfile $screenlog");
++		run_checked ("blastn -task blastn -query $IR_temp_random -db $IR_temp_random -outfmt 6 -perc_identity 99 -out $blast_IR_temp_random");
+ 	}elsif ($osname eq "darwin") {
+-		system ("makeblastdb -in $target_name_random -hash_index -dbtype nucl -blastdb_version 4 -logfile $screenlog");
++		run_checked ("makeblastdb -in $target_name_random -hash_index -dbtype nucl -blastdb_version 4 -logfile $screenlog");
+ 		#-max_hsps 1(nucleotide,RNA,including _gene RNA and -1/-2_coding tRNA)
+-		system ("blastn -task blastn -query $reference1_random -db $target_name_random -outfmt 6 -max_hsps 1 -max_target_seqs 1 -out $blast_reference1_random");# -evalue 0.001 or 0.01
++		run_checked ("blastn -task blastn -query $reference1_random -db $target_name_random -outfmt 6 -max_hsps 1 -max_target_seqs 1 -out $blast_reference1_random");# -evalue 0.001 or 0.01
+ 		#-max_hsps 1(nucleotide,PCG,including _gene PCG)
+-		system ("blastn -task blastn -query $reference2_random -db $target_name_random -outfmt 6 -max_hsps 1 -max_target_seqs 1 -out $blast_reference2_random");# -evalue 0.001 or 0.01 -perc_identity 50?
++		run_checked ("blastn -task blastn -query $reference2_random -db $target_name_random -outfmt 6 -max_hsps 1 -max_target_seqs 1 -out $blast_reference2_random");# -evalue 0.001 or 0.01 -perc_identity 50?
+ 		#system ("tblastx -query $reference2_random -db $target_name_random -outfmt 6 -max_hsps 1 -max_target_seqs 1 -qcov_hsp_perc 50 -out $blast_reference2_random");# -evalue 0.001 or 0.01
+ 		#-max_hsps 1(amino acid,no intron PCG,including _CDS_aa PCG)
+-		system ("tblastn -task tblastn -query $reference3_random -db $target_name_random -outfmt 6 -max_hsps 1 -max_target_seqs 1 -out $blast_reference3_random");# -evalue 0.001 or 0.01 -max_intron_length 1000?
++		run_checked ("tblastn -task tblastn -query $reference3_random -db $target_name_random -outfmt 6 -max_hsps 1 -max_target_seqs 1 -out $blast_reference3_random");# -evalue 0.001 or 0.01 -max_intron_length 1000?
+ 		#-max_hsps 1(amino acid,intron PCG,including -1/-2/-3_coding_aa PCG)
+-		system ("tblastn -task tblastn -query $reference4_random -db $target_name_random -outfmt 6 -max_hsps 1 -max_target_seqs 1 -out $blast_reference4_random");# -evalue 0.001 or 0.01 -qcov_hsp_perc 20?
++		run_checked ("tblastn -task tblastn -query $reference4_random -db $target_name_random -outfmt 6 -max_hsps 1 -max_target_seqs 1 -out $blast_reference4_random");# -evalue 0.001 or 0.01 -qcov_hsp_perc 20?
+ 		#IRb and IRa
+-		system ("makeblastdb -in $IR_temp_random -hash_index -dbtype nucl -blastdb_version 4 -logfile $screenlog");
+-		system ("blastn -task blastn -query $IR_temp_random -db $IR_temp_random -outfmt 6 -perc_identity 99 -out $blast_IR_temp_random");
++		run_checked ("makeblastdb -in $IR_temp_random -hash_index -dbtype nucl -blastdb_version 4 -logfile $screenlog");
++		run_checked ("blastn -task blastn -query $IR_temp_random -db $IR_temp_random -outfmt 6 -perc_identity 99 -out $blast_IR_temp_random");
+ 	}
+ 
+ 
+@@ -1658,7 +1658,7 @@ while (@sequence_filenames) {
+ 			$gene_remove1{$1}++;
+ 		}
+ 	}
+-	foreach my $key (keys %gene_remove1) {
++	foreach my $key (sort keys %gene_remove1) {
+ 		if (!exists $gene_remain1{$key}) {
+ 			$gene_loss1{$key}=$gene_remove1{$key};
+ 		}
+@@ -1675,7 +1675,7 @@ while (@sequence_filenames) {
+ 			$gene_remove2{$1}++;
+ 		}
+ 	}
+-	foreach my $key (keys %gene_remove2) {
++	foreach my $key (sort keys %gene_remove2) {
+ 		if (!exists $gene_remain2{$key}) {
+ 			$gene_loss2{$key}=$gene_remove2{$key};
+ 		}
+@@ -1698,10 +1698,10 @@ while (@sequence_filenames) {
+ 		}
+ 	}
+ 
+-	foreach my $key (keys %gene_loss1) {
++	foreach my $key (sort keys %gene_loss1) {
+ 		$gene_loss{$key}=$gene_loss1{$key};
+ 	}
+-	foreach my $key (keys %gene_loss2) {
++	foreach my $key (sort keys %gene_loss2) {
+ 		$gene_loss{$key}=$gene_loss2{$key};
+ 	}
+ 
+@@ -1757,9 +1757,9 @@ while (@sequence_filenames) {
+ 	#print Dumper \%hash_temp;
+ 
+ 	my @ref_gene_species;
+-	foreach my $key1 (keys %hash_temp){
++	foreach my $key1 (sort keys %hash_temp){
+ 		my @ref_species;
+-		foreach my $key2 (sort {$hash_temp{$key1}{$b} <=> $hash_temp{$key1}{$a}} keys %{$hash_temp{$key1}}){
++		foreach my $key2 (sort {$hash_temp{$key1}{$b} <=> $hash_temp{$key1}{$a} or $a cmp $b} keys %{$hash_temp{$key1}}){
+ 			push @ref_species,$key2;
+ 		}
+ 		$key1=~ s/_gene/_coding/g;
+@@ -1895,7 +1895,7 @@ while (@sequence_filenames) {
+ 	#print Dumper \%hash_tab;
+ 
+ 	my @gene_coding_CDS;
+-	foreach (keys %hash_gene){
++	foreach (sort keys %hash_gene){
+ 		push @gene_coding_CDS,$_;
+ 	}
+ 	my $tick1=0;
+@@ -1922,7 +1922,7 @@ while (@sequence_filenames) {
+ 				my (@array1,@array2,@array3);
+ 				if (($tick1==1) and ($gene_coding_CDS=~ /clpP/)) {
+ 					my ($start,$end);
+-					foreach my $key (keys %{$hash_tab{$contig_name}{$name}{$gene_coding_CDS}}){
++					foreach my $key (sort keys %{$hash_tab{$contig_name}{$name}{$gene_coding_CDS}}){
+ 						($start,$end)=split (/\s+/,$key);
+ 						push @array1,[$start,$end];
+ 					}
+@@ -1938,7 +1938,7 @@ while (@sequence_filenames) {
+ 				}
+ 				if (($tick2==1) and ($gene_coding_CDS=~ /ycf3/)) {
+ 					my ($start,$end);
+-					foreach my $key (keys %{$hash_tab{$contig_name}{$name}{$gene_coding_CDS}}){
++					foreach my $key (sort keys %{$hash_tab{$contig_name}{$name}{$gene_coding_CDS}}){
+ 						($start,$end)=split (/\s+/,$key);
+ 						push @array2,[$start,$end];
+ 					}
+@@ -1954,7 +1954,7 @@ while (@sequence_filenames) {
+ 				}
+ 				if (($tick3==1) and ($gene_coding_CDS=~ /rps12\+2/)) {
+ 					my ($start,$end);
+-					foreach my $key (keys %{$hash_tab{$contig_name}{$name}{$gene_coding_CDS}}){
++					foreach my $key (sort keys %{$hash_tab{$contig_name}{$name}{$gene_coding_CDS}}){
+ 						($start,$end)=split (/\s+/,$key);
+ 						push @array3,[$start,$end];
+ 					}
+@@ -1969,22 +1969,22 @@ while (@sequence_filenames) {
+ 					}
+ 				}
+ 				if (($tick1==0) and ($gene_coding_CDS=~ /clpP/)) {
+-					foreach my $key (sort {$hash_tab{$contig_name}{$name}{$gene_coding_CDS}{$b} <=> $hash_tab{$contig_name}{$name}{$gene_coding_CDS}{$a}} keys %{$hash_tab{$contig_name}{$name}{$gene_coding_CDS}}){
++					foreach my $key (sort {$hash_tab{$contig_name}{$name}{$gene_coding_CDS}{$b} <=> $hash_tab{$contig_name}{$name}{$gene_coding_CDS}{$a} or $a cmp $b} keys %{$hash_tab{$contig_name}{$name}{$gene_coding_CDS}}){
+ 						push @keys,$key;
+ 					}
+ 				}
+ 				if (($tick2==0) and ($gene_coding_CDS=~ /ycf3/)) {
+-					foreach my $key (sort {$hash_tab{$contig_name}{$name}{$gene_coding_CDS}{$b} <=> $hash_tab{$contig_name}{$name}{$gene_coding_CDS}{$a}} keys %{$hash_tab{$contig_name}{$name}{$gene_coding_CDS}}){
++					foreach my $key (sort {$hash_tab{$contig_name}{$name}{$gene_coding_CDS}{$b} <=> $hash_tab{$contig_name}{$name}{$gene_coding_CDS}{$a} or $a cmp $b} keys %{$hash_tab{$contig_name}{$name}{$gene_coding_CDS}}){
+ 						push @keys,$key;
+ 					}
+ 				}
+ 				if (($tick3==0) and ($gene_coding_CDS=~ /rps12\+2/)) {
+-					foreach my $key (sort {$hash_tab{$contig_name}{$name}{$gene_coding_CDS}{$b} <=> $hash_tab{$contig_name}{$name}{$gene_coding_CDS}{$a}} keys %{$hash_tab{$contig_name}{$name}{$gene_coding_CDS}}){
++					foreach my $key (sort {$hash_tab{$contig_name}{$name}{$gene_coding_CDS}{$b} <=> $hash_tab{$contig_name}{$name}{$gene_coding_CDS}{$a} or $a cmp $b} keys %{$hash_tab{$contig_name}{$name}{$gene_coding_CDS}}){
+ 						push @keys,$key;
+ 					}
+ 				}
+ 				if (($gene_coding_CDS!~ /clpP/) and ($gene_coding_CDS!~ /ycf3/) and ($gene_coding_CDS!~ /rps12\+2/)) {
+-					foreach my $key (sort {$hash_tab{$contig_name}{$name}{$gene_coding_CDS}{$b} <=> $hash_tab{$contig_name}{$name}{$gene_coding_CDS}{$a}} keys %{$hash_tab{$contig_name}{$name}{$gene_coding_CDS}}){
++					foreach my $key (sort {$hash_tab{$contig_name}{$name}{$gene_coding_CDS}{$b} <=> $hash_tab{$contig_name}{$name}{$gene_coding_CDS}{$a} or $a cmp $b} keys %{$hash_tab{$contig_name}{$name}{$gene_coding_CDS}}){
+ 						push @keys,$key;
+ 					}
+ 				}
+@@ -2072,7 +2072,7 @@ while (@sequence_filenames) {
+ 	open (my $logfile,">>","$output_directory/$log.log");
+ 	my $time=&getdate;
+ 	print $logfile "$filename\n";
+-	foreach my $key (keys %gene_loss) {
++	foreach my $key (sort keys %gene_loss) {
+ 		print $logfile "Warning: $key has not been annotated due to low similarity with reference!\n";
+ 	}
+ 	print $out_annotation "LOCUS       $filename  $length_cp bp    DNA     $type PLN $time"."\n";
+@@ -2098,9 +2098,9 @@ while (@sequence_filenames) {
+ 		## no-intron RNA
+ 		############################################################
+ 		if ((keys %{$hash{$name}} == 1)){
+-			foreach my $gene_coding_CDS (keys %{$hash{$name}}){
++			foreach my $gene_coding_CDS (sort keys %{$hash{$name}}){
+ 				my ($start,$end);
+-				foreach my $position (keys %{$hash{$name}{$gene_coding_CDS}}){
++				foreach my $position (sort keys %{$hash{$name}{$gene_coding_CDS}}){
+ 					($start,$end)=(split /\t/,$position)[0,1];
+ 				}
+ 
+@@ -2563,11 +2563,11 @@ while (@sequence_filenames) {
+ 			my (@position1,@position2);
+ 			foreach my $gene_coding_CDS (sort {$b cmp $a} keys %{$hash{$name}}){
+ 				if ($gene_coding_CDS=~ /((.+)_gene)/){
+-					foreach (keys %{$hash{$name}{$1}}){
++					foreach (sort keys %{$hash{$name}{$1}}){
+ 						push @position1,$_."\t".$hash{$name}{$gene_coding_CDS}{$_};
+ 					}
+ 				}elsif($gene_coding_CDS=~ /((.+)_CDS_aa)/){
+-					foreach (keys %{$hash{$name}{$1}}){
++					foreach (sort keys %{$hash{$name}{$1}}){
+ 						push @position2,$_."\t".$hash{$name}{$gene_coding_CDS}{$_};
+ 					}
+ 				}
+@@ -3974,19 +3974,19 @@ while (@sequence_filenames) {
+ 			foreach my $gene_coding_CDS (sort {$b cmp $a} keys %{$hash{$name}}){
+ 				if ($gene_coding_CDS=~ /^((.+)_gene)$/){
+ 					$coding=$2;
+-					foreach (keys %{$hash{$name}{$1}}){
++					foreach (sort keys %{$hash{$name}{$1}}){
+ 						push @position1,$_."\t".$hash{$name}{$gene_coding_CDS}{$_};
+ 					}
+ 				}elsif($gene_coding_CDS=~ /^(((.+)-1)_coding)$/ or $gene_coding_CDS=~ /^(((.+)-1)_coding_aa)$/){
+-					foreach (keys %{$hash{$name}{$1}}){
++					foreach (sort keys %{$hash{$name}{$1}}){
+ 						push @position2,$_."\t".$hash{$name}{$gene_coding_CDS}{$_};
+ 					}
+ 				}elsif($gene_coding_CDS=~ /^(((.+)-2)_coding)$/ or $gene_coding_CDS=~ /^(((.+)-2)_coding_aa)$/){
+-					foreach (keys %{$hash{$name}{$1}}){
++					foreach (sort keys %{$hash{$name}{$1}}){
+ 						push @position3,$_."\t".$hash{$name}{$gene_coding_CDS}{$_};
+ 					}
+ 				}elsif($gene_coding_CDS=~ /^(((.+)-3)_coding)$/ or $gene_coding_CDS=~ /^(((.+)-3)_coding_aa)$/){
+-					foreach (keys %{$hash{$name}{$1}}){
++					foreach (sort keys %{$hash{$name}{$1}}){
+ 						push @position4,$_."\t".$hash{$name}{$gene_coding_CDS}{$_};
+ 					}
+ 				}
+@@ -4010,9 +4010,9 @@ while (@sequence_filenames) {
+ 				if (defined $position2 ne ""){
+ 	    			($start2,$end2,$number2)=(split /\t/,$position2)[0,1,2];
+ 				}elsif(defined $position2 eq ""){# very short exon (-1_coding)
+-					foreach (keys %hash_exon){
++					foreach (sort keys %hash_exon){
+ 						if ($_ eq $coding1){
+-							foreach (sort {$hash_exon{$_}{$b} <=> $hash_exon{$_}{$a}} keys %{$hash_exon{$_}}){
++							foreach (sort {$hash_exon{$_}{$b} <=> $hash_exon{$_}{$a} or $a cmp $b} keys %{$hash_exon{$_}}){
+ 								push @coding1,$_;
+ 							}
+ 							$start2=$start1;
+@@ -4027,9 +4027,9 @@ while (@sequence_filenames) {
+ 				if (defined $position3 ne ""){
+ 					($start3,$end3,$number3)=(split /\t/,$position3)[0,1,2];
+ 				}elsif(defined $position3 eq ""){# very short exon (-2_coding)
+-					foreach (keys %hash_exon){
++					foreach (sort keys %hash_exon){
+ 						if ($_ eq $coding2){
+-							foreach (sort {$hash_exon{$_}{$b} <=> $hash_exon{$_}{$a}} keys %{$hash_exon{$_}}){
++							foreach (sort {$hash_exon{$_}{$b} <=> $hash_exon{$_}{$a} or $a cmp $b} keys %{$hash_exon{$_}}){
+ 								push @coding2,$_;
+ 							}
+ 							$start3=$start1;
+@@ -16170,7 +16170,7 @@ while (@sequence_filenames) {
+ 
+ 	my ($length_ref,$length_seq,%gene_number_seqs);
+ 	$length_ref=keys %gene_number_ref;
+-	foreach my $key1 (keys %gene_number_seq) {
++	foreach my $key1 (sort keys %gene_number_seq) {
+ 		if ($key1=~ /rps12/) {
+ 			$key1=~ s/rps12\+1/rps12/g;
+ 			$key1=~ s/rps12\+2/rps12/g;
+@@ -16182,8 +16182,9 @@ while (@sequence_filenames) {
+ 	$length_seq=keys %gene_number_seqs;
+ 	print $logfile "Total number of genes in the reference plastome(s): $length_ref.\n";
+ 	print $logfile "Total number of genes annotated in the target plastome: $length_seq.\n";
++	die "PGA.pl: no gene annotated in the target plastome\n" if ($length_seq == 0);
+ 	print $logfile "All gene names from the reference plastome(s) that were not annotated in the target plastome:\n";
+-	foreach my $key2 (keys %gene_number_ref) {
++	foreach my $key2 (sort keys %gene_number_ref) {
+ 		if (!exists $gene_number_seqs{$key2}) {
+ 			print $logfile "$key2\t";
+ 		}
+@@ -16209,8 +16210,13 @@ print "\n";
+ ########################################
+ ##subroutines
+ ########################################
++sub run_checked {
++	my $command = shift;
++	system($command) == 0 or die "PGA.pl: command failed (status $?): $command\n";
++}
++
+ sub getdate {
+-	my ($sec,$min,$hour,$day,$mon,$year,$weekday,$yeardate,$savinglightday)=(localtime(time));
++	my ($sec,$min,$hour,$day,$mon,$year,$weekday,$yeardate,$savinglightday)=(defined $ENV{SOURCE_DATE_EPOCH} ? gmtime($ENV{SOURCE_DATE_EPOCH}) : localtime(time));
+ 	my %hash_month=("01"=>"JAN","02"=>"FEB","03"=>"MAR","04"=>"APR","05"=>"MAY","06"=>"JUN","07"=>"JUL","08"=>"AUG","09"=>"SEP","10"=>"OCT","11"=>"NOV","12"=>"DEC");
+ 	$year+=1900;
+ 	$mon=($mon<9)?"0".($mon+1):($mon+1);

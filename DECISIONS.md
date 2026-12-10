@@ -135,6 +135,22 @@ Neither candidate meets "packaged, pinned" as is. Paths forward: package
 one ourselves (a container built from a fixed commit; for Chloë with a
 committed Manifest.toml), or ask the authors for a bioconda recipe.
 
+Packaging (developer, 2026-12-10: GitHub Actions to ghcr.io). Both are
+packaged in [`containers/`](containers/README.md), each from a pinned,
+checksummed source and a patch:
+
+- PGA: the four defects above fixed (fixed temporary prefix, sorted
+  hash iteration, BLAST failures and empty annotations stop the run);
+  5 hash seeds give byte-identical output, 136 genes on NC_000932.1.
+  PGA also annotates genes on random sequence (33 on 20 kb).
+- Chloë: Zenodo 10.5281/zenodo.18194040 (version 0.1.18, MIT, the same
+  code as the GitHub repository), Julia 1.10.14, a committed
+  Manifest.toml; the only run-to-run difference, random feature IDs, is
+  seeded. Byte-identical output at 1 and 4 threads, 131 genes on
+  NC_000932.1 (45 tRNA, 8 rRNA), 12 s.
+
+The choice between them is still open.
+
 ## D06 — Consensus of several assemblers
 
 **Affects:** `ASM` (M1)
