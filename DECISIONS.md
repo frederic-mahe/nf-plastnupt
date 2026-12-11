@@ -528,7 +528,10 @@ its report in `qc/`.
 
 **Affects:** `SRP-14`, `SRP-15`
 **Status:** `resolved` (developer, 2026-12-11) — option 1: a simulated
-Illumina sample in the demo.
+Illumina sample in the demo. With D25, the demo needs a database:
+`make_demo.sh` builds it next to the reads and the `demo` profile points
+`--getorganelle_db` at it, so the demo still runs with no other flag
+(developer, 2026-12-11).
 
 The demo has one ONT sample. Options: (1) add a simulated Illumina
 sample (`wgsim`, seeded, from the same isomers and nuclear background;
