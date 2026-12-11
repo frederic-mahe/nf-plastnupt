@@ -2,8 +2,9 @@
 """One summary row for a sample with a final plastome (RPT-01, D24).
 
   sample_summary.py --sample ID --platform P --plastome FASTA
-                    [--layout T] [--nanoq T] [--classes T] [--junctions T]
-                    [--candidates T] [--isomers T] [--gff T] [--trnascan T]
+                    [--layout T] [--nanoq T] [--classes T] [--depth T]
+                    [--junctions T] [--candidates T] [--isomers T] [--gff T]
+                    [--trnascan T]
                     --out OUT.tsv
 
 Every input but the plastome is optional: a column whose input is not
@@ -11,6 +12,7 @@ given stays empty (short path, IR-less plastome, annotation skipped).
   --layout      the LAY-06 layout table (lengths, IR differences, markers)
   --nanoq       nanoq's report of the filtered reads ("Number of reads:")
   --classes     the final read-class counts (CLS-04)
+  --depth       plastome_depth.py's table (RPT-03): mean, median, minimum
   --junctions   NUPT junctions (NPT-01), rows counted
   --candidates  NUPT candidates (NPT-02), rows counted
   --isomers     isomer counts (ISO-02): IRb + IRa spanning reads per isomer
@@ -27,7 +29,8 @@ COLUMNS = ["sample", "platform", "status", "length", "layout", "lsc", "ir",
            "ssc", "ir_differences", "ir_source", "strand_marker",
            "ssc_marker", "filtered_reads", "plastid_reads",
            "nupt_like_reads", "low_identity_reads", "partial_reads",
-           "unmapped_reads", "nupt_junctions", "nupt_candidates",
+           "unmapped_reads", "mean_depth", "median_depth", "min_depth",
+           "nupt_junctions", "nupt_candidates",
            "isomer_a_spanning", "isomer_b_spanning", "genes", "cds",
            "trnas", "rrnas", "trnascan_trnas"]
 CLASS_COLUMNS = {"plastid": "plastid_reads", "NUPT_like": "nupt_like_reads",
@@ -114,8 +117,8 @@ def main(argv: Optional[list[str]] = None) -> int:
     parser.add_argument("--sample", required=True)
     parser.add_argument("--platform", required=True)
     parser.add_argument("--plastome", required=True)
-    for name in ("layout", "nanoq", "classes", "junctions", "candidates",
-                 "isomers", "gff", "trnascan"):
+    for name in ("layout", "nanoq", "classes", "depth", "junctions",
+                 "candidates", "isomers", "gff", "trnascan"):
         parser.add_argument(f"--{name}")
     parser.add_argument("--out", required=True)
     args = parser.parse_args(argv)
@@ -129,6 +132,8 @@ def main(argv: Optional[list[str]] = None) -> int:
         row.update(from_nanoq(args.nanoq))
     if args.classes:
         row.update(from_classes(args.classes))
+    if args.depth:
+        row.update(table(args.depth)[0])
     if args.junctions:
         row["nupt_junctions"] = rows_in(args.junctions)
     if args.candidates:

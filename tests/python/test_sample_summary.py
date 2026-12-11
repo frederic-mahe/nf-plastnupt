@@ -2,8 +2,9 @@
 D24).
 
   sample_summary.py --sample ID --platform P --plastome FASTA
-                    [--layout T] [--nanoq T] [--classes T] [--junctions T]
-                    [--candidates T] [--isomers T] [--gff T] [--trnascan T]
+                    [--layout T] [--nanoq T] [--classes T] [--depth T]
+                    [--junctions T] [--candidates T] [--isomers T] [--gff T]
+                    [--trnascan T]
                     --out OUT.tsv
   run_summary.py --samples SAMPLES.tsv [--summary T ...] --out OUT.tsv
 """
@@ -17,7 +18,8 @@ COLUMNS = ["sample", "platform", "status", "length", "layout", "lsc", "ir",
            "ssc", "ir_differences", "ir_source", "strand_marker",
            "ssc_marker", "filtered_reads", "plastid_reads",
            "nupt_like_reads", "low_identity_reads", "partial_reads",
-           "unmapped_reads", "nupt_junctions", "nupt_candidates",
+           "unmapped_reads", "mean_depth", "median_depth", "min_depth",
+           "nupt_junctions", "nupt_candidates",
            "isomer_a_spanning", "isomer_b_spanning", "genes", "cds",
            "trnas", "rrnas", "trnascan_trnas"]
 
@@ -36,6 +38,7 @@ JUNCTIONS = ("read\tside\tbreakpoint\tstrand\tflank_length\tidentity\tin_ir\t"
              "r2\tright\t8\t-\t800\t0.96\tyes\t8\t\n")
 CANDIDATES = ("id\tbreakpoint\tstrand\tside\treads\tflank_length\tflank_depth"
               "\tin_ir\nNUPT_0001\t5\t+\tleft\t1\t900\t\tno\n")
+DEPTH = "mean_depth\tmedian_depth\tmin_depth\n41.7\t40\t3\n"
 ISOMERS = "isomer\tirb_spanning\tira_spanning\nA\t4\t1\nB\t1\t3\n"
 GFF = ("##gff-version 3\n"
        "S\t.\tgene\t1\t4\t.\t+\t.\tID=g1;gene=psbA\n"
@@ -77,7 +80,7 @@ def summary(tmp_path: Path, **inputs: str) -> dict[str, str]:
 
 def test_rpt01a_every_column_from_a_long_path_sample(tmp_path: Path) -> None:
     row = summary(tmp_path, layout=LAYOUT, nanoq=NANOQ, classes=CLASSES,
-                  junctions=JUNCTIONS, candidates=CANDIDATES,
+                  depth=DEPTH, junctions=JUNCTIONS, candidates=CANDIDATES,
                   isomers=ISOMERS, gff=GFF, trnascan=TRNASCAN)
     assert row == {
         "sample": "S", "platform": "ont", "status": "ok", "length": "12",
@@ -87,6 +90,7 @@ def test_rpt01a_every_column_from_a_long_path_sample(tmp_path: Path) -> None:
         "filtered_reads": "1234", "plastid_reads": "50",
         "nupt_like_reads": "4", "low_identity_reads": "3",
         "partial_reads": "2", "unmapped_reads": "1",
+        "mean_depth": "41.7", "median_depth": "40", "min_depth": "3",
         "nupt_junctions": "2", "nupt_candidates": "1",
         "isomer_a_spanning": "5", "isomer_b_spanning": "4",
         "genes": "4", "cds": "2", "trnas": "1", "rrnas": "1",
