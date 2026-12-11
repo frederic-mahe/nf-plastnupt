@@ -367,7 +367,7 @@ accepted 2026-12-11 with D22–D24 resolved (D24 added the depth, RPT-03).
 | RPT-03 | **Depth** (long path, D24). `bin/plastome_depth.py` computes the per-base depth of the final plastome from the final mapping (CLS-01) of the reads classified `plastid` (CLS-04): only the hits on the read's isomer count (D21), positions are folded from the doubled plastome, a position on isomer B is moved to isomer A (mirrored inside the SSC), and a read counts at most once per position. It reports the mean (one decimal), the median (the lower middle value) and the minimum over every plastome position; they are the summary's `mean_depth`, `median_depth` and `min_depth` columns (RPT-01), empty for a short-path sample. |
 | RPT-02 | **Run summary.** `bin/run_summary.py` gathers the sample rows, sorted by sample, into `<outdir>/pipeline_info/summary.tsv`; a samplesheet sample without a sample summary (a failed sample, ASM-03, RCR-05) gets a row with status `failed`, its platform, and the other columns empty. The same inputs give the same bytes. |
 
-## 16. M3 — Illumina path (draft, 2026-12-11)
+## 16. M3 — Illumina path (accepted 2026-12-11)
 
 An `illumina` sample (one short-read row; a long+short sample stays on
 the long path, POL-04) takes the short path: read statistics →
