@@ -16,10 +16,17 @@
 
 bats_require_minimum_version 1.5.0
 
-# The badread version make_demo.sh pins, and whether it is installed.
+# The badread version make_demo.sh pins, and whether it is installed;
+# with the Illumina sample (SRP-14, patch 15), the pinned wgsim and
+# GetOrganelle too.
 pinned_badread() {
     local -r pinned="$(sed -nE 's/^readonly BADREAD_VERSION="(.*)"$/\1/p' "${DEMO}/make_demo.sh")"
-    command -v badread > /dev/null 2>&1 && [[ "$(badread --version 2>&1)" == *"${pinned}"* ]]
+    local -r wgsim_pin="$(sed -nE 's/^readonly WGSIM_VERSION="(.*)"$/\1/p' "${DEMO}/make_demo.sh")"
+    local -r getorganelle_pin="$(sed -nE 's/^readonly GETORGANELLE_VERSION="(.*)"$/\1/p' "${DEMO}/make_demo.sh")"
+    command -v badread > /dev/null 2>&1 && [[ "$(badread --version 2>&1)" == *"${pinned}"* ]] \
+        && command -v wgsim > /dev/null 2>&1 && [[ "$(wgsim 2>&1)" == *"Version: ${wgsim_pin}"* ]] \
+        && command -v get_organelle_config.py > /dev/null 2>&1 \
+        && [[ "$(get_organelle_config.py --version 2>&1)" == *"${getorganelle_pin}"* ]]
 }
 
 setup_file() {
@@ -80,13 +87,15 @@ plastome() {
     [ "$(plastome | wc -c)" -eq 154478 ]
 }
 
-@test "DEM-02c the samplesheet is valid and names one ONT sample" {
+@test "DEM-02c the samplesheet is valid and names the ONT sample and the Illumina sample (SRP-14)" {
     needs_reads
     run python3 "${REPO_ROOT}/bin/parse_samplesheet.py" "${BUILT}/samplesheet.csv"
     [ "${status}" -eq 0 ] || { echo "${output}"; return 1; }
-    [ "${#lines[@]}" -eq 2 ]
+    [ "${#lines[@]}" -eq 3 ]
     [[ "${lines[1]}" == "thaliana_demo"$'\t'*$'\t'"ont"$'\t'*"/built/ont_reads.fastq.gz"* ]] \
         || { echo "${lines[1]}"; return 1; }
+    [[ "${lines[2]}" == "thaliana_demo_illumina"$'\t'*$'\t'"illumina"$'\t'*"/built/illumina_R1.fastq.gz"$'\t'*"/built/illumina_R2.fastq.gz"* ]] \
+        || { echo "${lines[2]}"; return 1; }
 }
 
 @test "DEM-02d the reads come only from the two isomers and the synthetic background" {
