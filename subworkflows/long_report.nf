@@ -18,6 +18,7 @@ include { MAKE_ISOMERS                              } from '../modules/make_isom
 include { SEQKIT_ISOMER_READS                       } from '../modules/seqkit_isomer_reads'
 include { MINIMAP2_ALIGN as MINIMAP2_ISOMERS        } from '../modules/minimap2_align'
 include { COUNT_ISOMERS                             } from '../modules/count_isomers'
+include { PLASTOME_DEPTH                            } from '../modules/plastome_depth'
 include { classification_target                     } from '../modules/local/classification'
 
 workflow LONG_REPORT {
@@ -46,6 +47,12 @@ workflow LONG_REPORT {
         .join(stats)
         .map { id, meta, paf, file -> [meta, paf, file] }, 'final')
     def classes = CLASSIFY_FINAL.out.classes.map { meta, table, ids -> [meta.id, meta, table, ids] }
+
+    // ---- depth of the final plastome (RPT-03) ---------------------------------
+    PLASTOME_DEPTH(classes
+        .join(final_paf)
+        .join(layout)
+        .map { id, meta, table, ids, paf, lay -> [meta, paf, table, lay] })
 
     // ---- NUPT report (NPT-01..NPT-04) -----------------------------------------
     EXTRACT_FLANKS(classes
@@ -95,6 +102,7 @@ workflow LONG_REPORT {
 
     emit:
     // For the sample summary (RPT-01), keyed by sample id.
+    depth         = PLASTOME_DEPTH.out.depth.map { meta, table -> [meta.id, table] }
     class_counts  = CLASSIFY_FINAL.out.counts.map { f -> [f.name - ~/\.read_class_counts\.tsv$/, f] }
     nupt_report   = NUPT_JUNCTIONS.out.report.map { meta, junctions, candidates -> [meta.id, [junctions, candidates]] }
     isomer_counts = COUNT_ISOMERS.out.counts.map { meta, counts, reads -> [meta.id, counts] }
@@ -104,5 +112,5 @@ workflow LONG_REPORT {
         .mix(MINIMAP2_FLANKS.out.versions, FLANK_DEPTH.out.versions)
         .mix(NUPT_JUNCTIONS.out.versions, MAKE_ISOMERS.out.versions)
         .mix(SEQKIT_ISOMER_READS.out.versions, MINIMAP2_ISOMERS.out.versions)
-        .mix(COUNT_ISOMERS.out.versions)
+        .mix(COUNT_ISOMERS.out.versions, PLASTOME_DEPTH.out.versions)
 }

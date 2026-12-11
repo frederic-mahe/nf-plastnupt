@@ -19,7 +19,8 @@ process SAMPLE_SUMMARY {
     input:
     tuple val(meta), path(plastome, stageAs: 'in/plastome/*'),
           path(layout, stageAs: 'in/layout/*'), path(nanoq, stageAs: 'in/nanoq/*'),
-          path(classes, stageAs: 'in/classes/*'), path(junctions, stageAs: 'in/junctions/*'),
+          path(classes, stageAs: 'in/classes/*'), path(depth, stageAs: 'in/depth/*'),
+          path(junctions, stageAs: 'in/junctions/*'),
           path(candidates, stageAs: 'in/candidates/*'), path(isomers, stageAs: 'in/isomers/*'),
           path(gff, stageAs: 'in/gff/*'), path(trnascan, stageAs: 'in/trnascan/*')
 
@@ -31,7 +32,7 @@ process SAMPLE_SUMMARY {
     """
     sample_summary.py --sample ${meta.id} --platform ${meta.platform} --plastome ${plastome} \\
         ${layout ? "--layout ${layout}" : ''} ${nanoq ? "--nanoq ${nanoq}" : ''} \\
-        ${classes ? "--classes ${classes}" : ''} ${junctions ? "--junctions ${junctions}" : ''} \\
+        ${classes ? "--classes ${classes}" : ''} ${depth ? "--depth ${depth}" : ''} ${junctions ? "--junctions ${junctions}" : ''} \\
         ${candidates ? "--candidates ${candidates}" : ''} ${isomers ? "--isomers ${isomers}" : ''} \\
         ${gff ? "--gff ${gff}" : ''} ${trnascan ? "--trnascan ${trnascan}" : ''} \\
         --out ${meta.id}.summary.tsv
@@ -42,7 +43,7 @@ process SAMPLE_SUMMARY {
     """
     sample_summary.py --sample ${meta.id} --platform ${meta.platform} --plastome ${plastome} \\
         ${layout ? "--layout ${layout}" : ''} ${nanoq ? "--nanoq ${nanoq}" : ''} \\
-        ${classes ? "--classes ${classes}" : ''} ${junctions ? "--junctions ${junctions}" : ''} \\
+        ${classes ? "--classes ${classes}" : ''} ${depth ? "--depth ${depth}" : ''} ${junctions ? "--junctions ${junctions}" : ''} \\
         ${candidates ? "--candidates ${candidates}" : ''} ${isomers ? "--isomers ${isomers}" : ''} \\
         ${gff ? "--gff ${gff}" : ''} ${trnascan ? "--trnascan ${trnascan}" : ''} \\
         --out ${meta.id}.summary.tsv

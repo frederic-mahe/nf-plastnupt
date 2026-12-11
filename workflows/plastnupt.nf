@@ -82,13 +82,14 @@ workflow PLASTNUPT {
         .join(LONG_ORIENT.out.layout, remainder: true)
         .join(LONG_DRAFT.out.stats, remainder: true)
         .join(LONG_REPORT.out.class_counts, remainder: true)
+        .join(LONG_REPORT.out.depth, remainder: true)
         .join(LONG_REPORT.out.nupt_report, remainder: true)
         .join(LONG_REPORT.out.isomer_counts, remainder: true)
         .join(chloe_gff, remainder: true)
         .join(trnascan, remainder: true)
         .filter { row -> row[1] != null }
-        .map { id, meta, fasta, layout, stats, counts, nupt, isomers, gff, trnas ->
-            [meta, fasta, layout ?: [], stats ?: [], counts ?: [],
+        .map { id, meta, fasta, layout, stats, counts, depth, nupt, isomers, gff, trnas ->
+            [meta, fasta, layout ?: [], stats ?: [], counts ?: [], depth ?: [],
              nupt ? nupt[0] : [], nupt ? nupt[1] : [], isomers ?: [], gff ?: [], trnas ?: []]
         })
     RUN_SUMMARY(samples

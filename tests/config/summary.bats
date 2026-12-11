@@ -111,3 +111,26 @@ cell() {
     run cut -f 1,2,3 "${BATS_TEST_TMPDIR}/out/pipeline_info/summary.tsv"
     [ "${output}" = "$(printf 'sample\tplatform\tstatus\nont_s\tont\tfailed')" ] || { echo "${output}"; return 1; }
 }
+
+# ------------------------------------------------------------------ RPT-03
+
+@test "RPT-03a a long-path sample's depth comes from its final mapping" {
+    shared_ok
+    run script_in PLASTOME_DEPTH ont_s "${SHARED}"
+    [ "${status}" -eq 0 ] || { echo "${output}"; return 1; }
+    [[ "${output}" =~ plastome_depth\.py\ --paf\ ont_s\.classify_final\.paf\ --classes\ ont_s\.read_classes\.tsv\ --layout\ [^\ ]+\ --out\ ont_s\.depth\.tsv ]] \
+        || { echo "${output}"; return 1; }
+    run script_in SAMPLE_SUMMARY ont_s "${SHARED}"
+    [[ "${output}" == *"--depth "* ]] || { echo "${output}"; return 1; }
+    [ -n "$(cell ont_s mean_depth "${SHARED}/out")" ]
+    [ -n "$(cell ont_s min_depth "${SHARED}/out")" ]
+}
+
+@test "RPT-03b a short-path sample has no depth" {
+    shared_ok
+    run task_script PLASTOME_DEPTH ill_s "${SHARED}"
+    [ -z "${output}" ] || { echo "${output}"; return 1; }
+    run script_in SAMPLE_SUMMARY ill_s "${SHARED}"
+    [[ "${output}" != *"--depth "* ]] || { echo "${output}"; return 1; }
+    [ -z "$(cell ill_s mean_depth "${SHARED}/out")" ]
+}
