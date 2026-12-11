@@ -189,3 +189,19 @@ ids_of() {
     diff <(cd "${OUT}" && find annotation -type f | LC_ALL=C sort) \
          <(cd "${out2}" && find annotation -type f | LC_ALL=C sort)
 }
+
+# ------------------------------------------------------------------ SRP-14
+
+@test "SRP-14e the Illumina sample's layout is within 1 % of NC_000932.1's" {
+    local -r ill="${RUN1}/demo_results/thaliana_demo_illumina"
+    [ -s "${ill}/thaliana_demo_illumina.plastome.fa" ]
+    run awk -F'\t' 'NR == 2 {
+        ok = ($3 > 84170 * 0.99 && $3 < 84170 * 1.01) && ($4 > 26264 * 0.99 && $4 < 26264 * 1.01) \
+             && ($5 > 17780 * 0.99 && $5 < 17780 * 1.01)
+        print $3, $4, $5; exit !ok }' "${ill}/layout/thaliana_demo_illumina.layout.tsv"
+    [ "${status}" -eq 0 ] || { echo "LSC IR SSC: ${output}"; return 1; }
+    run awk -F'\t' 'NR == 1 { for (i = 1; i <= NF; i++) c[$i] = i; next }
+                    $1 == "thaliana_demo_illumina" { print $c["status"], $c["mean_depth"] }' \
+        "${RUN1}/demo_results/pipeline_info/summary.tsv"
+    [[ "${output}" == "ok "[0-9]* ]] || { echo "${output}"; return 1; }
+}

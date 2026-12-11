@@ -19,3 +19,7 @@ demo_results/
 
 # the demo reads: built by assets/demo/make_demo.sh, not committed (D20)
 assets/demo/ont_reads.fastq.gz
+# the Illumina demo reads and the GetOrganelle database (SRP-14)
+assets/demo/illumina_R1.fastq.gz
+assets/demo/illumina_R2.fastq.gz
+assets/demo/getorganelle_db/

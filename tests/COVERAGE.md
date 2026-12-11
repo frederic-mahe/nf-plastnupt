@@ -229,5 +229,5 @@ test exists.
 | `SRP-11` | **Depth.** RPT-03 runs on SRP-10's mapping and classes: an Illumina sample's summary has ... | `config/summary.bats` | done |
 | `SRP-12` | **Summary** (RPT-01). An Illumina sample's row has the layout, read-class, depth and anno... | `config/summary.bats`, `python/test_sample_summary.py` | done |
 | `SRP-13` | **Outputs.** An Illumina sample publishes `qc/`, `assembly/`, `layout/`, `polish/` (`ir_s... | `config/short_path.bats` | done |
-| `SRP-14` | **Illumina demo sample** (D28). `assets/demo/make_demo.sh` also simulates paired Illumina... | `config/demo.bats`, `config/demo_run.bats` | red |
+| `SRP-14` | **Illumina demo sample** (D28). `assets/demo/make_demo.sh` also simulates paired Illumina... | `config/demo.bats`, `config/demo_run.bats` | done |
 | `SRP-15` | **Determinism** (RPR-06). The short path's tools (GetOrganelle, bwa-mem2, Polypolish, pyp... | `config/thread_pinning.bats` | done |
