@@ -427,8 +427,8 @@ Options:
 ## D22 — Annotation under the conda profile
 
 **Affects:** `ANN-04`
-**Status:** `proposed` (2026-12-10, implemented while the developer was
-away; awaiting review)
+**Status:** `resolved` (developer, 2026-12-11) — accepted as implemented
+(skip with a warning).
 
 Chloë has no conda package (D05): its image is the only pinned way to
 run it. Implemented: under a profile that enables conda and no container
@@ -446,7 +446,8 @@ use (network at run time, slow first run).
 ## D23 — GenBank output built from Chloë's GFF3
 
 **Affects:** `ANN-03`
-**Status:** `proposed` (2026-12-10, implemented; awaiting review)
+**Status:** `resolved` (developer, 2026-12-11) — accepted as implemented
+(run-date LOCUS line; no `/organism`, locus tags or `/translation`).
 
 Chloë's own GenBank (`--gbk`) reports `0 bp` on the LOCUS line, uses
 UUIDs as locus tags and carries no organelle or genetic-code
@@ -463,8 +464,11 @@ both trans-spliced *rps12* copies included. Open points: an `/organism`
 
 ## D24 — Summary columns
 
-**Affects:** `RPT-01`, `RPT-02`
-**Status:** `proposed` (2026-12-10, implemented; awaiting review)
+**Affects:** `RPT-01`, `RPT-02`, `RPT-03`
+**Status:** `resolved` (developer, 2026-12-11) — accepted, with depth
+added now: long path only, from the final mapping (no new alignment),
+as mean, median and minimum (RPT-03); no per-base table published.
+Short-path samples have empty depth columns until M3 (SRP).
 
 The §13 sketch listed lengths, junctions, IR identity, read classes,
 depth, isomer support and NUPT counts. Implemented: the columns of
