@@ -19,6 +19,19 @@ setup() {
     MODULES="${REPO_ROOT}/modules"
 }
 
+# Modules whose tool has no conda package (D05, D22): no environment
+# file, an image pinned by digest instead (patch 9).
+readonly -a NO_CONDA=(chloe_annotate)
+
+no_conda() {
+    local -r name="${1}"
+    local n
+    for n in "${NO_CONDA[@]}" ; do
+        [ "${n}" = "${name}" ] && return 0
+    done
+    return 1
+}
+
 # Module files that define a process.
 module_files() {
     grep -l '^process ' "${MODULES}"/*.nf
@@ -36,6 +49,10 @@ pins() {
     local file name env
     for file in $(module_files) ; do
         name="$(basename "${file}" .nf)"
+        if no_conda "${name}" ; then
+            ! grep -q '^[[:space:]]*conda ' "${file}" || { echo "${name}: conda directive"; return 1; }
+            continue
+        fi
         grep -q "conda \"\${moduleDir}/envs/${name}.yml\"" "${file}" || {
             echo "${name}: no conda \"\${moduleDir}/envs/${name}.yml\""; return 1
         }
@@ -74,6 +91,10 @@ pins() {
         [ "${tag}" != "${image}" ] && [ "${tag}" != "latest" ] || {
             echo "${name}: image '${image}' is not pinned"; return 1
         }
+        if no_conda "${name}" ; then
+            [[ "${image}" =~ @sha256:[0-9a-f]{64}$ ]] || { echo "${name}: '${image}' not pinned by digest"; return 1; }
+            continue
+        fi
         # The first pin is the module's tool; the image tag starts with
         # its version (biocontainers: <version>--<build>).
         pin="$(pins "${MODULES}/envs/${name}.yml" | head -n 1)"
@@ -102,6 +123,20 @@ pins() {
     run pins "${MODULES}/envs/${env}.yml"
     [ "${#lines[@]}" -eq 1 ] || { echo "${env}: ${output}"; return 1; }
     ! grep -qE "${others}" <<< "${output}" || { echo "${env}: ${output}"; return 1; }
+}
+
+@test "ENV-02b the annotator (Chloë, D05) has an image of its own, with no other tool" {
+    local -r dockerfile="${REPO_ROOT}/containers/chloe/Dockerfile"
+    # Its module runs only that image.
+    grep -qF 'ghcr.io/frederic-mahe/nf-plastnupt/chloe:' "${MODULES}/chloe_annotate.nf"
+    # The image is Julia plus Chloë: one base, and apt brings only the
+    # build helpers, removed in the same layer.
+    [ "$(grep -c '^FROM ' "${dockerfile}")" -eq 1 ]
+    grep -q '^FROM julia:' "${dockerfile}"
+    run grep -oE 'apt-get install -y --no-install-recommends [a-z0-9 .+-]+' "${dockerfile}"
+    [ "${output}" = "apt-get install -y --no-install-recommends unzip patch " ] || { echo "${output}"; return 1; }
+    grep -q 'apt-get purge -y unzip patch' "${dockerfile}"
+    run ! grep -qE '(conda|mamba|pip) install' "${dockerfile}"
 }
 
 # ------------------------------------------------------------------ ENV-03

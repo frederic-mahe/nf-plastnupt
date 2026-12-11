@@ -82,3 +82,5 @@ modules/envs/double_sequence.yml	modules/envs/double_sequence.yml	71358921075f13
 modules/envs/rasusa_subsample.yml	modules/envs/rasusa_subsample.yml	71358921075f1361983099dd8853fccdb8229650	copy
 modules/rasusa_subsample.nf	modules/rasusa_subsample.nf	71358921075f1361983099dd8853fccdb8229650	adapted
 modules/diamond_markers.nf	modules/diamond_blastx.nf	71358921075f1361983099dd8853fccdb8229650	adapted
+modules/trnascan_se.nf	modules/trnascan_se.nf	09dc3766ddbb5640f17a1b50aef3605c1b1447d1	adapted
+modules/envs/trnascan_se.yml	modules/envs/trnascan_se.yml	09dc3766ddbb5640f17a1b50aef3605c1b1447d1	copy

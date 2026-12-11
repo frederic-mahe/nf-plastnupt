@@ -141,7 +141,7 @@ translation table 11 (D04).
 
 | ID     | Specification |
 | ------ | ------------- |
-| ENV-01 | Every module that runs an external tool declares its own environment file with exact version pins (`name=X.Y.Z`); no unpinned or range dependency. |
+| ENV-01 | Every module that runs an external tool declares its own environment file with exact version pins (`name=X.Y.Z`); no unpinned or range dependency. A tool with no conda package (Chloë, D05, D22) is the exception: its module has no environment file and declares an image pinned by digest. |
 | ENV-02 | medaka and the annotator (D05) each live in an environment that contains no other assembler/aligner. |
 | ENV-03 | The tool versions installed by CI equal the module pins (drift guard). |
 
@@ -319,7 +319,7 @@ plastome (CLS) → NUPT report (NPT) and isomer support (ISO).
 
 | ID     | Specification |
 | ------ | ------------- |
-| OUT-04 | A long-path sample publishes `qc/`, `assembly/`, `layout/`, `polish/`, `reads/`, `nupt/`, `isomers/` and `<sample>.plastome.fa` under `<outdir>/<sample>/`; a failed sample, what it reached, plus `partial/` (ASM-03). |
+| OUT-04 | A long-path sample publishes `qc/`, `assembly/`, `layout/`, `polish/`, `reads/`, `nupt/`, `isomers/` and `<sample>.plastome.fa` under `<outdir>/<sample>/`, plus `annotation/` and `<sample>.plastome.gbk` when annotated (ANN, M2) and `<sample>.summary.tsv` (RPT-01); a failed sample, what it reached, plus `partial/` (ASM-03). |
 | DEM-06 | On the demo, the layout table's LSC, IR and SSC lengths are each within 1 % of NC_000932.1's, both isomers have spanning reads, and each simulated insertion has a candidate within 100 bp of its two breakpoints (D20). |
 
 
@@ -328,11 +328,7 @@ plastome (CLS) → NUPT report (NPT) and isomer support (ISO).
 Written 2026-12-09 from the design discussion; each family gets its IDs
 when its milestone starts.
 
-- **ANN.** Annotator to choose (D05); tRNAscan-SE `-O` as second
-  opinion; GenBank output.
-- **RPT.** Per-sample summary row (lengths, junctions, IR identity,
-  read classes, depth, isomer support, NUPT counts), gathered per run;
-  every sample gets a row, failed ones included.
+- **ANN**, **RPT**: specified in §15 (M2).
 - **SRP.** Illumina path (GetOrganelle; no NUPT junctions from short
   reads) and long+short samples (short-read polishing).
 - **CUR.** Homopolymer table and resolution (ONT) as nf-mitonumt; frame
@@ -347,3 +343,27 @@ assert (status `n/a` in the coverage table).
 | ID     | Observation |
 | ------ | ----------- |
 | OBS-01 | **No tool of the long-read path is non-deterministic at a fixed seed** (`RPR-06`; 2026-12-10, the demo with the module pins). Three demo runs on 4 CPUs and one on 1 CPU gave byte-identical published files, and identical chopper, rasusa, Flye (`--deterministic`), medaka 2.2.2, minimap2 (sorted PAF) and DIAMOND (sorted table) outputs. Racon 1.5.0, run directly on the demo's draft and polishing reads, gave the same consensus on 4, 4 and 1 threads. Not yet checked: bwa-mem2, Polypolish, pypolca and GetOrganelle (no short-read demo data; `SRP`, M3). |
+
+
+## 15. M2 — annotation and report (accepted 2026-12-11)
+
+Drafted and implemented while the developer was away (2026-12-10);
+accepted 2026-12-11 with D22–D24 resolved (D24 added the depth, RPT-03).
+
+### 15.1 Annotation (`ANN`)
+
+| ID     | Specification |
+| ------ | ------------- |
+| ANN-01 | Chloë (D05) annotates every final plastome (`<sample>.plastome.fa`, either path): `chloe annotate --no-transform -o . <sample>.plastome.fa` (the plastome is already oriented, ORI), from the image `ghcr.io/frederic-mahe/nf-plastnupt/chloe:0.1.18-1` pinned by digest; the GFF3 is published as `<outdir>/<sample>/annotation/chloe/<sample>.chloe.gff`. |
+| ANN-02 | tRNAscan-SE 2 runs in organellar mode (`-O`) on every final plastome, as the second opinion on tRNAs; its table and secondary structures are published in `<outdir>/<sample>/annotation/trnascan/`. |
+| ANN-03 | `bin/gff_to_genbank.py` writes `<outdir>/<sample>/<sample>.plastome.gbk` from the final plastome and Chloë's GFF3 (D23): LOCUS in GenBank's fixed columns (the sample, its length, `DNA`, `circular`, `PLN`, the run's start date in UTC); `DEFINITION  <sample> plastome.`; a `source` feature (`/mol_type="genomic DNA"`, `/organelle="plastid:chloroplast"`); every GFF3 feature of type gene, CDS, tRNA, rRNA, intron and repeat_region (other types left out), the lines sharing a type and an ID being one feature whose parts come in transcript order: joined in ascending order (inside `complement(...)` on the minus strand), or, when trans-spliced (parts on both strands, or not monotonic in transcript order), kept in transcript order with each minus part in `complement(...)` and `/trans_splicing`; a part running past the end of the circle split at the origin. Qualifiers: `/gene` (GFF3 `gene` attribute), `/number` on an intron (`.intron.N`), `/product` on tRNA (`trnH-GUG` → `tRNA-His`, `trnfM-CAU` → `tRNA-fMet`) and rRNA (`rrn16` → `16S ribosomal RNA`, also 23S, 4.5S, 5S), `/transl_table=11` on CDS; a repeat_region gets `/rpt_type="inverted"` (name `IR…`) and `/note` with its name instead of `/gene`. Features sorted by start, end, then the order gene, CDS, tRNA, rRNA, intron, repeat_region; locations wrapped after commas within 79 columns; the sequence in lower case under `ORIGIN`, 60 bases per line. A GFF3 feature on another sequence than the plastome is an error. The same inputs and date give the same bytes. |
+| ANN-04 | `--skip_annotation` (boolean, default false) runs none of ANN-01..03. Under the `conda` profile without a container engine, Chloë cannot run (no conda package, D05): ANN-01 and ANN-03 are skipped with a startup warning naming the Chloë image, the run summary says so, and ANN-02 runs (D22). With no engine at all, Chloë runs from the host's PATH. |
+
+### 15.2 Report (`RPT`)
+
+| ID     | Specification |
+| ------ | ------------- |
+| RPT-01 | **Sample summary** (D24). Every sample that reaches a final plastome gets `<outdir>/<sample>/<sample>.summary.tsv`, one row built by `bin/sample_summary.py` from its published files: sample, platform, status (`ok`), length, layout (`tripartite`, `irless`) and the LSC, IR and SSC lengths, IR differences and IR source (layout table, LAY-06), strand and SSC markers, filtered reads (nanoq's `Number of reads`), the final read classes (CLS-04: plastid, NUPT_like, low_identity, partial, unmapped), the depth (RPT-03), NUPT junctions and candidates (NPT-01, NPT-02), reads spanning an IR copy per isomer (ISO-02: IRb plus IRa spanning reads, for A and for B), distinct gene, CDS, tRNA and rRNA names in Chloë's GFF3 (ANN-01) and tRNAscan-SE hits (ANN-02). A column whose input the sample lacks (short path, IR-less, annotation skipped) is empty. |
+| RPT-03 | **Depth** (long path, D24). `bin/plastome_depth.py` computes the per-base depth of the final plastome from the final mapping (CLS-01) of the reads classified `plastid` (CLS-04): only the hits on the read's isomer count (D21), positions are folded from the doubled plastome, a position on isomer B is moved to isomer A (mirrored inside the SSC), and a read counts at most once per position. It reports the mean (one decimal), the median (the lower middle value) and the minimum over every plastome position; they are the summary's `mean_depth`, `median_depth` and `min_depth` columns (RPT-01), empty for a short-path sample. |
+| RPT-02 | **Run summary.** `bin/run_summary.py` gathers the sample rows, sorted by sample, into `<outdir>/pipeline_info/summary.tsv`; a samplesheet sample without a sample summary (a failed sample, ASM-03, RCR-05) gets a row with status `failed`, its platform, and the other columns empty. The same inputs give the same bytes. |
+

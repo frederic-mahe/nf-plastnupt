@@ -79,7 +79,7 @@ row names the planned file, a `blocked` row its decision.
 | `RPR-02` | **Seed propagation.** Under `-stub-run --seed 42`, the `.command.sh` of every process wrap... | `config/reproducibility.bats` | done |
 | `RPR-03` | Flye runs with `--deterministic` by default; `--flye_deterministic false` removes it. | `config/reproducibility.bats` | done |
 | `RPR-04` | Outputs whose record order depends on the thread count (minimap2 PAF/SAM, DIAMOND tabular)... | `config/reproducibility.bats` | done |
-| `RPR-05` | Two runs of `-profile demo` with the same seed produce byte-identical final plastome FASTA... | `config/demo_run.bats` (M2: the Chloë module; D07) | blocked |
+| `RPR-05` | Two runs of `-profile demo` with the same seed produce byte-identical final plastome FASTA... | `config/demo_run.bats` (RPR-05a; needs NFP_DEMO_ENGINE) | done |
 | `RPR-06` | Tools that remain non-deterministic at fixed seed and threads are listed in `OBS` with the... | `config/thread_pinning.bats` (OBS-01; short-read tools: M3) | done |
 | `RPR-07` | The seed used is written to `pipeline_info/params.json` and to the run summary printed at... | `config/reproducibility.bats` | done |
 | `RPR-08` | `-resume` reruns a task whose command line changed: each module builds its command in an ``... | `config/resume_cache.bats` | done |
@@ -90,7 +90,7 @@ row names the planned file, a `blocked` row its decision.
 | Spec | Behaviour | Test(s) | Status |
 |------|-----------|---------|--------|
 | `ENV-01` | Every module that runs an external tool declares its own environment file with exact versi... | `config/environments.bats` | done |
-| `ENV-02` | medaka and the annotator (D05) each live in an environment that contains no other assemble... | `config/environments.bats` (M2: the Chloë module, D05; medaka is checked) | blocked |
+| `ENV-02` | medaka and the annotator (D05) each live in an environment that contains no other assemble... | `config/environments.bats` (ENV-02a medaka, ENV-02b Chloë) | done |
 | `ENV-03` | The tool versions installed by CI equal the module pins (drift guard). | `config/environments.bats` | done |
 
 
@@ -198,3 +198,15 @@ test exists.
 | Spec | Behaviour | Test(s) | Status |
 |------|-----------|---------|--------|
 | `OBS-01` | **No tool of the long-read path is non-deterministic at a fixed seed** (`RPR-06`; 2026-12-... | — | n/a |
+
+## 15. M2 — annotation and report
+
+| Spec | Behaviour | Test(s) | Status |
+|------|-----------|---------|--------|
+| `ANN-01` | Chloë (D05) annotates every final plastome (`<sample>.plastome.fa`, either path): `chloe a... | `config/annotation.bats` | done |
+| `ANN-02` | tRNAscan-SE 2 runs in organellar mode (`-O`) on every final plastome, as the second opinio... | `config/annotation.bats` | done |
+| `ANN-03` | `bin/gff_to_genbank.py` writes `<outdir>/<sample>/<sample>.plastome.gbk` from the final pl... | `python/test_gff_to_genbank.py`, `config/annotation.bats` | done |
+| `ANN-04` | `--skip_annotation` (boolean, default false) runs none of ANN-01..03. Under a profile that... | `config/annotation.bats` (D22) | done |
+| `RPT-01` | **Sample summary** (D24). Every sample that reaches a final plastome gets `<outdir>/<sampl... | `python/test_sample_summary.py`, `config/summary.bats` | done |
+| `RPT-02` | **Run summary.** `bin/run_summary.py` gathers the sample rows, sorted by sample, into `<ou... | `python/test_run_summary.py`, `config/summary.bats` | done |
+| `RPT-03` | **Depth** (long path, D24). `bin/plastome_depth.py` computes the per-base depth of the fin... | `python/test_plastome_depth.py`, `config/summary.bats` | done |

@@ -19,6 +19,10 @@ include { LONG_ORIENT       } from '../subworkflows/long_orient'
 include { LONG_REPORT       } from '../subworkflows/long_report'
 include { POLISH            } from '../subworkflows/polish'
 include { FINALIZE_PLASTOME } from '../modules/finalize_plastome'
+include { ANNOTATE          } from '../subworkflows/annotate'
+include { SAMPLE_SUMMARY    } from '../modules/sample_summary'
+include { RUN_SUMMARY       } from '../modules/run_summary'
+include { chloe_runs; coerce_bool; genbank_date } from '../modules/local/functions'
 
 workflow PLASTNUPT {
     take:
@@ -58,6 +62,41 @@ workflow PLASTNUPT {
     LONG_REPORT(FINALIZE_PLASTOME.out.plastome.filter { meta, fasta -> meta.path == 'long' },
                 LONG_ORIENT.out.layout, LONG_DRAFT.out.filtered, LONG_DRAFT.out.stats)
 
+    // Annotation of every final plastome, both paths (ANN, M2).
+    def annotation_versions = channel.empty()
+    def chloe_gff = channel.empty()
+    def trnascan = channel.empty()
+    if (!coerce_bool(params.skip_annotation)) {
+        ANNOTATE(FINALIZE_PLASTOME.out.plastome, chloe_runs(), genbank_date())
+        annotation_versions = ANNOTATE.out.versions
+        chloe_gff = ANNOTATE.out.gff.map { meta, gff -> [meta.id, gff] }
+        trnascan = ANNOTATE.out.trnas.map { meta, table, structures -> [meta.id, table] }
+    }
+
+    // Summaries (RPT-01, RPT-02). Every table a sample lacks (short path,
+    // annotation skipped) becomes []: a remainder join fills it with null.
+    // A long-path sample that failed has tables but no plastome: its rows
+    // have no meta and are dropped; the run summary lists it as failed.
+    SAMPLE_SUMMARY(FINALIZE_PLASTOME.out.plastome
+        .map { meta, fasta -> [meta.id, meta, fasta] }
+        .join(LONG_ORIENT.out.layout, remainder: true)
+        .join(LONG_DRAFT.out.stats, remainder: true)
+        .join(LONG_REPORT.out.class_counts, remainder: true)
+        .join(LONG_REPORT.out.depth, remainder: true)
+        .join(LONG_REPORT.out.nupt_report, remainder: true)
+        .join(LONG_REPORT.out.isomer_counts, remainder: true)
+        .join(chloe_gff, remainder: true)
+        .join(trnascan, remainder: true)
+        .filter { row -> row[1] != null }
+        .map { id, meta, fasta, layout, stats, counts, depth, nupt, isomers, gff, trnas ->
+            [meta, fasta, layout ?: [], stats ?: [], counts ?: [], depth ?: [],
+             nupt ? nupt[0] : [], nupt ? nupt[1] : [], isomers ?: [], gff ?: [], trnas ?: []]
+        })
+    RUN_SUMMARY(samples
+            .map { meta, reads, sr_reads -> "${meta.id}\t${meta.platform}\n" }
+            .collectFile(name: 'samples.tsv', sort: true),
+        SAMPLE_SUMMARY.out.summary.map { meta, summary -> summary }.collect().ifEmpty([]))
+
     emit:
     plastome = FINALIZE_PLASTOME.out.plastome
     versions = ASSEMBLE.out.versions
@@ -65,4 +104,6 @@ workflow PLASTNUPT {
         .mix(FINALIZE_PLASTOME.out.versions)
         .mix(LONG_DRAFT.out.versions, LONG_ORIENT.out.versions)
         .mix(LONG_REPORT.out.versions)
+        .mix(annotation_versions)
+        .mix(SAMPLE_SUMMARY.out.versions, RUN_SUMMARY.out.versions)
 }

@@ -94,7 +94,14 @@ readonly -a LONG_STEPS=(
     DIAMOND_MARKERS ORIENT_PLASTOME DOUBLE_FINAL MINIMAP2_CLASSIFY_FINAL
     CLASSIFY_FINAL EXTRACT_FLANKS SEQKIT_EXCLUDE MINIMAP2_FLANKS
     FLANK_DEPTH NUPT_JUNCTIONS MAKE_ISOMERS SEQKIT_ISOMER_READS
-    MINIMAP2_ISOMERS COUNT_ISOMERS
+    MINIMAP2_ISOMERS COUNT_ISOMERS PLASTOME_DEPTH
+)
+
+# Steps every final plastome goes through, both paths (M2, patch 10):
+# annotation (ANN) and the sample summary (RPT-01); RUN_SUMMARY runs once
+# per run (RPT-02).
+readonly -a FINAL_STEPS=(
+    CHLOE_ANNOTATE TRNASCAN_SE GFF_TO_GENBANK SAMPLE_SUMMARY RUN_SUMMARY
 )
 
 # Expected "NAME COUNT" lines for a one-row samplesheet of platform $1.
@@ -122,6 +129,7 @@ expected_for() {
             printf '%s 1\n' "${LONG_STEPS[@]}"
         fi
         echo "FINALIZE_PLASTOME 1"
+        printf '%s 1\n' "${FINAL_STEPS[@]}"
         echo "COLLECT_VERSIONS 1"
     } | LC_ALL=C sort
 }
