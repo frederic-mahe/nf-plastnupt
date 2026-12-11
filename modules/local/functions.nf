@@ -47,7 +47,7 @@ def known_params() {
         'plastid_min_aligned_fraction', 'nupt_min_flank', 'nupt_min_plastid',
         'nupt_cluster_distance', 'iso_min_anchor',
         // annotation (M2)
-        'skip_annotation',
+        'skip_annotation', 'getorganelle_db', 'getorganelle_coverage',
         // per-platform table (conf/platforms.config) and its overrides
         'platforms',
         'mapping_preset', 'plastid_min_identity', 'assemblers', 'polisher',
@@ -304,4 +304,24 @@ def chloe_runs() {
 
 def chloe_image() {
     'ghcr.io/frederic-mahe/nf-plastnupt/chloe:0.1.18-1'
+}
+
+// Startup errors about --getorganelle_db (SRP-04, D25): required as soon as
+// a sample takes the short path (its platform entry's path), and then a
+// directory holding SeedDatabase and LabelDatabase. rows: the parsed
+// samplesheet; platforms: params.platforms.
+def getorganelle_db_errors(db, rows, platforms) {
+    def short_samples = rows.findAll { row ->
+        platforms instanceof Map && platforms[row.platform] instanceof Map
+            && platforms[row.platform].path == 'short'
+    }*.sample
+    if (!short_samples)
+        return []
+    if (no_value(db))
+        return ["  - 'getorganelle_db' is required: sample(s) ${short_samples.join(', ')} take the short path (GetOrganelle)."]
+    def dir = file("${db}")
+    if (!dir.isDirectory())
+        return ["  - 'getorganelle_db' directory not found: '${db}'."]
+    def missing = ['SeedDatabase', 'LabelDatabase'].findAll { !file("${dir}/${it}").isDirectory() }
+    missing ? ["  - 'getorganelle_db' ('${db}') lacks ${missing.join(' and ')} (build it with get_organelle_config.py -a embplant_pt)."] : []
 }
