@@ -12,7 +12,6 @@ include { nearest_param          } from './modules/local/functions'
 include { platform_keys          } from './modules/local/functions'
 include { implemented_assemblers } from './modules/local/functions'
 include { implemented_polishers  } from './modules/local/functions'
-include { implemented_consensus  } from './modules/local/functions'
 include { mapping_presets        } from './modules/local/functions'
 include { split_list             } from './modules/local/functions'
 include { valid_identity         } from './modules/local/functions'
@@ -215,7 +214,7 @@ def runSummary(List samples, Map platforms) {
     samples.collect { s -> s.platform }.unique().each { name ->
         def p = platforms[name]
         rows["platform ${name}"] = "preset ${p.mapping_preset}, min identity ${p.plastid_min_identity}, " +
-                                   "assemblers ${p.assemblers.join(',')} -> ${p.consensus}, polisher ${p.polisher}"
+                                   "assemblers ${p.assemblers.join(',')}, polisher ${p.polisher}"
     }
     def width = rows.keySet()*.length().max()
     def body = rows.collect { key, value -> "  ${key.padRight(width)} : ${value}" }.join('\n')
@@ -326,8 +325,6 @@ def validateParams() {
                 errors << "  - platform '${name}' in conf/platforms.config names unknown assembler(s) ${unknown.join(', ')} (valid: ${implemented_assemblers().join(', ')})."
             if (entry.polisher != null && !(entry.polisher in implemented_polishers()))
                 errors << "  - platform '${name}' in conf/platforms.config names unknown polisher '${entry.polisher}'."
-            if (entry.consensus != null && !(entry.consensus in implemented_consensus()))
-                errors << "  - platform '${name}' in conf/platforms.config names unknown consensus '${entry.consensus}'."
             if (entry.path != null && !(entry.path in implemented_paths()))
                 errors << "  - platform '${name}' in conf/platforms.config names unknown path '${entry.path}' (valid: ${implemented_paths().join(', ')})."
             if (entry.filter != null && !(entry.filter in implemented_filters()))

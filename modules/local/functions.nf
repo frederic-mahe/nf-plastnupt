@@ -101,8 +101,8 @@ def valid_memory(v) {
 
 // Keys every entry of params.platforms must carry (PLT-01, PLT-05).
 def platform_keys() {
-    ['mapping_preset', 'plastid_min_identity', 'assemblers', 'consensus',
-     'polisher', 'read_type_args', 'path', 'filter']
+    ['mapping_preset', 'plastid_min_identity', 'assemblers', 'polisher',
+     'read_type_args', 'path', 'filter']
 }
 
 // Values of the `path` and `filter` keys (PLT-05).
@@ -123,10 +123,6 @@ def implemented_assemblers() {
 
 def implemented_polishers() {
     ['medaka', 'none', 'polypolish_pypolca', 'racon']
-}
-
-def implemented_consensus() {
-    ['first', 'select']
 }
 
 // minimap2 presets accepted by --mapping_preset.
@@ -327,5 +323,11 @@ def getorganelle_db_errors(db, rows, platforms) {
         ['embplant_pt', 'embplant_mt'].findAll { !file("${dir}/${sub}/${it}.fasta").isFile() }
             .collect { "${sub}/${it}.fasta".toString() }
     }
-    missing ? ["  - 'getorganelle_db' ('${db}') lacks ${missing.join(', ')} (build it with get_organelle_config.py -a embplant_pt,embplant_mt)."] : []
+    if (missing)
+        return ["  - 'getorganelle_db' ('${db}') lacks ${missing.join(', ')} (build it with get_organelle_config.py -a embplant_pt,embplant_mt)."]
+    // BLAST version 5 files, which GetOrganelle's BLAST 2.5.0 cannot read.
+    def v5 = file("${dir}/LabelDatabase").listFiles()
+        .findAll { f -> f.name.endsWith('.ndb') || f.name.endsWith('.njs') }
+        *.name.sort().collect { "LabelDatabase/${it}".toString() }
+    v5 ? ["  - 'getorganelle_db' ('${db}') holds BLAST version 5 files (${v5.join(', ')}), which GetOrganelle's BLAST 2.5.0 cannot read: rebuild it with GetOrganelle 1.7.7.1's own get_organelle_config.py (README, GetOrganelle database)."] : []
 }

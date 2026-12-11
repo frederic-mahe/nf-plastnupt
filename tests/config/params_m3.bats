@@ -130,3 +130,17 @@ EOF
         no_process_ran
     done
 }
+
+@test "SRP-04f a database written by a newer BLAST (version 5 files) is rejected at startup" {
+    # shellcheck disable=SC2034  # read by nf_run (tests/lib/pipeline.bash)
+    DEFAULT_DB_ARGS=()
+    illumina_args
+    cp -r "${FIXTURES}/getorganelle_db" "${BATS_TEST_TMPDIR}/v5"
+    touch "${BATS_TEST_TMPDIR}/v5/LabelDatabase/embplant_pt.ndb" \
+          "${BATS_TEST_TMPDIR}/v5/LabelDatabase/embplant_pt.njs"
+    nf_run "${ILLUMINA_ARGS[@]}" --getorganelle_db "${BATS_TEST_TMPDIR}/v5"
+    [ "${status}" -ne 0 ]
+    [[ "${output}" == *"'getorganelle_db' ('${BATS_TEST_TMPDIR}/v5') holds BLAST version 5 files (LabelDatabase/embplant_pt.ndb, LabelDatabase/embplant_pt.njs), which GetOrganelle's BLAST 2.5.0 cannot read: rebuild it with GetOrganelle 1.7.7.1's own get_organelle_config.py"* ]] \
+        || { echo "${output}"; return 1; }
+    no_process_ran
+}

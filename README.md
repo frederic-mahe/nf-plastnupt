@@ -128,8 +128,9 @@ from run to run while its sequences do not).
 Illumina samples are assembled by GetOrganelle 1.7.7.1, which needs its
 plastid and mitochondrial databases (the latter to flag mitochondrial
 contigs). Build them once, with the GetOrganelle the pipeline runs (a
-database built by another version, or another BLAST, may be unreadable),
-and pass the directory with `--getorganelle_db`:
+database built by another version, or another BLAST, may be unreadable;
+the run stops at startup on one written by a BLAST newer than
+GetOrganelle's 2.5.0), and pass the directory with `--getorganelle_db`:
 
 ```bash
 # with the pipeline's image
