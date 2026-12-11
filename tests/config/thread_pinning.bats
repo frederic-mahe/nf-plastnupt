@@ -4,7 +4,8 @@
 #        are listed in OBS (SPECIFICATIONS.md) with the evidence, and the
 #        README says how their thread count is pinned. OBS-01 records the
 #        check of the long-read path (the demo, 2026-12-10): none found;
-#        the short-read tools are not checked yet (M3).
+#        OBS-02 records the check of the short-read path (2026-12-11,
+#        SRP-15).
 
 bats_require_minimum_version 1.5.0
 
