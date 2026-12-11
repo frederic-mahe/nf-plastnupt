@@ -345,10 +345,10 @@ assert (status `n/a` in the coverage table).
 | OBS-01 | **No tool of the long-read path is non-deterministic at a fixed seed** (`RPR-06`; 2026-12-10, the demo with the module pins). Three demo runs on 4 CPUs and one on 1 CPU gave byte-identical published files, and identical chopper, rasusa, Flye (`--deterministic`), medaka 2.2.2, minimap2 (sorted PAF) and DIAMOND (sorted table) outputs. Racon 1.5.0, run directly on the demo's draft and polishing reads, gave the same consensus on 4, 4 and 1 threads. Not yet checked: bwa-mem2, Polypolish, pypolca and GetOrganelle (no short-read demo data; `SRP`, M3). |
 
 
-## 15. M2 — annotation and report (draft, 2026-12-10)
+## 15. M2 — annotation and report (accepted 2026-12-11)
 
-Drafted and implemented while the developer was away (2026-12-10); the
-choices made without them are D22–D24, awaiting review.
+Drafted and implemented while the developer was away (2026-12-10);
+accepted 2026-12-11 with D22–D24 resolved (D24 added the depth, RPT-03).
 
 ### 15.1 Annotation (`ANN`)
 
