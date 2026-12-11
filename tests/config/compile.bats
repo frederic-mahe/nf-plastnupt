@@ -52,7 +52,7 @@ setup() {
     cd "${BATS_TEST_TMPDIR}" || return 1
     NXF_SYNTAX_PARSER=v2 run nextflow run "${REPO_ROOT}/main.nf" \
         -ansi-log false -stub-run -work-dir "${BATS_TEST_TMPDIR}/work" \
-        --input "${SHEETS}/all_platforms.csv" \
+        --input "${SHEETS}/all_platforms.csv" "${DEFAULT_DB_ARGS[@]}" \
         --outdir "${BATS_TEST_TMPDIR}/out"
     [ "${status}" -eq 0 ]
 }

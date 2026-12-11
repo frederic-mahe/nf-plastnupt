@@ -34,7 +34,7 @@ setup_file() {
         (cd "${SHARED}" && nextflow run "${REPO_ROOT}/main.nf" -ansi-log false \
             -stub-run -work-dir "${SHARED}/work" \
             --input "${SHEETS}/all_platforms.csv" --outdir "${SHARED}/out" \
-            --seed 42 \
+            "${DEFAULT_DB_ARGS[@]}" --seed 42 \
             > "${SHARED}/log" 2>&1 ; echo $? > "${SHARED}/status")
     fi
 }
