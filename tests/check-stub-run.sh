@@ -189,6 +189,7 @@ echo
 echo "===== layer 3: four platforms + a long+short pair, no tools installed ====="
 status=0
 run_stub platforms --input "${REPO_ROOT}/tests/fixtures/samplesheets/all_platforms.csv" \
+    --getorganelle_db "${REPO_ROOT}/tests/fixtures/getorganelle_db" \
     --outdir "${sandbox}/platforms/out" || status=$?
 check_run platforms "${status}"
 check_published "${sandbox}/platforms/out" \

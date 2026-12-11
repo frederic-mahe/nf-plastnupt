@@ -11,6 +11,11 @@ REPO_ROOT="$(cd "${BATS_TEST_DIRNAME}/../.." && pwd)"
 FIXTURES="${REPO_ROOT}/tests/fixtures"
 SHEETS="${FIXTURES}/samplesheets"
 
+# GetOrganelle's database is required as soon as a sample takes the short
+# path (SRP-04, D25): every run gets the placeholder of tests/fixtures/
+# (test patch 12). A test about its absence sets DEFAULT_DB_ARGS=().
+DEFAULT_DB_ARGS=(--getorganelle_db "${FIXTURES}/getorganelle_db")
+
 # No "is there a newer Nextflow?" request on every run: it slows the suite
 # down and fails outright on a machine without network access.
 export NXF_DISABLE_CHECK_LATEST=true
@@ -32,6 +37,7 @@ nf_run() {
     run nextflow run "${REPO_ROOT}/main.nf" \
         -ansi-log false \
         -work-dir "${BATS_TEST_TMPDIR}/work" \
+        "${DEFAULT_DB_ARGS[@]}" \
         "$@"
 }
 
@@ -111,7 +117,8 @@ shared_stub_run() {
     shift
     mkdir -p "${run}"
     (cd "${run}" && nextflow run "${REPO_ROOT}/main.nf" -ansi-log false \
-        -stub-run -work-dir "${run}/work" --outdir "${run}/out" "$@" \
+        -stub-run -work-dir "${run}/work" --outdir "${run}/out" \
+        "${DEFAULT_DB_ARGS[@]}" "$@" \
         > "${run}/log" 2>&1
      echo "$?" > "${run}/status") || true
 }
