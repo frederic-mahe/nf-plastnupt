@@ -101,8 +101,8 @@ def valid_memory(v) {
 
 // Keys every entry of params.platforms must carry (PLT-01, PLT-05).
 def platform_keys() {
-    ['mapping_preset', 'plastid_min_identity', 'assemblers', 'consensus',
-     'polisher', 'read_type_args', 'path', 'filter']
+    ['mapping_preset', 'plastid_min_identity', 'assemblers', 'polisher',
+     'read_type_args', 'path', 'filter']
 }
 
 // Values of the `path` and `filter` keys (PLT-05).
@@ -123,10 +123,6 @@ def implemented_assemblers() {
 
 def implemented_polishers() {
     ['medaka', 'none', 'polypolish_pypolca', 'racon']
-}
-
-def implemented_consensus() {
-    ['first', 'select']
 }
 
 // minimap2 presets accepted by --mapping_preset.

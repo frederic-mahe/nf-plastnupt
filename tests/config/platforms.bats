@@ -185,7 +185,7 @@ params.platforms.nanopore_r9 = [mapping_preset: 'map-ont', assemblers: ['flye']]
 EOF
     nf_valid -c "${BATS_TEST_TMPDIR}/broken.config"
     [ "${status}" -ne 0 ]
-    [[ "${output}" == *"platform 'nanopore_r9' in conf/platforms.config lacks plastid_min_identity, consensus, polisher, read_type_args"* ]] \
+    [[ "${output}" == *"platform 'nanopore_r9' in conf/platforms.config lacks plastid_min_identity, polisher, read_type_args"* ]] \
         || { echo "${output}"; return 1; }
     no_process_ran
 }
@@ -208,7 +208,7 @@ EOF
 
 @test "PLT-01f a platform entry with incomplete suitable lists fails startup validation" {
     cat > "${BATS_TEST_TMPDIR}/broken.config" <<'EOF'
-params.platforms.nanopore_r9 = [mapping_preset: 'map-ont', plastid_min_identity: 0.9, assemblers: ['flye'], consensus: 'first', polisher: 'medaka', read_type_args: [flye: '--nano-raw'], suitable: [assemblers: ['flye']]]
+params.platforms.nanopore_r9 = [mapping_preset: 'map-ont', plastid_min_identity: 0.9, assemblers: ['flye'], polisher: 'medaka', read_type_args: [flye: '--nano-raw'], suitable: [assemblers: ['flye']]]
 EOF
     nf_valid -c "${BATS_TEST_TMPDIR}/broken.config"
     [ "${status}" -ne 0 ]
@@ -451,11 +451,12 @@ EOF
     [ "${listed}" = "${modules}" ] || {
         echo "functions.nf: ${listed}"; echo "modules/: ${modules}"; return 1
     }
-    # and each module is wired into the assemble subworkflow
+    # and each module is called from a subworkflow (LONG_DRAFT, SHORT_DRAFT;
+    # patch 18: the M0 assemble subworkflow is gone)
     local name
     for name in ${listed} ; do
-        grep -q "'${name}' in meta.assemblers" "${REPO_ROOT}/subworkflows/assemble.nf" || {
-            echo "${name} is not dispatched in subworkflows/assemble.nf"; return 1
+        find "${REPO_ROOT}/subworkflows" -name '*.nf' -exec grep -q "${name^^}_ASSEMBLE(" {} + || {
+            echo "${name} is not called in subworkflows/"; return 1
         }
     done
 }
