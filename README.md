@@ -9,9 +9,8 @@ consensus.
 > **Status: in development (0.1.0dev), no release yet.** The long-read
 > path (Nanopore, PacBio HiFi and CLR) is complete: assembly, polishing,
 > standard orientation, read classification, NUPT report, isomer support,
-> annotation and summaries. Illumina samples are assembled with
-> GetOrganelle, polished and annotated; their orientation, read classes
-> and depth come with the next milestone (M3). The specification is
+> annotation and summaries. Illumina samples get the same, except the
+> NUPT report and isomer support, which need long reads. The specification is
 > [`SPECIFICATIONS.md`](SPECIFICATIONS.md); the design decisions are in
 > [`DECISIONS.md`](DECISIONS.md).
 
@@ -37,11 +36,16 @@ nextflow run main.nf --help
 
 ## Demo
 
-Synthetic Nanopore reads simulated from the *Arabidopsis thaliana* RefSeq
+Two synthetic samples simulated from the *Arabidopsis thaliana* RefSeq
 plastome (NC_000932.1, both isomers), mixed with a nuclear-like
-background that carries three NUPT-like insertions. The reads are built
-locally, once, with [badread](https://github.com/rrwick/Badread) 0.4.2
-(other versions draw different reads), `python3` and `gzip`:
+background that carries three NUPT-like insertions: Nanopore reads
+(`thaliana_demo`) and paired Illumina reads (`thaliana_demo_illumina`).
+The reads, and the GetOrganelle database the Illumina sample needs, are
+built locally, once, with [badread](https://github.com/rrwick/Badread)
+0.4.2 and [wgsim](https://github.com/lh3/wgsim) 0.3.1-r13 (bioconda
+`wgsim=1.0`; other versions draw different reads), GetOrganelle 1.7.7.1's
+`get_organelle_config.py` (the database is downloaded once, 77 MB),
+`python3` and `gzip`:
 
 ```bash
 bash assets/demo/make_demo.sh
@@ -106,6 +110,8 @@ Per platform (`conf/platforms.config`):
 | `--nupt_min_flank`, `--nupt_min_plastid` | 500, 500 | a NUPT-like read has an uncovered end this long and this many plastid bases |
 | `--nupt_cluster_distance` | 100 | junctions this close form one candidate insertion end |
 | `--iso_min_anchor` | 1000 | bases a read needs on each side of an IR copy to support an isomer |
+| `--getorganelle_db` | none | GetOrganelle database directory; required when the samplesheet has an Illumina sample (see below) |
+| `--getorganelle_coverage` | 500 | GetOrganelle `--reduce-reads-for-coverage` (at least 10) |
 | `--skip_annotation` | false | no Chloë, no tRNAscan-SE, no GenBank file |
 | `--assemblers`, `--polisher`, `--mapping_preset`, `--plastid_min_identity` | per platform | override the per-platform settings, for every sample of the run; the run stops at startup if a value does not suit a platform in the samplesheet |
 | `--publish_mode` | copy | or `link`, `symlink`, `rellink` |
@@ -113,7 +119,28 @@ Per platform (`conf/platforms.config`):
 
 `nextflow run main.nf --help` lists every option. Reruns with the same
 seed give byte-identical results, whatever the number of CPUs (the
-GenBank file's date line aside, when the runs are on different days).
+GenBank file's date line aside, when the runs are on different days, and
+GetOrganelle's log and the read counts in its graph file, which vary
+from run to run while its sequences do not).
+
+### GetOrganelle database
+
+Illumina samples are assembled by GetOrganelle 1.7.7.1, which needs its
+plastid and mitochondrial databases (the latter to flag mitochondrial
+contigs). Build them once, with the GetOrganelle the pipeline runs (a
+database built by another version, or another BLAST, may be unreadable),
+and pass the directory with `--getorganelle_db`:
+
+```bash
+# with the pipeline's image
+apptainer exec docker://quay.io/biocontainers/getorganelle:1.7.7.1--pyhdfd78af_0 \
+    get_organelle_config.py -a embplant_pt,embplant_mt --use-version 0.0.1 \
+    --config-dir getorganelle_db
+# or with conda
+conda create -n getorganelle -c conda-forge -c bioconda getorganelle=1.7.7.1
+conda run -n getorganelle get_organelle_config.py -a embplant_pt,embplant_mt \
+    --use-version 0.0.1 --config-dir getorganelle_db
+```
 
 ### Profiles
 
@@ -128,9 +155,8 @@ provided. `slurm` and the site profiles `abims`, `genotoul`, `ifb_core`,
 ```
 results/
 ├── <sample>/
-│   ├── <sample>.plastome.fa       final plastome; long-read samples in
-│   │                              standard orientation: LSC, IRb, SSC, IRa,
-│   │                              starting at the LSC
+│   ├── <sample>.plastome.fa       final plastome, in standard orientation:
+│   │                              LSC, IRb, SSC, IRa, starting at the LSC
 │   ├── <sample>.plastome.gbk      GenBank file built from Chloë's annotation
 │   ├── <sample>.summary.tsv       one-row summary: length, layout and region
 │   │                              lengths, IR differences, read classes,
@@ -141,23 +167,28 @@ results/
 │   │   ├── chloe/                 Chloë GFF3
 │   │   └── trnascan/              tRNAscan-SE (organellar mode)
 │   ├── qc/                        read statistics (raw, filtered, recruited),
-│   │                              recruited read IDs, recruitment counts
+│   │                              recruited read IDs, recruitment counts;
+│   │                              Illumina: raw statistics per read file
 │   ├── assembly/                  assembly graph and its layout per
-│   │                              assembler; candidates.tsv: every candidate
-│   │                              circle and the one selected
+│   │                              assembler (Illumina: GetOrganelle's graph,
+│   │                              paths and log); candidates.tsv: every
+│   │                              candidate circle and the one selected
 │   ├── layout/                    lengths and junctions of the four regions,
 │   │                              IR differences, orientation markers
-│   ├── polish/                    draft read classes (the polishing reads),
-│   │                              differences between the IR copies before
-│   │                              they were made identical
+│   ├── polish/                    draft read classes (the polishing reads;
+│   │                              long reads only), differences between the
+│   │                              IR copies before they were made identical
 │   ├── reads/                     every filtered read classified against the
 │   │                              final plastome: plastid, NUPT_like,
 │   │                              low_identity, partial, unmapped
 │   ├── nupt/                      NUPT junction reads, and the candidate
-│   │                              insertion ends they cluster into
+│   │                              insertion ends they cluster into (long
+│   │                              reads only)
 │   ├── isomers/                   reads spanning each IR copy, per isomer
+│   │                              (long reads only)
 │   └── partial/                   only when no candidate plastome was found
-│                                  (the sample fails)
+│                                  (the sample fails); Illumina: every path
+│                                  GetOrganelle wrote
 └── pipeline_info/
     ├── params.json                parameters used, per-platform values included
     ├── summary.tsv                the samples' summary rows, together; a
@@ -169,8 +200,8 @@ results/
     └── pipeline_dag.html
 ```
 
-Illumina samples have, for now, the plastome, the GenBank file, the
-summary and `annotation/` only.
+An Illumina sample's summary leaves the NUPT and isomer columns empty;
+its `filtered_reads` counts the reads of both files.
 
 
 ## Licence
