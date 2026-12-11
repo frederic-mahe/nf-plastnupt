@@ -261,3 +261,9 @@ tasks_for() {
     [ -f "${SHARED}/out/ont_s/isomers/ont_s.isomers.tsv" ]
     [ -f "${SHARED}/out/ont_s/polish/ont_s.ir_sync.tsv" ]
 }
+
+@test "OUT-04b no versions.tsv fragment is published in a sample directory" {
+    run find "${SHARED}/out" -path "${SHARED}/out/pipeline_info" -prune -o -name versions.tsv -print
+    [ "${status}" -eq 0 ]
+    [ -z "${output}" ] || { echo "${output}"; return 1; }
+}

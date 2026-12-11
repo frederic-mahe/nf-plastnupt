@@ -10,7 +10,7 @@ process CLASSIFY_READS {
     container 'quay.io/biocontainers/python:3.12.12'
 
     publishDir { "${params.outdir}/${meta.id}/${stage == 'draft' ? 'polish' : 'reads'}" }, mode: params.publish_mode,
-               saveAs: { name -> name.endsWith('.tsv') ? name : null }
+               saveAs: { name -> name.endsWith('.tsv') && name != 'versions.tsv' ? name : null }
 
     input:
     tuple val(meta), path(paf), path(stats)
