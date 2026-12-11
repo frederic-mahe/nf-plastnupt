@@ -166,9 +166,18 @@ demo_input=()
 if [[ ! -s "${REPO_ROOT}/assets/demo/ont_reads.fastq.gz" ]] ; then
     mkdir -p "${sandbox}/demo_input"
     cp "${REPO_ROOT}/assets/demo/samplesheet.csv" "${sandbox}/demo_input/"
-    printf '@r1\nACGT\n+\nIIII\n' | gzip -n > "${sandbox}/demo_input/ont_reads.fastq.gz"
+    local_reads=(ont_reads.fastq.gz illumina_R1.fastq.gz illumina_R2.fastq.gz)
+    for reads in "${local_reads[@]}" ; do
+        printf '@r1\nACGT\n+\nIIII\n' | gzip -n > "${sandbox}/demo_input/${reads}"
+    done
     demo_input=(--input "${sandbox}/demo_input/samplesheet.csv")
-    echo "  NOTE    demo reads not built: placeholder read file"
+    echo "  NOTE    demo reads not built: placeholder read files"
+fi
+# Nor is the GetOrganelle database (SRP-14): unbuilt, the placeholder of
+# tests/fixtures/ stands in for it (patch 17).
+if [[ ! -s "${REPO_ROOT}/assets/demo/getorganelle_db/SeedDatabase/embplant_mt.fasta" ]] ; then
+    demo_input+=(--getorganelle_db "${REPO_ROOT}/tests/fixtures/getorganelle_db")
+    echo "  NOTE    GetOrganelle database not built: placeholder database"
 fi
 run_stub demo -profile demo "${demo_input[@]}" || status=$?
 check_run demo "${status}"
@@ -177,6 +186,7 @@ check_published "${sandbox}/demo/demo_results" \
     thaliana_demo/layout/thaliana_demo.layout.tsv \
     thaliana_demo/nupt/thaliana_demo.nupt_candidates.tsv \
     thaliana_demo/isomers/thaliana_demo.isomers.tsv \
+    thaliana_demo_illumina/thaliana_demo_illumina.plastome.fa \
     pipeline_info/software_versions.yml \
     pipeline_info/params.json \
     pipeline_info/execution_report.html \
