@@ -5,9 +5,10 @@
 # Environments (one pinned environment per module, D01):
 #   ENV-01 every module that runs an external tool declares its own conda
 #          file with exact pins, and a prebuilt image whose tag carries
-#          the same version
-#   ENV-02 medaka (and the annotator, D05) share their environment with
-#          no other assembler or aligner
+#          the same version; a tool with no conda package (Chloë, D22)
+#          has no conda file and an image pinned by digest
+#   ENV-02 medaka and the annotator (Chloë, D05) share their environment
+#          with no other assembler or aligner
 #   ENV-03 the tool versions CI installs equal the module pins
 #
 # Static checks on the repository: no Nextflow, no engine.
@@ -118,7 +119,7 @@ pins() {
 @test "ENV-02a medaka shares its environment with no other tool" {
     # Assemblers and aligners that must never sit beside the clashing tools.
     local -r others='^(flye|raven-assembler|canu|hifiasm|metamdbg|myloasm|getorganelle|megahit|autocycler|minimap2|bwa|bwa-mem2|racon|polypolish|pypolca|samtools|devider)='
-    # The annotator joins this check when D05 names it.
+    # The annotator (Chloë) has no conda environment: ENV-02b checks its image.
     local -r env=medaka_consensus
     run pins "${MODULES}/envs/${env}.yml"
     [ "${#lines[@]}" -eq 1 ] || { echo "${env}: ${output}"; return 1; }

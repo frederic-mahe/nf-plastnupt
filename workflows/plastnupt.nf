@@ -7,11 +7,15 @@
 //   long   LONG_DRAFT (QC, recruitment, subsampling, Flye, layout,
 //          selection, classification) -> POLISH -> LONG_ORIENT (IR step,
 //          orientation) -> FINALIZE_PLASTOME -> LONG_REPORT (final
-//          classification, NUPT report, isomers)
+//          classification, depth, NUPT report, isomers)
 //   short  ASSEMBLE (every assembler on all the reads, consensus 'first',
 //          D13) -> POLISH -> FINALIZE_PLASTOME, until M3 (SRP)
 // POLISH serves both; a long+short sample takes the long path and is
 // polished with its short reads too (POL-04).
+// Then, on both paths: ANNOTATE (Chloë, tRNAscan-SE, GenBank file; ANN,
+// unless --skip_annotation) -> SAMPLE_SUMMARY (RPT-01, from whatever
+// tables the sample's path made) -> RUN_SUMMARY (RPT-02, one row per
+// samplesheet sample, failed ones included).
 
 include { ASSEMBLE          } from '../subworkflows/assemble'
 include { LONG_DRAFT        } from '../subworkflows/long_draft'
