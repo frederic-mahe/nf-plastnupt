@@ -28,7 +28,7 @@ process CLASSIFY_READS {
         --min-aligned-fraction ${params.plastid_min_aligned_fraction} \\
         --nupt-min-flank ${params.nupt_min_flank} \\
         --nupt-min-plastid ${params.nupt_min_plastid} \\
-        --reads-in \$(sed -nE 's/^Number of reads:[[:space:]]+([0-9]+).*/\\1/p' ${stats} | head -n 1) \\
+        --reads-in \$(sed -nE 's/^Number of reads:[[:space:]]+([0-9]+).*/\\1/p' ${stats} | awk '{ n += \$1 } END { print n + 0 }') \\
         --table ${meta.id}.${stage == 'draft' ? 'draft_' : ''}read_classes.tsv \\
         --plastid-ids ${meta.id}.${stage}.plastid_ids.txt \\
         --counts ${meta.id}.${stage == 'draft' ? 'draft_' : ''}read_class_counts.tsv

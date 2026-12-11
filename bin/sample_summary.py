@@ -10,7 +10,8 @@
 Every input but the plastome is optional: a column whose input is not
 given stays empty (short path, IR-less plastome, annotation skipped).
   --layout      the LAY-06 layout table (lengths, IR differences, markers)
-  --nanoq       nanoq's report of the filtered reads ("Number of reads:")
+  --nanoq       nanoq's report of the filtered reads ("Number of reads:"),
+                or one per read file of an Illumina sample: their sum
   --classes     the final read-class counts (CLS-04)
   --depth       plastome_depth.py's table (RPT-03): mean, median, minimum
   --junctions   NUPT junctions (NPT-01), rows counted
@@ -117,9 +118,10 @@ def main(argv: Optional[list[str]] = None) -> int:
     parser.add_argument("--sample", required=True)
     parser.add_argument("--platform", required=True)
     parser.add_argument("--plastome", required=True)
-    for name in ("layout", "nanoq", "classes", "depth", "junctions",
-                 "candidates", "isomers", "gff", "trnascan"):
+    for name in ("layout", "classes", "depth", "junctions", "candidates",
+                 "isomers", "gff", "trnascan"):
         parser.add_argument(f"--{name}")
+    parser.add_argument("--nanoq", nargs="+")
     parser.add_argument("--out", required=True)
     args = parser.parse_args(argv)
 
@@ -129,7 +131,10 @@ def main(argv: Optional[list[str]] = None) -> int:
     if args.layout:
         row.update(from_layout(args.layout))
     if args.nanoq:
-        row.update(from_nanoq(args.nanoq))
+        counts = [from_nanoq(path).get("filtered_reads")
+                  for path in args.nanoq]
+        if all(counts):
+            row["filtered_reads"] = str(sum(int(n) for n in counts))
     if args.classes:
         row.update(from_classes(args.classes))
     if args.depth:

@@ -48,6 +48,9 @@ workflow LONG_REPORT {
         .join(stats)
         .map { id, meta, paf, file -> [meta, paf, file] }, 'final')
     def classes = CLASSIFY_FINAL.out.classes.map { meta, table, ids -> [meta.id, meta, table, ids] }
+    // A short read can neither show a NUPT junction nor span an IR copy:
+    // the NUPT report and the isomers are the long path's (SRP-01).
+    def long_classes = classes.filter { id, meta, table, ids -> meta.path == 'long' }
 
     // ---- depth of the final plastome (RPT-03) ---------------------------------
     PLASTOME_DEPTH(classes
@@ -56,10 +59,10 @@ workflow LONG_REPORT {
         .map { id, meta, table, ids, paf, lay -> [meta, paf, table, lay] })
 
     // ---- NUPT report (NPT-01..NPT-04) -----------------------------------------
-    EXTRACT_FLANKS(classes
+    EXTRACT_FLANKS(long_classes
         .join(filtered)
         .map { id, meta, table, ids, reads -> [meta, reads, table] })
-    SEQKIT_EXCLUDE(classes
+    SEQKIT_EXCLUDE(long_classes
         .join(filtered)
         .map { id, meta, table, ids, reads -> [meta, reads, ids] })
     def flanks = EXTRACT_FLANKS.out.flanks
@@ -75,14 +78,14 @@ workflow LONG_REPORT {
         .join(MINIMAP2_FLANKS.out.paf.map { meta, paf -> [meta.id, paf] })
         .map { id, meta, fasta, paf -> [meta, fasta, paf] }
         .mix(flanks.none.map { id, meta, fasta, reads -> [meta, fasta, []] }))
-    NUPT_JUNCTIONS(classes
+    NUPT_JUNCTIONS(long_classes
         .join(final_paf)
         .join(layout)
         .join(FLANK_DEPTH.out.depths.map { meta, depths -> [meta.id, depths] })
         .map { id, meta, table, ids, paf, lay, depths -> [meta, table, paf, lay, depths] })
 
     // ---- isomers (ISO-01, ISO-02) ---------------------------------------------
-    SEQKIT_ISOMER_READS(classes
+    SEQKIT_ISOMER_READS(long_classes
         .join(filtered)
         .join(layout)
         .map { id, meta, table, ids, reads, lay -> [meta, reads, ids, lay] })
