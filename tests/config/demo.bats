@@ -216,6 +216,10 @@ plastome() {
     grep -q '^readonly GETORGANELLE_DB_VERSION="[0-9.]*"' "${DEMO}/make_demo.sh"
     # shellcheck disable=SC2016 # the literal text of make_demo.sh
     grep -q -e '-a embplant_pt,embplant_mt --use-version "${GETORGANELLE_DB_VERSION}"' "${DEMO}/make_demo.sh"
+    # GetOrganelle's own BLAST builds the database (a newer one writes a
+    # version 5 database its BLAST 2.5.0 cannot read)
+    # shellcheck disable=SC2016 # the literal text of make_demo.sh
+    grep -q -e '--which-blast "${getorganelle_bin}" --which-bowtie2 "${getorganelle_bin}"' "${DEMO}/make_demo.sh"
     # shellcheck disable=SC2016 # the literal text of make_demo.sh
     grep -q -e '-S "${seed}"' "${DEMO}/make_demo.sh"
     run nf_flat -profile demo

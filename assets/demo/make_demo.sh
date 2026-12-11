@@ -201,7 +201,19 @@ readonly DB_DIR="${DEMO_DIR}/getorganelle_db"
 if [[ -s "${DB_DIR}/SeedDatabase/embplant_mt.fasta" && -s "${DB_DIR}/LabelDatabase/embplant_mt.fasta" ]] ; then
     echo "GetOrganelle database kept: ${DB_DIR}"
 else
+    # GetOrganelle's own BLAST (2.5.0) and bowtie2, those installed with
+    # get_organelle_config.py: a newer makeblastdb earlier on PATH writes
+    # a version 5 database, which GetOrganelle's BLAST cannot read.
+    getorganelle_bin="$(dirname "$(command -v get_organelle_config.py)")"
+    readonly getorganelle_bin
+    for tool in makeblastdb bowtie2-build ; do
+        [[ -x "${getorganelle_bin}/${tool}" ]] || {
+            echo "make_demo.sh: ${tool} not found next to get_organelle_config.py (${getorganelle_bin})" >&2
+            exit 1
+        }
+    done
     get_organelle_config.py -a embplant_pt,embplant_mt --use-version "${GETORGANELLE_DB_VERSION}" \
+        --which-blast "${getorganelle_bin}" --which-bowtie2 "${getorganelle_bin}" \
         --config-dir "${DB_DIR}" > "${scratch}/getorganelle_config.log" 2>&1 || {
         cat "${scratch}/getorganelle_config.log" >&2
         echo "make_demo.sh: the GetOrganelle database could not be built (network needed once)" >&2
