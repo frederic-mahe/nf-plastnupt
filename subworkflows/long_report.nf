@@ -1,6 +1,7 @@
 // Long-read path, after the final plastome: every filtered read classified
-// against it (CLS-01, CLS-04) -> NUPT junctions and candidates (NPT-01..
-// NPT-04) -> isomer support (ISO-01, ISO-02).
+// against it (CLS-01, CLS-04) -> depth of the plastid reads (RPT-03) ->
+// NUPT junctions and candidates (NPT-01..NPT-04) -> isomer support
+// (ISO-01, ISO-02).
 //
 // An empty flank file (no NUPT_like read) or an empty isomer file (IR-less
 // plastome) is not mapped: the next step gets no PAF and writes its
