@@ -25,3 +25,7 @@ setup() {
         grep -qiE "${tool}.*thread" "${README}" || { echo "${tool}: no thread pin in the README"; return 1; }
     done < <(sed -nE 's/^\| OBS-[0-9]+ \| \*\*([A-Za-z0-9_-]+)\*\* .*is non-deterministic.*/\1/p' "${SPEC}")
 }
+
+@test "SRP-15a OBS records the determinism check of the short-read path" {
+    grep -qE '^\| OBS-02 \| .*short-read path.*SRP-15' "${SPEC}"
+}

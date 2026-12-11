@@ -198,6 +198,7 @@ test exists.
 | Spec | Behaviour | Test(s) | Status |
 |------|-----------|---------|--------|
 | `OBS-01` | **No tool of the long-read path is non-deterministic at a fixed seed** (`RPR-06`; 2026-12-... | — | n/a |
+| `OBS-02` | **No tool of the short-read path changes the plastome at a fixed seed** (`SRP-15`, `RPR-06`;... | — | n/a |
 
 ## 15. M2 — annotation and report
 
@@ -229,4 +230,4 @@ test exists.
 | `SRP-12` | **Summary** (RPT-01). An Illumina sample's row has the layout, read-class, depth and anno... | `config/summary.bats`, `python/test_sample_summary.py` | done |
 | `SRP-13` | **Outputs.** An Illumina sample publishes `qc/`, `assembly/`, `layout/`, `polish/` (`ir_s... | `config/short_path.bats` | done |
 | `SRP-14` | **Illumina demo sample** (D28). `assets/demo/make_demo.sh` also simulates paired Illumina... | `config/demo.bats`, `config/demo_run.bats` | red |
-| `SRP-15` | **Determinism** (RPR-06). The short path's tools (GetOrganelle, bwa-mem2, Polypolish, pyp... | `config/thread_pinning.bats` | red |
+| `SRP-15` | **Determinism** (RPR-06). The short path's tools (GetOrganelle, bwa-mem2, Polypolish, pyp... | `config/thread_pinning.bats` | done |

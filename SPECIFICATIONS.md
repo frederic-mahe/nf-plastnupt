@@ -343,6 +343,7 @@ assert (status `n/a` in the coverage table).
 | ID     | Observation |
 | ------ | ----------- |
 | OBS-01 | **No tool of the long-read path is non-deterministic at a fixed seed** (`RPR-06`; 2026-12-10, the demo with the module pins). Three demo runs on 4 CPUs and one on 1 CPU gave byte-identical published files, and identical chopper, rasusa, Flye (`--deterministic`), medaka 2.2.2, minimap2 (sorted PAF) and DIAMOND (sorted table) outputs. Racon 1.5.0, run directly on the demo's draft and polishing reads, gave the same consensus on 4, 4 and 1 threads. Not yet checked: bwa-mem2, Polypolish, pypolca and GetOrganelle (no short-read demo data; `SRP`, M3). |
+| OBS-02 | **No tool of the short-read path changes the plastome at a fixed seed** (`SRP-15`, `RPR-06`; 2026-12-11, the demo's Illumina sample with the module pins). Two runs on 4 CPUs and one on 1 CPU gave byte-identical plastome, layout, read classes, depth and summary, and identical GetOrganelle candidate and recruited reads, bwa-mem2 alignments (the SAM `@PG` line records the thread count), Polypolish and pypolca consensus, and minimap2 `-x sr` (sorted PAF). Two published files vary from run to run, at any thread count: GetOrganelle's log (timestamps) and its graph (`assembly/<sample>.getorganelle.gfa`), whose SPAdes read-count tag (`RC:i:`) differs by a few reads while its sequence and paths are the same. No thread pin helps; the README needs none. |
 
 
 ## 15. M2 — annotation and report (accepted 2026-12-11)
