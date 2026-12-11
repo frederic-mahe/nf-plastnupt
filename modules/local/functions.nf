@@ -322,6 +322,10 @@ def getorganelle_db_errors(db, rows, platforms) {
     def dir = file("${db}")
     if (!dir.isDirectory())
         return ["  - 'getorganelle_db' directory not found: '${db}'."]
-    def missing = ['SeedDatabase', 'LabelDatabase'].findAll { !file("${dir}/${it}").isDirectory() }
-    missing ? ["  - 'getorganelle_db' ('${db}') lacks ${missing.join(' and ')} (build it with get_organelle_config.py -a embplant_pt)."] : []
+    // GetOrganelle's -F embplant_pt reads both organelles' files (D29).
+    def missing = ['SeedDatabase', 'LabelDatabase'].collectMany { sub ->
+        ['embplant_pt', 'embplant_mt'].findAll { !file("${dir}/${sub}/${it}.fasta").isFile() }
+            .collect { "${sub}/${it}.fasta".toString() }
+    }
+    missing ? ["  - 'getorganelle_db' ('${db}') lacks ${missing.join(', ')} (build it with get_organelle_config.py -a embplant_pt,embplant_mt)."] : []
 }

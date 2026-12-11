@@ -539,3 +539,21 @@ the reads are built locally like the ONT ones, DEM-02), which also gives
 SRP-15 its data; (2) no Illumina demo: an acceptance test on public
 *Arabidopsis* Illumina reads (`tests/acceptance/`, never in CI) checks
 the path, and SRP-15 runs there; (3) both.
+
+## D29 — The GetOrganelle database also needs embplant_mt
+
+**Affects:** `SRP-04`, `SRP-14`
+**Status:** `resolved` (developer, 2026-12-11) — option 1: a plastid and
+mitochondrial database.
+
+Found while running the Illumina demo sample: GetOrganelle 1.7.7.1 with
+`-F embplant_pt` stops ("default embplant_mt,embplant_pt database not
+added yet") unless its database also holds embplant_mt, which it uses to
+flag mitochondrial contigs. Options: (1) the database holds both
+(`get_organelle_config.py -a embplant_pt,embplant_mt`, 77 MB at database
+version 0.0.1); startup checks that `SeedDatabase` and `LabelDatabase`
+each hold `embplant_pt.fasta` and `embplant_mt.fasta`; (2) a plastid-only
+database, with GetOrganelle given its seed and label files explicitly and
+no mitochondrial flagging. With (1), the demo's Illumina sample assembles
+in 81 s on 4 CPUs into NC_000932.1 exactly.
+

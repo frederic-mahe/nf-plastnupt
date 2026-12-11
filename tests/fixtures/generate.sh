@@ -121,5 +121,11 @@ mkdir -p "${FIXTURES}/getorganelle_db/SeedDatabase" "${FIXTURES}/getorganelle_db
 printf 'placeholder: no real GetOrganelle database (tests/fixtures/generate.sh)\n' \
     | tee "${FIXTURES}/getorganelle_db/SeedDatabase/README" \
     > "${FIXTURES}/getorganelle_db/LabelDatabase/README"
+# Each holds the plastid and mitochondrial files startup checks for (D29).
+for sub in SeedDatabase LabelDatabase ; do
+    for organelle in embplant_pt embplant_mt ; do
+        printf '>placeholder\nN\n' > "${FIXTURES}/getorganelle_db/${sub}/${organelle}.fasta"
+    done
+done
 
 echo "fixtures rebuilt under ${FIXTURES}"

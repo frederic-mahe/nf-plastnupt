@@ -49,7 +49,7 @@ illumina_args() {
     done
 }
 
-@test "SRP-04c the database must exist and hold SeedDatabase and LabelDatabase" {
+@test "SRP-04c the database must exist and hold the plastid and mitochondrial files (D29)" {
     # shellcheck disable=SC2034  # read by nf_run (tests/lib/pipeline.bash)
     DEFAULT_DB_ARGS=()
     illumina_args
@@ -61,6 +61,17 @@ illumina_args() {
     nf_run "${ILLUMINA_ARGS[@]}" --getorganelle_db "${BATS_TEST_TMPDIR}/half"
     [ "${status}" -ne 0 ]
     [[ "${output}" == *"LabelDatabase"* ]] || { echo "${output}"; return 1; }
+    no_process_ran
+    # D29: a plastid-only database lacks the mitochondrial files
+    local sub
+    for sub in SeedDatabase LabelDatabase ; do
+        mkdir -p "${BATS_TEST_TMPDIR}/pt_only/${sub}"
+        printf '>x\nN\n' > "${BATS_TEST_TMPDIR}/pt_only/${sub}/embplant_pt.fasta"
+    done
+    nf_run "${ILLUMINA_ARGS[@]}" --getorganelle_db "${BATS_TEST_TMPDIR}/pt_only"
+    [ "${status}" -ne 0 ]
+    [[ "${output}" == *"lacks SeedDatabase/embplant_mt.fasta, LabelDatabase/embplant_mt.fasta (build it with get_organelle_config.py -a embplant_pt,embplant_mt)"* ]] \
+        || { echo "${output}"; return 1; }
     no_process_ran
 }
 
