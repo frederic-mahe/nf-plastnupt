@@ -28,6 +28,7 @@ include { non_negative_int       } from './modules/local/functions'
 include { non_negative_number    } from './modules/local/functions'
 include { chloe_runs             } from './modules/local/functions'
 include { chloe_image            } from './modules/local/functions'
+include { getorganelle_db_errors } from './modules/local/functions'
 
 
 // Hand-written help (WF-01). Kept in sync with the params block in
@@ -105,6 +106,15 @@ def helpMessage() {
       --skip_annotation    Run no annotation step (Chloë, tRNAscan-SE,
                            GenBank file) (default: ${params.skip_annotation}).
 
+    Illumina path:
+      --getorganelle_db    GetOrganelle database directory (SeedDatabase,
+                           LabelDatabase), built with the pipeline's own
+                           GetOrganelle: get_organelle_config.py -a
+                           embplant_pt. Required with an Illumina sample.
+      --getorganelle_coverage
+                           Plastome coverage GetOrganelle reads up to
+                           (default: ${params.getorganelle_coverage}).
+
     Per-platform settings (conf/platforms.config). Each override applies to
     every sample of the run, and must suit every platform in the samplesheet
     (the `suitable` lists of conf/platforms.config):
@@ -170,6 +180,8 @@ def paramsJson(Map platforms) {
             nupt_cluster_distance: "${params.nupt_cluster_distance}".toBigInteger(),
             iso_min_anchor      : "${params.iso_min_anchor}".toBigInteger(),
             skip_annotation     : coerce_bool(params.skip_annotation),
+            getorganelle_db     : no_value(params.getorganelle_db) ? null : "${params.getorganelle_db}",
+            getorganelle_coverage: "${params.getorganelle_coverage}".toBigInteger(),
             mapping_preset      : params.mapping_preset != null ? "${params.mapping_preset}" : null,
             plastid_min_identity: params.plastid_min_identity != null ? "${params.plastid_min_identity}".toBigDecimal() : null,
             assemblers          : params.assemblers != null ? split_list(params.assemblers) : null,
@@ -272,6 +284,10 @@ def validateParams() {
             errors << "  - 'bait_nucleotides' file not found: '${params.bait_nucleotides}'."
     }
 
+    // SRP-05
+    if (!("${params.getorganelle_coverage}" ==~ /\d+/) || "${params.getorganelle_coverage}".toBigInteger() < 10)
+        errors << "  - 'getorganelle_coverage' must be an integer of at least 10 (got: '${params.getorganelle_coverage}')."
+
     // OUT-03
     def modes = ['copy', 'link', 'symlink', 'rellink']
     if (!("${params.publish_mode}".toString() in modes))
@@ -364,6 +380,9 @@ workflow {
                 mapping_preset: preset in mapping_presets() ? preset : null,
             ], sheet.rows)
         }
+
+        // SRP-04: the database, once the samplesheet says who needs it.
+        errors += getorganelle_db_errors(params.getorganelle_db, sheet.rows, params.platforms)
 
         if (errors)
             error "Parameter validation failed:\n${errors.join('\n')}\nRun with --help for the full parameter list."

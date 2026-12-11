@@ -16,10 +16,17 @@
 
 bats_require_minimum_version 1.5.0
 
-# The badread version make_demo.sh pins, and whether it is installed.
+# The badread version make_demo.sh pins, and whether it is installed;
+# with the Illumina sample (SRP-14, patch 15), the pinned wgsim and
+# GetOrganelle too.
 pinned_badread() {
     local -r pinned="$(sed -nE 's/^readonly BADREAD_VERSION="(.*)"$/\1/p' "${DEMO}/make_demo.sh")"
-    command -v badread > /dev/null 2>&1 && [[ "$(badread --version 2>&1)" == *"${pinned}"* ]]
+    local -r wgsim_pin="$(sed -nE 's/^readonly WGSIM_VERSION="(.*)"$/\1/p' "${DEMO}/make_demo.sh")"
+    local -r getorganelle_pin="$(sed -nE 's/^readonly GETORGANELLE_VERSION="(.*)"$/\1/p' "${DEMO}/make_demo.sh")"
+    command -v badread > /dev/null 2>&1 && [[ "$(badread --version 2>&1)" == *"${pinned}"* ]] \
+        && command -v wgsim > /dev/null 2>&1 && [[ "$(wgsim 2>&1)" == *"Version: ${wgsim_pin}"* ]] \
+        && command -v get_organelle_config.py > /dev/null 2>&1 \
+        && [[ "$(get_organelle_config.py --version 2>&1)" == *"${getorganelle_pin}"* ]]
 }
 
 setup_file() {
@@ -80,13 +87,15 @@ plastome() {
     [ "$(plastome | wc -c)" -eq 154478 ]
 }
 
-@test "DEM-02c the samplesheet is valid and names one ONT sample" {
+@test "DEM-02c the samplesheet is valid and names the ONT sample and the Illumina sample (SRP-14)" {
     needs_reads
     run python3 "${REPO_ROOT}/bin/parse_samplesheet.py" "${BUILT}/samplesheet.csv"
     [ "${status}" -eq 0 ] || { echo "${output}"; return 1; }
-    [ "${#lines[@]}" -eq 2 ]
+    [ "${#lines[@]}" -eq 3 ]
     [[ "${lines[1]}" == "thaliana_demo"$'\t'*$'\t'"ont"$'\t'*"/built/ont_reads.fastq.gz"* ]] \
         || { echo "${lines[1]}"; return 1; }
+    [[ "${lines[2]}" == "thaliana_demo_illumina"$'\t'*$'\t'"illumina"$'\t'*"/built/illumina_R1.fastq.gz"$'\t'*"/built/illumina_R2.fastq.gz"* ]] \
+        || { echo "${lines[2]}"; return 1; }
 }
 
 @test "DEM-02d the reads come only from the two isomers and the synthetic background" {
@@ -160,4 +169,60 @@ plastome() {
         cmp "${DEMO}/${f}" "${BUILT}/${f}" || { echo "${f} differs"; return 1; }
     done
     (cd "${BUILT}" && md5sum -c --quiet "${DEMO}/ont_reads.fastq.gz.md5")
+}
+
+# ------------------------------------------------------------------ SRP-14
+# wgsim names a read contig_start_end_errors1_errors2_counter/mate.
+
+@test "SRP-14a the Illumina reads' MD5 is committed, the reads and the database are not" {
+    git -C "${REPO_ROOT}" ls-files --error-unmatch assets/demo/illumina_reads.md5 > /dev/null
+    local f
+    for f in illumina_R1.fastq.gz illumina_R2.fastq.gz getorganelle_db/SeedDatabase/embplant_pt.fasta ; do
+        [ -z "$(git -C "${REPO_ROOT}" ls-files "assets/demo/${f}")" ] || { echo "${f} is tracked"; return 1; }
+        git -C "${REPO_ROOT}" check-ignore -q "assets/demo/${f}" || { echo "${f} is not ignored"; return 1; }
+    done
+}
+
+@test "SRP-14b Illumina pairs: 2 x 150 bp, mates in step, from the isomers (~50x each) and the background" {
+    needs_reads
+    run bash -c "paste <(gzip -dc '${BUILT}/illumina_R1.fastq.gz' | awk 'NR % 4 == 1 || NR % 4 == 2') \
+                       <(gzip -dc '${BUILT}/illumina_R2.fastq.gz' | awk 'NR % 4 == 1 || NR % 4 == 2') \
+        | awk -F'\t' 'NR % 2 == 1 { a = \$1; b = \$2; sub(/\/1\$/, \"\", a); sub(/\/2\$/, \"\", b)
+                                    if (a != b) bad++; k = split(substr(a, 2), f, \"_\"); o = f[1]
+                                    for (i = 2; i <= k - 5; i++) o = o \"_\" f[i]; next }
+                      { if (length(\$1) != 150 || length(\$2) != 150) bad++; n[o]++ }
+                      END { print bad + 0, n[\"isomer_A\"] + 0, n[\"isomer_B\"] + 0, n[\"nuclear\"] + 0 }'"
+    [ "${status}" -eq 0 ] || { echo "${output}"; return 1; }
+    local bad a b nuclear
+    read -r bad a b nuclear <<< "${output}"
+    [ "${bad}" -eq 0 ] || { echo "${output}"; return 1; }
+    # 50x of 154,478 bp is ~25,700 pairs of 300 bases, within 15%
+    local n
+    for n in "${a}" "${b}" ; do
+        (( n > 21900 && n < 29600 )) || { echo "isomer pairs: ${a} ${b}"; return 1; }
+    done
+    (( nuclear > 14000 && nuclear < 19500 )) || { echo "nuclear pairs: ${nuclear}"; return 1; }
+}
+
+@test "SRP-14c make_demo.sh reproduces the Illumina reads' MD5" {
+    needs_reads
+    cmp "${DEMO}/illumina_reads.md5" "${BUILT}/illumina_reads.md5"
+    (cd "${BUILT}" && md5sum -c --quiet "${DEMO}/illumina_reads.md5")
+}
+
+@test "SRP-14d make_demo.sh pins wgsim, GetOrganelle and its database; the demo profile points at the database" {
+    grep -q '^readonly WGSIM_VERSION="[0-9.a-z-]*"' "${DEMO}/make_demo.sh"
+    grep -q '^readonly GETORGANELLE_VERSION="1.7.7.1"' "${DEMO}/make_demo.sh"
+    grep -q '^readonly GETORGANELLE_DB_VERSION="[0-9.]*"' "${DEMO}/make_demo.sh"
+    # shellcheck disable=SC2016 # the literal text of make_demo.sh
+    grep -q -e '-a embplant_pt,embplant_mt --use-version "${GETORGANELLE_DB_VERSION}"' "${DEMO}/make_demo.sh"
+    # GetOrganelle's own BLAST builds the database (a newer one writes a
+    # version 5 database its BLAST 2.5.0 cannot read)
+    # shellcheck disable=SC2016 # the literal text of make_demo.sh
+    grep -q -e '--which-blast "${getorganelle_bin}" --which-bowtie2 "${getorganelle_bin}"' "${DEMO}/make_demo.sh"
+    # shellcheck disable=SC2016 # the literal text of make_demo.sh
+    grep -q -e '-S "${seed}"' "${DEMO}/make_demo.sh"
+    run nf_flat -profile demo
+    [[ "${output}" == *"params.getorganelle_db = '${REPO_ROOT}/assets/demo/getorganelle_db'"* ]] \
+        || { echo "${output}" | grep getorganelle; return 1; }
 }

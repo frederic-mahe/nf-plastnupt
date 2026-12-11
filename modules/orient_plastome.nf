@@ -28,7 +28,7 @@ process ORIENT_PLASTOME {
     def differences_arg = differences ? "--differences ${differences}" : ''
     """
     chosen=\$(awk -F'\\t' '\$7 == "yes" { print \$1 }' ${selection})
-    shape=\$(awk -F'\\t' -v c="\$chosen" '\$1 == c { print \$3 }' layouts/*)
+    shape=\$(awk -F'\\t' -v c="\$chosen" '\$1 == c { print \$3 }' ${layouts ? 'layouts/*' : '/dev/null'})
     source=sequence
     if ${irless} || awk -F'\\t' 'NR == 2 && \$10 == "none" { found = 1 } END { exit !found }' ${coords} ; then
         source=none

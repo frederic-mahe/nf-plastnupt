@@ -114,4 +114,18 @@ write_sheet invalid.csv \
     "s2,BS2,nanopore,../reads/ont.fastq," \
     "s3,BS3,ont,../reads/missing.fastq,"
 
+# A placeholder GetOrganelle database (SRP-04): the two directories
+# get_organelle_config.py builds, for startup validation and staging; no
+# test runs GetOrganelle on it.
+mkdir -p "${FIXTURES}/getorganelle_db/SeedDatabase" "${FIXTURES}/getorganelle_db/LabelDatabase"
+printf 'placeholder: no real GetOrganelle database (tests/fixtures/generate.sh)\n' \
+    | tee "${FIXTURES}/getorganelle_db/SeedDatabase/README" \
+    > "${FIXTURES}/getorganelle_db/LabelDatabase/README"
+# Each holds the plastid and mitochondrial files startup checks for (D29).
+for sub in SeedDatabase LabelDatabase ; do
+    for organelle in embplant_pt embplant_mt ; do
+        printf '>placeholder\nN\n' > "${FIXTURES}/getorganelle_db/${sub}/${organelle}.fasta"
+    done
+done
+
 echo "fixtures rebuilt under ${FIXTURES}"

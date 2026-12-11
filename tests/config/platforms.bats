@@ -97,6 +97,17 @@ readonly -a LONG_STEPS=(
     MINIMAP2_ISOMERS COUNT_ISOMERS PLASTOME_DEPTH
 )
 
+# The Illumina path's own steps (M3, SRP-01; patch 14), one task each for
+# a paired sample: statistics per read file, then the candidate's IR,
+# selection, orientation, classification and depth shared with the long
+# path. No NUPT report, no isomer counts.
+readonly -a SHORT_STEPS=(
+    MINIMAP2_SELF FIND_INVERTED_REPEAT MINIMAP2_CANDIDATES SELECT_PLASTOME
+    MINIMAP2_SELF_POLISHED SYNC_IR DIAMOND_MARKERS ORIENT_PLASTOME
+    DOUBLE_FINAL MAKE_ISOMERS MINIMAP2_CLASSIFY_FINAL CLASSIFY_FINAL
+    PLASTOME_DEPTH
+)
+
 # Steps every final plastome goes through, both paths (M2, patch 10):
 # annotation (ANN) and the sample summary (RPT-01); RUN_SUMMARY runs once
 # per run (RPT-02).
@@ -127,6 +138,9 @@ expected_for() {
         if [ "${path}" = long ] ; then
             filter_processes "${filter}"
             printf '%s 1\n' "${LONG_STEPS[@]}"
+        else
+            echo "NANOQ_STATS 2"
+            printf '%s 1\n' "${SHORT_STEPS[@]}"
         fi
         echo "FINALIZE_PLASTOME 1"
         printf '%s 1\n' "${FINAL_STEPS[@]}"
@@ -386,14 +400,18 @@ PYTHON
             } | LC_ALL=C sort) <(launched)
 }
 
-@test "PLT-03c the first assembler's output is the draft (consensus 'first')" {
-    # consensus 'first' is the short path's (M0 steps); with polisher
-    # none the published plastome is GetOrganelle's draft.
+@test "PLT-03c GetOrganelle's candidate is the draft (SRP-06)" {
+    # With polisher none, the draft goes from SELECT_PLASTOME, whose only
+    # candidate is GetOrganelle's, to orientation unpolished.
     nf_run -stub-run --input "${SHEETS}/illumina.csv" \
            --outdir "${BATS_TEST_TMPDIR}/out" --polisher none
     [ "${status}" -eq 0 ] || { echo "${output}"; return 1; }
-    run head -n 1 "${BATS_TEST_TMPDIR}/out/ill_s/ill_s.plastome.fa"
-    [ "${output}" = ">ill_s.getorganelle" ] || { echo "${output}"; return 1; }
+    local -a staged
+    mapfile -t staged < <(find "${BATS_TEST_TMPDIR}/work" -path '*/candidates/*' -name '*.fasta' -printf '%f\n')
+    [ "${staged[*]}" = "ill_s.getorganelle_graph1.1.fasta" ] || { echo "${staged[*]}"; return 1; }
+    run launched
+    run ! grep -E '^(BWAMEM2_ALIGN|POLYPOLISH_POLISH|PYPOLCA_POLISH|MEDAKA_CONSENSUS|RACON_POLISH[12]) ' <<< "${output}"
+    [ -s "${BATS_TEST_TMPDIR}/out/ill_s/ill_s.plastome.fa" ]
 }
 
 # ------------------------------------------------------------------ PLT-04

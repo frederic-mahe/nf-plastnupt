@@ -178,3 +178,21 @@ def test_rpt02d_a_summary_for_an_unknown_sample_is_an_error(
         capture_output=True, text=True)
     assert result.returncode != 0
     assert "'z'" in result.stderr
+
+
+# ------------------------------------------------------------------ SRP-12
+
+def test_srp12a_both_read_files_are_counted(tmp_path: Path) -> None:
+    (tmp_path / "p.fa").write_text(">S\nACGTACGTACGT\n")
+    (tmp_path / "r1.txt").write_text(NANOQ)
+    (tmp_path / "r2.txt").write_text(NANOQ.replace("1,234", "1,230"))
+    result = subprocess.run(
+        [sys.executable, str(BIN / "sample_summary.py"), "--sample", "S",
+         "--platform", "illumina", "--plastome", str(tmp_path / "p.fa"),
+         "--nanoq", str(tmp_path / "r1.txt"), str(tmp_path / "r2.txt"),
+         "--out", str(tmp_path / "s.tsv")],
+        capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+    header, row = (tmp_path / "s.tsv").read_text().splitlines()
+    assert dict(zip(header.split("\t"), row.split("\t")))[
+        "filtered_reads"] == "2464"

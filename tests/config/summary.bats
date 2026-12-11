@@ -57,14 +57,18 @@ cell() {
     [ -s "${SHARED}/out/ont_s/ont_s.summary.tsv" ]
 }
 
-@test "RPT-01f a short-path sample's summary reads the annotation only" {
+@test "RPT-01f a short-path sample's summary reads its path's tables, no NUPT nor isomers (SRP-12)" {
     shared_ok
     run script_in SAMPLE_SUMMARY ill_s "${SHARED}"
     [ "${status}" -eq 0 ] || { echo "${output}"; return 1; }
-    [[ "${output}" == *"--gff "* ]] || { echo "${output}"; return 1; }
-    [[ "${output}" == *"--trnascan "* ]] || { echo "${output}"; return 1; }
-    [[ "${output}" != *"--layout "* ]] || { echo "${output}"; return 1; }
-    [[ "${output}" != *"--classes "* ]] || { echo "${output}"; return 1; }
+    local option
+    for option in layout nanoq classes depth gff trnascan ; do
+        [[ "${output}" == *"--${option} "* ]] || { echo "no --${option}: ${output}"; return 1; }
+    done
+    for option in junctions candidates isomers ; do
+        [[ "${output}" != *"--${option} "* ]] || { echo "--${option}: ${output}"; return 1; }
+    done
+    [[ "${output}" == *"ill_s.raw_1.nanoq.txt"*"ill_s.raw_2.nanoq.txt"* ]] || { echo "${output}"; return 1; }
     [ -s "${SHARED}/out/ill_s/ill_s.summary.tsv" ]
 }
 
@@ -85,7 +89,9 @@ cell() {
     [ "${output}" = "$(printf 'sample\tplatform\tstatus\nclr_s\tpacbio_clr\tok\nhifi_s\tpacbio_hifi\tok\nill_s\tillumina\tok\nont_s\tont\tok\npair_s\tont\tok')" ] || { echo "${output}"; return 1; }
     [ "$(cell ont_s layout "${SHARED}/out")" = tripartite ]
     [ "$(cell ont_s filtered_reads "${SHARED}/out")" = 1 ]
-    [ "$(cell ill_s layout "${SHARED}/out")" = "" ]
+    [ "$(cell ill_s layout "${SHARED}/out")" = tripartite ]
+    [ "$(cell ill_s nupt_junctions "${SHARED}/out")" = "" ]
+    [ "$(cell ill_s isomer_a_spanning "${SHARED}/out")" = "" ]
 }
 
 @test "RPT-02f a failed sample gets a failed row in the run summary" {
@@ -126,11 +132,13 @@ cell() {
     [ -n "$(cell ont_s min_depth "${SHARED}/out")" ]
 }
 
-@test "RPT-03b a short-path sample has no depth" {
+@test "RPT-03b a short-path sample's depth comes from its final mapping too (SRP-11)" {
     shared_ok
-    run task_script PLASTOME_DEPTH ill_s "${SHARED}"
-    [ -z "${output}" ] || { echo "${output}"; return 1; }
+    run script_in PLASTOME_DEPTH ill_s "${SHARED}"
+    [ "${status}" -eq 0 ] || { echo "${output}"; return 1; }
+    [[ "${output}" =~ plastome_depth\.py\ --paf\ ill_s\.classify_final\.paf\ --classes\ ill_s\.read_classes\.tsv\ --layout\ [^\ ]+\ --out\ ill_s\.depth\.tsv ]] \
+        || { echo "${output}"; return 1; }
     run script_in SAMPLE_SUMMARY ill_s "${SHARED}"
-    [[ "${output}" != *"--depth "* ]] || { echo "${output}"; return 1; }
-    [ -z "$(cell ill_s mean_depth "${SHARED}/out")" ]
+    [[ "${output}" == *"--depth "* ]] || { echo "${output}"; return 1; }
+    [ -n "$(cell ill_s mean_depth "${SHARED}/out")" ]
 }

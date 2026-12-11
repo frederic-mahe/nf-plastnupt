@@ -89,11 +89,14 @@ tasks_for() {
     no_process_ran
 }
 
-@test "PLT-05c a short-path sample keeps the M0 steps" {
+@test "PLT-05c a short-path sample takes the Illumina path's steps (SRP-01)" {
     [ "$(tasks_for GETORGANELLE_ASSEMBLE ill_s)" -eq 1 ]
+    [ "$(tasks_for NANOQ_STATS ill_s)" -eq 2 ]
     local process
-    for process in NANOQ_STATS MINIMAP2_BAIT RASUSA_ASSEMBLY SYNC_IR \
-                   DIAMOND_MARKERS MINIMAP2_CLASSIFY_FINAL ; do
+    for process in SYNC_IR DIAMOND_MARKERS MINIMAP2_CLASSIFY_FINAL ; do
+        [ "$(tasks_for "${process}" ill_s)" -eq 1 ] || { echo "${process}: $(tasks_for "${process}" ill_s) task(s) for ill_s"; return 1; }
+    done
+    for process in MINIMAP2_BAIT RASUSA_ASSEMBLY ; do
         [ "$(tasks_for "${process}" ill_s)" -eq 0 ] || { echo "${process} ran for ill_s"; return 1; }
     done
 }
