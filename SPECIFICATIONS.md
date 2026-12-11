@@ -377,13 +377,13 @@ depth, annotation and summary. The steps after the draft are the long
 path's (LAY, POL-03, ORI, CLS, RPT-03, ANN, RPT). A short read can
 neither span an IR copy (~25 kb) nor show, on its own, where plastid DNA
 meets nuclear DNA: the short path has no isomer support (ISO) and no
-NUPT report (NPT). Open choices: D25–D28; their IDs are `blocked`.
+NUPT report (NPT). Choices: D25–D28 (resolved 2026-12-11).
 
 ### 16.1 Path and reads
 
 | ID     | Specification |
 | ------ | ------------- |
-| SRP-01 | **Path.** A sample whose platform entry has `path: 'short'` (Illumina, PLT-05) runs the steps SRP-02 to SRP-11, replacing the M0 steps (D13): one GetOrganelle run, no consensus between assemblers (`assemblers: ['getorganelle']`, the only `suitable` one). |
+| SRP-01 | **Path.** A sample whose platform entry has `path: 'short'` (Illumina, PLT-05) runs the steps SRP-02 to SRP-12, replacing the M0 steps (D13): one GetOrganelle run, no consensus between assemblers (`assemblers: ['getorganelle']`, the only `suitable` one). |
 | SRP-02 | **Read statistics** (D27). The reads are used as given (`filter: 'none'`). `nanoq` statistics of each read file are published in `<outdir>/<sample>/qc/` (`<sample>.raw_1.nanoq.txt`, and `<sample>.raw_2.nanoq.txt` for paired reads). |
 
 ### 16.2 Assembly
@@ -391,34 +391,35 @@ NUPT report (NPT). Open choices: D25–D28; their IDs are `blocked`.
 | ID     | Specification |
 | ------ | ------------- |
 | SRP-03 | **GetOrganelle** (D25). `get_organelle_from_reads.py -1 R1 -2 R2` (paired) or `-u R1` (single) `-o getorganelle_out -F embplant_pt -R 15 -k 21,45,65,85,105 -t <cpus> --reduce-reads-for-coverage <getorganelle_coverage> --random-seed <seed>`: the rounds and k-mers are the GetOrganelle documentation's settings for plastomes; it reads only as many reads as that plastome coverage needs. |
-| SRP-04 | `--getorganelle_coverage` is an integer of at least 10, default 500 (GetOrganelle's own); anything else fails at startup. |
-| SRP-05 | **Candidate.** GetOrganelle's first complete path (`getorganelle_out/*.complete.graph1.1.path_sequence.fasta`; `graph1.2`, when present, is the other isomer) is the candidate: its IR is found from the sequence (LAY-03), its length must lie within the bounds of LAY-02, it is written as in LAY-04 (start in the middle of the LSC), and a path with no IR is IR-less (LAY-05). `<outdir>/<sample>/assembly/` holds GetOrganelle's selected graph (`<sample>.getorganelle.gfa`), its path sequences (`<sample>.getorganelle.fasta`) and its log (`<sample>.getorganelle.log.txt`). |
-| SRP-06 | **No complete path** (GetOrganelle writes scaffolds only, or nothing), or a candidate outside the length bounds: the sample fails (WF-04, WF-05) and `<outdir>/<sample>/partial/` holds whatever GetOrganelle produced (`<sample>.partial.fasta`, its scaffolds or paths), as ASM-03 does for the long path. |
+| SRP-04 | **Database** (D25). `--getorganelle_db` is a GetOrganelle database directory (holding `SeedDatabase` and `LabelDatabase`, as `get_organelle_config.py -a embplant_pt` builds it); it is required when the samplesheet has an Illumina sample, and must then exist: else startup fails, naming the option. It is staged into the GetOrganelle task and exported as `GETORG_PATH`. The README tells how to build it with the pipeline's own GetOrganelle environment or image (a database built with another BLAST version may be unreadable). |
+| SRP-05 | `--getorganelle_coverage` is an integer of at least 10, default 500 (GetOrganelle's own); anything else fails at startup. |
+| SRP-06 | **Candidate.** GetOrganelle's first complete path (`getorganelle_out/*.complete.graph1.1.path_sequence.fasta`; `graph1.2`, when present, is the other isomer) is the candidate: its IR is found from the sequence (LAY-03), its length must lie within the bounds of LAY-02, it is written as in LAY-04 (start in the middle of the LSC), and a path with no IR is IR-less (LAY-05). `<outdir>/<sample>/assembly/` holds GetOrganelle's selected graph (`<sample>.getorganelle.gfa`), its path sequences (`<sample>.getorganelle.fasta`) and its log (`<sample>.getorganelle.log.txt`). |
+| SRP-07 | **No complete path** (GetOrganelle writes scaffolds only, or nothing), or a candidate outside the length bounds: the sample fails (WF-04, WF-05) and `<outdir>/<sample>/partial/` holds whatever GetOrganelle produced (`<sample>.partial.fasta`, its scaffolds or paths), as ASM-03 does for the long path. |
 
 ### 16.3 Polishing and orientation
 
 | ID     | Specification |
 | ------ | ------------- |
-| SRP-07 | **Polishing** (D26). The candidate is polished by `polypolish_pypolca` (bwa-mem2 `-a` → `polypolish filter` for paired reads → `polypolish polish` → pypolca), with the reads GetOrganelle recruited (`extended_*.fq`; both mates for paired input). |
-| SRP-08 | The polished sequence then goes through POL-03 (IR copies made identical, `polish/<sample>.ir_sync.tsv`) and ORI-01..ORI-05 (orientation, header) as on the long path, and is published as `<sample>.plastome.fa`. |
+| SRP-08 | **Polishing** (D26). The candidate is polished by `polypolish_pypolca` (bwa-mem2 `-a` → `polypolish filter` for paired reads → `polypolish polish` → pypolca), with the reads GetOrganelle recruited (`extended_*.fq`; both mates for paired input). |
+| SRP-09 | The polished sequence then goes through POL-03 (IR copies made identical, `polish/<sample>.ir_sync.tsv`) and ORI-01..ORI-05 (orientation, header) as on the long path, and is published as `<sample>.plastome.fa`. |
 
 ### 16.4 Reads against the final plastome
 
 | ID     | Specification |
 | ------ | ------------- |
-| SRP-09 | **Classification** (D26). Every read is mapped with `minimap2 -c -x sr --secondary=no` to the final plastome's two isomers, each doubled (ISO-01's `bin/make_isomers.py`; an IR-less plastome: the plastome doubled), paired reads as pairs, whose mates minimap2 names `NAME/1` and `NAME/2`; the PAF is sorted (RPR-04). `bin/classify_reads.py` classifies each mate (CLS-02, the Illumina entry's cut-offs) and writes CLS-03's tables in `<outdir>/<sample>/reads/`. A short read has no uncovered end of `--nupt_min_flank`: it is never `NUPT_like`. |
-| SRP-10 | **Depth.** RPT-03 runs on SRP-09's mapping and classes: an Illumina sample's summary has its `mean_depth`, `median_depth` and `min_depth`. |
+| SRP-10 | **Classification** (D26). Every read is mapped with `minimap2 -c -x sr --secondary=no` to the final plastome's two isomers, each doubled (ISO-01's `bin/make_isomers.py`; an IR-less plastome: the plastome doubled), paired reads as pairs, whose mates minimap2 names `NAME/1` and `NAME/2`; the PAF is sorted (RPR-04). `bin/classify_reads.py` classifies each mate (CLS-02, the Illumina entry's cut-offs) and writes CLS-03's tables in `<outdir>/<sample>/reads/`. A short read has no uncovered end of `--nupt_min_flank`: it is never `NUPT_like`. |
+| SRP-11 | **Depth.** RPT-03 runs on SRP-10's mapping and classes: an Illumina sample's summary has its `mean_depth`, `median_depth` and `min_depth`. |
 
 ### 16.5 Summary and outputs
 
 | ID     | Specification |
 | ------ | ------------- |
-| SRP-11 | **Summary** (RPT-01). An Illumina sample's row has the layout, read-class, depth and annotation columns; `filtered_reads` is the number of reads in its read files (both mates counted; SRP-02); the NUPT and isomer columns are empty. |
-| SRP-12 | **Outputs.** An Illumina sample publishes `qc/`, `assembly/`, `layout/`, `polish/` (`ir_sync.tsv` only), `reads/`, `annotation/`, `<sample>.plastome.fa`, `<sample>.plastome.gbk` and `<sample>.summary.tsv`; no `nupt/` nor `isomers/`; a failed sample, `partial/` (SRP-06). |
+| SRP-12 | **Summary** (RPT-01). An Illumina sample's row has the layout, read-class, depth and annotation columns; `filtered_reads` is the number of reads in its read files (both mates counted; SRP-02); the NUPT and isomer columns are empty. |
+| SRP-13 | **Outputs.** An Illumina sample publishes `qc/`, `assembly/`, `layout/`, `polish/` (`ir_sync.tsv` only), `reads/`, `annotation/`, `<sample>.plastome.fa`, `<sample>.plastome.gbk` and `<sample>.summary.tsv`; no `nupt/` nor `isomers/`; a failed sample, `partial/` (SRP-07). |
 
 ### 16.6 Demo and reproducibility
 
 | ID     | Specification |
 | ------ | ------------- |
-| SRP-13 | **Illumina demo sample** (D28). `assets/demo/make_demo.sh` also simulates paired Illumina reads (2 × 150 bp, `wgsim` with a fixed seed, pinned) from the same two isomers and nuclear-like background; the demo samplesheet gains the sample `thaliana_demo_illumina`. On the demo, its layout meets DEM-06's 1 % bounds, and DEM-04's time limit still holds. |
-| SRP-14 | **Determinism** (RPR-06). The short path's tools (GetOrganelle, bwa-mem2, Polypolish, pypolca, minimap2 `-x sr`) are checked on the Illumina demo sample, two runs on 4 CPUs and one on 1 CPU, and the result is recorded as an observation (`OBS`); a tool found non-deterministic gets its thread pin in the README. |
+| SRP-14 | **Illumina demo sample** (D28). `assets/demo/make_demo.sh` also simulates paired Illumina reads (2 × 150 bp, `wgsim` with a fixed seed, pinned) from the same two isomers and nuclear-like background; the demo samplesheet gains the sample `thaliana_demo_illumina`. On the demo, its layout meets DEM-06's 1 % bounds, and DEM-04's time limit still holds. |
+| SRP-15 | **Determinism** (RPR-06). The short path's tools (GetOrganelle, bwa-mem2, Polypolish, pypolca, minimap2 `-x sr`) are checked on the Illumina demo sample, two runs on 4 CPUs and one on 1 CPU, and the result is recorded as an observation (`OBS`); a tool found non-deterministic gets its thread pin in the README. |

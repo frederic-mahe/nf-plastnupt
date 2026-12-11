@@ -216,16 +216,17 @@ test exists.
 | Spec | Behaviour | Test(s) | Status |
 |------|-----------|---------|--------|
 | `SRP-01` | **Path.** A sample whose platform entry has `path: 'short'` (Illumina, PLT-05) runs the step... | `config/short_path.bats` | red |
-| `SRP-02` | **Read statistics** (D27). The reads are used as given (`filter: 'none'`). `nanoq` statis... | `config/short_path.bats` (D27) | blocked |
-| `SRP-03` | **GetOrganelle** (D25). `get_organelle_from_reads.py -1 R1 -2 R2` (paired) or `-u R1` (si... | `config/short_path.bats` (D25) | blocked |
-| `SRP-04` | `--getorganelle_coverage` is an integer of at least 10, default 500 (GetOrganelle's own);... | `config/params.bats` | red |
-| `SRP-05` | **Candidate.** GetOrganelle's first complete path (`getorganelle_out/*.complete.graph1.1.... | `config/short_path.bats` | red |
-| `SRP-06` | **No complete path** (GetOrganelle writes scaffolds only, or nothing), or a candidate out... | `config/short_path.bats` | red |
-| `SRP-07` | **Polishing** (D26). The candidate is polished by `polypolish_pypolca` (bwa-mem2 `-a` → `... | `config/short_path.bats` (D26) | blocked |
-| `SRP-08` | The polished sequence then goes through POL-03 (IR copies made identical, `polish/<sample>... | `config/short_path.bats` | red |
-| `SRP-09` | **Classification** (D26). Every read is mapped with `minimap2 -c -x sr --secondary=no` to... | `config/short_path.bats` (D26) | blocked |
-| `SRP-10` | **Depth.** RPT-03 runs on SRP-09's mapping and classes: an Illumina sample's summary has ... | `config/summary.bats` (D26) | blocked |
-| `SRP-11` | **Summary** (RPT-01). An Illumina sample's row has the layout, read-class, depth and anno... | `config/summary.bats` | red |
-| `SRP-12` | **Outputs.** An Illumina sample publishes `qc/`, `assembly/`, `layout/`, `polish/` (`ir_s... | `config/short_path.bats` | red |
-| `SRP-13` | **Illumina demo sample** (D28). `assets/demo/make_demo.sh` also simulates paired Illumina... | `config/demo.bats`, `config/demo_run.bats` (D28) | blocked |
-| `SRP-14` | **Determinism** (RPR-06). The short path's tools (GetOrganelle, bwa-mem2, Polypolish, pyp... | `config/thread_pinning.bats` (D28) | blocked |
+| `SRP-02` | **Read statistics** (D27). The reads are used as given (`filter: 'none'`). `nanoq` statis... | `config/short_path.bats` | red |
+| `SRP-03` | **GetOrganelle** (D25). `get_organelle_from_reads.py -1 R1 -2 R2` (paired) or `-u R1` (si... | `config/short_path.bats` | red |
+| `SRP-04` | **Database** (D25). `--getorganelle_db` is a GetOrganelle database directory (holding `Se... | `config/params.bats`, `config/short_path.bats` | red |
+| `SRP-05` | `--getorganelle_coverage` is an integer of at least 10, default 500 (GetOrganelle's own);... | `config/params.bats` | red |
+| `SRP-06` | **Candidate.** GetOrganelle's first complete path (`getorganelle_out/*.complete.graph1.1.... | `config/short_path.bats` | red |
+| `SRP-07` | **No complete path** (GetOrganelle writes scaffolds only, or nothing), or a candidate out... | `config/short_path.bats` | red |
+| `SRP-08` | **Polishing** (D26). The candidate is polished by `polypolish_pypolca` (bwa-mem2 `-a` → `... | `config/short_path.bats` | red |
+| `SRP-09` | The polished sequence then goes through POL-03 (IR copies made identical, `polish/<sample>... | `config/short_path.bats` | red |
+| `SRP-10` | **Classification** (D26). Every read is mapped with `minimap2 -c -x sr --secondary=no` to... | `config/short_path.bats` | red |
+| `SRP-11` | **Depth.** RPT-03 runs on SRP-10's mapping and classes: an Illumina sample's summary has ... | `config/summary.bats` | red |
+| `SRP-12` | **Summary** (RPT-01). An Illumina sample's row has the layout, read-class, depth and anno... | `config/summary.bats` | red |
+| `SRP-13` | **Outputs.** An Illumina sample publishes `qc/`, `assembly/`, `layout/`, `polish/` (`ir_s... | `config/short_path.bats` | red |
+| `SRP-14` | **Illumina demo sample** (D28). `assets/demo/make_demo.sh` also simulates paired Illumina... | `config/demo.bats`, `config/demo_run.bats` | red |
+| `SRP-15` | **Determinism** (RPR-06). The short path's tools (GetOrganelle, bwa-mem2, Polypolish, pyp... | `config/thread_pinning.bats` | red |

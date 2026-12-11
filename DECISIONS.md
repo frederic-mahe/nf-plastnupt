@@ -479,8 +479,11 @@ per-base depth yet). A failed sample has a row in the run summary only
 
 ## D25 — GetOrganelle's database
 
-**Affects:** `SRP-03`
-**Status:** `open` (2026-12-11)
+**Affects:** `SRP-03`, `SRP-04`
+**Status:** `resolved` (developer, 2026-12-11) — option 2:
+`--getorganelle_db` is required whenever the samplesheet has an
+Illumina sample; the user builds the database with the pipeline's own
+GetOrganelle environment or image, so that its BLAST reads it (SRP-04).
 
 GetOrganelle needs its `embplant_pt` seed and label databases, which the
 bioconda package and its image do not hold (`get_organelle_config.py -a
@@ -496,12 +499,14 @@ that downloads the database at run time (network on the compute node).
 
 ## D26 — Which reads polish, which reads are classified
 
-**Affects:** `SRP-07`, `SRP-09`, `SRP-10`
-**Status:** `open` (2026-12-11)
+**Affects:** `SRP-08`, `SRP-10`, `SRP-11`
+**Status:** `resolved` (developer, 2026-12-11) — option 1: GetOrganelle's
+recruited reads polish; every read is classified, which gives the true
+depth.
 
 GetOrganelle recruits the plastid reads itself, up to
 `--getorganelle_coverage` (`extended_*.fq`). Options: (1) GetOrganelle's
-recruited reads polish; all the reads are classified (SRP-09), so the
+recruited reads polish; all the reads are classified (SRP-10), so the
 depth is the true plastid depth (one more `minimap2 -x sr` pass over the
 whole dataset); (2) the recruited reads for both: cheap, but the depth
 reflects GetOrganelle's cap, not the sample; (3) all the reads for both
@@ -511,7 +516,7 @@ GetOrganelle left out).
 ## D27 — Short-read trimming
 
 **Affects:** `SRP-02`
-**Status:** `open` (2026-12-11)
+**Status:** `resolved` (developer, 2026-12-11) — option 1: no trimming.
 
 Options: (1) none, as M0: GetOrganelle tolerates adapters, bwa-mem2 and
 minimap2 soft-clip them, and Polypolish ignores clipped bases; (2)
@@ -521,12 +526,13 @@ its report in `qc/`.
 
 ## D28 — Illumina demo data
 
-**Affects:** `SRP-13`, `SRP-14`
-**Status:** `open` (2026-12-11)
+**Affects:** `SRP-14`, `SRP-15`
+**Status:** `resolved` (developer, 2026-12-11) — option 1: a simulated
+Illumina sample in the demo.
 
 The demo has one ONT sample. Options: (1) add a simulated Illumina
 sample (`wgsim`, seeded, from the same isomers and nuclear background;
 the reads are built locally like the ONT ones, DEM-02), which also gives
-SRP-14 its data; (2) no Illumina demo: an acceptance test on public
+SRP-15 its data; (2) no Illumina demo: an acceptance test on public
 *Arabidopsis* Illumina reads (`tests/acceptance/`, never in CI) checks
-the path, and SRP-14 runs there; (3) both.
+the path, and SRP-15 runs there; (3) both.
