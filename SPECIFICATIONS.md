@@ -319,7 +319,7 @@ plastome (CLS) → NUPT report (NPT) and isomer support (ISO).
 
 | ID     | Specification |
 | ------ | ------------- |
-| OUT-04 | A long-path sample publishes `qc/`, `assembly/`, `layout/`, `polish/`, `reads/`, `nupt/`, `isomers/` and `<sample>.plastome.fa` under `<outdir>/<sample>/`, plus `annotation/` and `<sample>.plastome.gbk` when annotated (ANN, M2) and `<sample>.summary.tsv` (RPT-01); a failed sample, what it reached, plus `partial/` (ASM-03). |
+| OUT-04 | A long-path sample publishes `qc/`, `assembly/`, `layout/`, `polish/`, `reads/`, `nupt/`, `isomers/` and `<sample>.plastome.fa` under `<outdir>/<sample>/`, plus `annotation/` and `<sample>.plastome.gbk` when annotated (ANN, M2) and `<sample>.summary.tsv` (RPT-01); a failed sample, what it reached, plus `partial/` (ASM-03). No task's `versions.tsv` fragment is published under `<outdir>/<sample>/`: the fragments are gathered in `software_versions.yml` (PRV-01). |
 | DEM-06 | On the demo, the layout table's LSC, IR and SSC lengths are each within 1 % of NC_000932.1's, both isomers have spanning reads, and each simulated insertion has a candidate within 100 bp of its two breakpoints (D20). |
 
 
