@@ -8,8 +8,9 @@
 //          selection, classification) -> POLISH -> LONG_ORIENT (IR step,
 //          orientation) -> FINALIZE_PLASTOME -> LONG_REPORT (final
 //          classification, depth, NUPT report, isomers)
-//   short  ASSEMBLE (every assembler on all the reads, consensus 'first',
-//          D13) -> POLISH -> FINALIZE_PLASTOME, until M3 (SRP)
+//   short  SHORT_DRAFT (nanoq, GetOrganelle, IR, selection; SRP) -> POLISH
+//          -> LONG_ORIENT -> FINALIZE_PLASTOME -> LONG_REPORT (final
+//          classification and depth only)
 // POLISH serves both; a long+short sample takes the long path and is
 // polished with its short reads too (POL-04).
 // Then, on both paths: ANNOTATE (Chloë, tRNAscan-SE, GenBank file; ANN,
