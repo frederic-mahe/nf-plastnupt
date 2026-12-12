@@ -61,18 +61,20 @@ tasks_for() {
 # ---------------------------------------------------------------- PLT-05
 
 @test "PLT-05a each platform entry names its path and filter" {
-    run nf_flat
+    # nf_props: one line per key on every supported Nextflow (-flat prints
+    # params.platforms whole, on one line, up to 25.10; patch 19)
+    run nf_props
     local expected
     for expected in \
-        "params.platforms.ont.path = 'long'" \
-        "params.platforms.ont.filter = 'chopper'" \
-        "params.platforms.pacbio_hifi.path = 'long'" \
-        "params.platforms.pacbio_hifi.filter = 'none'" \
-        "params.platforms.pacbio_clr.path = 'long'" \
-        "params.platforms.pacbio_clr.filter = 'length'" \
-        "params.platforms.illumina.path = 'short'" \
-        "params.platforms.illumina.filter = 'none'" ; do
-        [[ "${output}" == *"${expected}"* ]] || { echo "missing: ${expected}"; return 1; }
+        "params.platforms.ont.path=long" \
+        "params.platforms.ont.filter=chopper" \
+        "params.platforms.pacbio_hifi.path=long" \
+        "params.platforms.pacbio_hifi.filter=none" \
+        "params.platforms.pacbio_clr.path=long" \
+        "params.platforms.pacbio_clr.filter=length" \
+        "params.platforms.illumina.path=short" \
+        "params.platforms.illumina.filter=none" ; do
+        grep -qxF "${expected}" <<< "${output}" || { echo "missing: ${expected}"; return 1; }
     done
 }
 
