@@ -1,5 +1,5 @@
 path	source_path	source_commit	mode
-.gitignore	.gitignore	689fcbfd2a45897ad54bf73e515fde919a10c9b4	copy
+.gitignore	.gitignore	689fcbfd2a45897ad54bf73e515fde919a10c9b4	adapted
 LICENSE	LICENSE	689fcbfd2a45897ad54bf73e515fde919a10c9b4	copy
 tests/coverage-gate.sh	tests/coverage-gate.sh	689fcbfd2a45897ad54bf73e515fde919a10c9b4	copy
 tests/lib/guards.bash	tests/lib/guards.bash	689fcbfd2a45897ad54bf73e515fde919a10c9b4	copy
