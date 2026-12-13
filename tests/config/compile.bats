@@ -4,11 +4,10 @@
 #
 # WF-02: main.nf compiles on every Nextflow release the manifest admits.
 #
-# CI runs this file on the oldest supported Nextflow (25.10.2, D05) and on
-# the latest stable. Locally: `NXF_VER=25.10.2 bats tests/config/compile.bats`.
-# Nextflow's strict (v2) syntax parser is the default from 26.04 on and
-# opt-in before; WF-02c forces it, so the script is checked against it even
-# on 25.10.
+# CI runs this file on the latest stable, which is the oldest supported
+# line (26.10, D30) until 27.04 comes out. Locally:
+# `NXF_VER=26.10.0 bats tests/config/compile.bats`. Nextflow's strict (v2)
+# syntax parser is the default from 26.04 on; WF-02c forces it all the same.
 
 bats_require_minimum_version 1.5.0
 
@@ -57,7 +56,7 @@ setup() {
     [ "${status}" -eq 0 ]
 }
 
-@test "WF-02e the manifest admits the oldest supported Nextflow (25.10)" {
-    run grep -E "nextflowVersion *= *'>=25\.10\.0'" "${REPO_ROOT}/nextflow.config"
+@test "WF-02e the manifest admits the oldest supported Nextflow (26.10, D30)" {
+    run grep -E "nextflowVersion *= *'>=26\.10\.0'" "${REPO_ROOT}/nextflow.config"
     [ "${status}" -eq 0 ]
 }

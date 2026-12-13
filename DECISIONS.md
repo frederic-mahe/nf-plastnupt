@@ -44,7 +44,7 @@ commit 689fcbf:
 | Licence, owner | GPL-3, `github.com/frederic-mahe` | GPL-3 (`LICENSE` copied); `github.com/frederic-mahe/nf-plastnupt` |
 | Parameter validation | by hand, no nf-schema (its D02) | same |
 | Containers | prebuilt pinned images per module, conda files for `-profile conda` (its D04) | same |
-| Oldest Nextflow | 25.10.x; 26.10 recommended because of the 25.10/26.04 local-executor stall (its D05, D36) | same |
+| Oldest Nextflow | 25.10.x; 26.10 recommended because of the 25.10/26.04 local-executor stall (its D05, D36) | same; superseded by D30 (26.10) |
 | Per-sample isolation | `errorStrategy 'ignore'` + `workflow.failOnIgnore = true` (its D08) | same |
 | Python tests | pytest | same |
 
@@ -557,3 +557,33 @@ database, with GetOrganelle given its seed and label files explicitly and
 no mitochondrial flagging. With (1), the demo's Illumina sample assembles
 in 81 s on 4 CPUs into NC_000932.1 exactly.
 
+## D30 — Oldest supported Nextflow: 26.10
+
+**Affects:** `WF-02`, `CLU-02` (replaces D01's oldest-Nextflow row)
+**Status:** `resolved` (developer, 2026-12-13) — 26.10 is the oldest
+supported version; the 25.10.2 CI job is dropped.
+
+Every completed `dev` run of the 25.10.2 `config-and-stub` job failed
+from 2026-12-10 on. Some failed on PLT-05a's `-flat` output (fixed by
+test patch 19); the others stalled, each at a different place
+(`declared_params.bats` PRM-03b on 2026-12-10, then, in five of the six
+runs since the M2 merge, `exit_status.bats` WF-04a twice, `summary.bats`
+RPT-02f, `coverage_warning.bats` and layer 3 of `check-stub-run.sh`):
+nf-mitonumt's D36, a lost update in 25.10/26.04's
+`LocalPollingMonitor` that leaks CPUs or memory until no queued task
+fits. Not reproduced locally (9 runs of layer 3 under 25.10.2, 4 CPUs,
+15.3 GB). No 25.10.x patch up to 25.10.9 fixes it; 26.10 replaced the
+accounting. Since M2 and M3 the suite makes enough Nextflow runs that a
+job almost always meets one stall, so D36's "rerun the job by hand" no
+longer gets it green.
+
+Options were: give the local executor headroom in that CI job only; make
+26.10 the oldest supported version; leave CI as it was. The developer
+chose the second: `manifest.nextflowVersion = '>=26.10.0'`, the README
+asks for 26.10, and CI runs `config-and-stub` on the latest stable only
+(26.10.8 today), which covers the oldest supported line until 27.04 is
+out; a pinned 26.10.x entry is added then. The code and tests that cope
+with 25.10 (empty path options as `true`, the `Submitted process` log
+line, `-flat` printing a map on one line, block-form engine scopes in
+site files) are left in place: harmless, and removed only if the
+developer asks.

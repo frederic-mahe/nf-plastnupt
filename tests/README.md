@@ -59,11 +59,11 @@ bash tests/coverage-gate.sh                  # spec <-> coverage <-> tests
 ```
 
 Run on the oldest supported Nextflow as well before pushing a change to
-`main.nf` or to the config:
+`main.nf` or to the config (26.10, D30):
 
 ```bash
-NXF_VER=25.10.2 bats tests/config/
-NXF_VER=25.10.2 bash tests/check-stub-run.sh
+NXF_VER=26.10.0 bats tests/config/
+NXF_VER=26.10.0 bash tests/check-stub-run.sh
 ```
 
 ### Files shared with nf-mitonumt

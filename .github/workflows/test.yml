@@ -65,14 +65,16 @@ jobs:
             shellcheck -x "${scripts[@]}"
           fi
 
-  # Config resolution, startup validation and the stub run, on the oldest
-  # supported Nextflow (D01) and on the latest stable (WF-02, CLU-02).
+  # Config resolution, startup validation and the stub run, on the latest
+  # stable (WF-02, CLU-02). The oldest supported line is 26.10 (D30): while
+  # the latest stable is a 26.10.x, it covers both. When 27.04 is out, add
+  # a pinned 26.10.x entry next to latest-stable.
   # None of it needs a bioinformatics tool: every process is stubbed.
   config-and-stub:
     strategy:
       fail-fast: false
       matrix:
-        nxf_ver: ['25.10.2', 'latest-stable']
+        nxf_ver: ['latest-stable']
     runs-on: ubuntu-latest
     # A hang fails fast and names its test (2026-12-01: Nextflow 25.10.2
     # stalled at a different test in two runs, killed at GitHub's 6 h job
