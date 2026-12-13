@@ -6,11 +6,12 @@ sequencing reads (Oxford Nanopore, PacBio HiFi and CLR, Illumina), and
 keeps reads from nuclear copies of plastid DNA (NUPTs) out of the
 consensus.
 
-> **Status: in development (0.1.0dev), no release yet.** The long-read
-> path (Nanopore, PacBio HiFi and CLR) is complete: assembly, polishing,
-> standard orientation, read classification, NUPT report, isomer support,
-> annotation and summaries. Illumina samples get the same, except the
-> NUPT report and isomer support, which need long reads. The specification is
+> **Status: release 0.1.0 (2026-12-13), see [`CHANGELOG.md`](CHANGELOG.md).**
+> The long-read path (Nanopore, PacBio HiFi and CLR) is complete:
+> assembly, polishing, standard orientation, read classification, NUPT
+> report, isomer support, annotation and summaries. Illumina samples get
+> the same, except the NUPT report and isomer support, which need long
+> reads. The specification is
 > [`SPECIFICATIONS.md`](SPECIFICATIONS.md); the design decisions are in
 > [`DECISIONS.md`](DECISIONS.md).
 
@@ -20,7 +21,10 @@ Animal mitogenomes and NUMTs are handled by the sibling workflow
 
 ## Install
 
-- [Nextflow](https://www.nextflow.io/) 25.10 or later (Java 17+)
+- [Nextflow](https://www.nextflow.io/) 25.10 or later (Java 17+); 26.10 or
+  later recommended: with the local executor, 25.10 and 26.04 may
+  occasionally stop launching tasks and wait forever with nothing
+  running (a Nextflow bug); stop the run and restart it with `-resume`
 - one of Docker, Podman, Apptainer/Singularity (each step runs in its own
   pinned image), or conda/mamba (each step gets its own pinned
   environment). Chloë, the annotator, has no conda package: under
