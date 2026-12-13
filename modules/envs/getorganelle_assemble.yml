@@ -1,0 +1,6 @@
+name: getorganelle_assemble
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - getorganelle=1.7.7.1

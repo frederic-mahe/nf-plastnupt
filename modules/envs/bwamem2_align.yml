@@ -1,0 +1,6 @@
+name: bwamem2_align
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - bwa-mem2=2.3

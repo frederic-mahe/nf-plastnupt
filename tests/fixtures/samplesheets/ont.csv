@@ -1,0 +1,2 @@
+sample,biosample,platform,reads_1,reads_2
+ont_s,BS_ONT,ont,../reads/ont.fastq,

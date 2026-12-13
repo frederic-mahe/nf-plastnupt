@@ -1,0 +1,6 @@
+name: double_sequence
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.12.12

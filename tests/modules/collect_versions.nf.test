@@ -1,0 +1,39 @@
+// Adapted from nf-mitonumt's test (its commit 689fcbf).
+//
+// PRV-01: COLLECT_VERSIONS turns the tasks' versions.tsv fragments into
+// software_versions.yml, grouped by process. Runs for real (standard-library
+// Python, no tool).
+
+nextflow_process {
+
+    name "COLLECT_VERSIONS"
+    script "modules/collect_versions.nf"
+    process "COLLECT_VERSIONS"
+
+    test("PRV-01k fragments of several tasks become one YAML, by process") {
+        when {
+            params {
+                outdir = "${outputDir}/results"
+            }
+            process {
+                """
+                def a = file("${outputDir}/a.tsv")
+                a.text = "PLASTNUPT:ASSEMBLE:FLYE_ASSEMBLE\\tflye\\t2.9.7-b1800\\n"
+                def b = file("${outputDir}/b.tsv")
+                b.text = "PLASTNUPT:POLISH:MEDAKA_CONSENSUS\\tmedaka\\tmedaka 2.2.2\\n"
+                def c = file("${outputDir}/c.tsv")
+                c.text = "PLASTNUPT:ASSEMBLE:FLYE_ASSEMBLE\\tflye\\t2.9.7-b1800\\n"
+                input[0] = [a, b, c]
+                """
+            }
+        }
+        then {
+            assert process.success
+            def yml = path(process.out.yml[0]).text
+            assert yml.startsWith("FLYE_ASSEMBLE:\n  flye: 2.9.7\nMEDAKA_CONSENSUS:\n  medaka: 2.2.2\nWorkflow:\n")
+            assert yml.contains("  nextflow: ")
+            assert yml.contains("  nf-plastnupt: ")
+            assert path("${outputDir}/results/pipeline_info/software_versions.yml").exists()
+        }
+    }
+}

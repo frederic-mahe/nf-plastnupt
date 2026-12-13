@@ -1,0 +1,4 @@
+name	nuclear_start	nuclear_end	plastid_start	plastid_end	strand
+nupt_lsc	200000	203000	20000	23000	+
+nupt_ssc	503000	508000	115000	120000	-
+nupt_jlb	808000	816000	80000	88000	+

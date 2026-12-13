@@ -1,0 +1,4 @@
+sample,biosample,platform,reads_1,reads_2
+bad name,BS1,ont,../reads/ont.fastq,
+s2,BS2,nanopore,../reads/ont.fastq,
+s3,BS3,ont,../reads/missing.fastq,

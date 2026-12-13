@@ -1,0 +1,6 @@
+name: seqkit_isomer_reads
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - seqkit=2.14.0

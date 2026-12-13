@@ -1,0 +1,65 @@
+# Annotator images (D05): built from containers/<tool>/, smoke-tested
+# (containers/smoke_test.sh), then pushed to
+# ghcr.io/<owner>/nf-plastnupt/<tool>:<containers/<tool>/TAG>.
+#
+# A published tag is never overwritten: when the tag already exists the
+# push is skipped, so a change to an image must come with a new TAG.
+# Pull requests build and test, and push nothing.
+name: containers
+
+on:
+  push:
+    branches: [main, dev]
+    paths:
+      - 'containers/**'
+      - '.github/workflows/containers.yml'
+  pull_request:
+    paths:
+      - 'containers/**'
+      - '.github/workflows/containers.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        tool: [pga, chloe]
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Image name
+        id: name
+        run: |
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          tag="$(cat containers/${{ matrix.tool }}/TAG)"
+          echo "image=ghcr.io/${owner}/nf-plastnupt/${{ matrix.tool }}:${tag}" >> "${GITHUB_OUTPUT}"
+
+      - name: Build
+        run: docker build -t "${{ steps.name.outputs.image }}" "containers/${{ matrix.tool }}"
+
+      - name: Smoke test
+        run: bash containers/smoke_test.sh "${{ matrix.tool }}" "${{ steps.name.outputs.image }}"
+
+      - name: Push (unless the tag exists)
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "${GH_TOKEN}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          image="${{ steps.name.outputs.image }}"
+          if docker manifest inspect "${image}" > /dev/null 2>&1 ; then
+            echo "::notice::${image} exists: not overwritten (bump containers/${{ matrix.tool }}/TAG)"
+          else
+            docker push "${image}"
+          fi
