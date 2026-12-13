@@ -59,12 +59,17 @@ bash tests/coverage-gate.sh                  # spec <-> coverage <-> tests
 ```
 
 Run on the oldest supported Nextflow as well before pushing a change to
-`main.nf` or to the config:
+`main.nf` or to the config; CI no longer does (D30):
 
 ```bash
 NXF_VER=25.10.2 bats tests/config/
 NXF_VER=25.10.2 bash tests/check-stub-run.sh
 ```
+
+On 25.10 (and 26.04) a run may stall with nothing running: tasks wait
+in the local executor's queue and the run never ends. That is
+Nextflow's race (nf-mitonumt D36, fixed in 26.10), not a pipeline bug:
+stop the run and run the test again.
 
 ### Files shared with nf-mitonumt
 

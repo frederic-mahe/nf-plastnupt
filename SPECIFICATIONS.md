@@ -77,7 +77,7 @@ Status vocabulary (in `tests/COVERAGE.md`): `done`, `red`, `TODO`,
 | ID    | Specification |
 | ----- | ------------- |
 | WF-01 | `nextflow run main.nf --help` exits 0 and prints the usage block, without requiring `--input`. |
-| WF-02 | `main.nf` compiles on every Nextflow release `manifest.nextflowVersion` admits, including the strict parser of the latest stable (CI matrix: oldest supported + latest stable). |
+| WF-02 | `main.nf` compiles on every Nextflow release `manifest.nextflowVersion` admits, including the strict parser of the latest stable (CI: latest stable; the oldest supported, locally before a push, D30). |
 | WF-03 | Startup validation aborts before any process runs, with one aggregated `Parameter validation failed` report listing every problem (samplesheet, parameters, missing files). |
 | WF-04 | The workflow exits 0 on the happy path and non-zero on any process failure. |
 | WF-05 | Each sample is processed independently: a failure in one sample does not alter another sample's published outputs. |
