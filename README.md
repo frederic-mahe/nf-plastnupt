@@ -20,7 +20,7 @@ Animal mitogenomes and NUMTs are handled by the sibling workflow
 
 ## Install
 
-- [Nextflow](https://www.nextflow.io/) 26.10 or later (Java 17+)
+- [Nextflow](https://www.nextflow.io/) 25.10 or later (Java 17+)
 - one of Docker, Podman, Apptainer/Singularity (each step runs in its own
   pinned image), or conda/mamba (each step gets its own pinned
   environment). Chloë, the annotator, has no conda package: under

@@ -7,10 +7,9 @@
 #   CLU-02 the vendored cluster profiles resolve, and keep the engine
 #          profile's settings when combined (-profile <site>,apptainer)
 #
-# CI runs this file on the latest stable (26.10, the oldest supported line,
-# D30). A block-form engine scope in a site file silently drops the engine
-# profile's `enabled = true` on 25.10 (seen in nf-pore2taxa), which is no
-# longer supported; the check stays.
+# CI runs this file on the oldest supported Nextflow (25.10.2) and on the
+# latest stable: a block-form engine scope in a site file silently drops
+# the engine profile's `enabled = true` on 25.10 (seen in nf-pore2taxa).
 
 bats_require_minimum_version 1.5.0
 
